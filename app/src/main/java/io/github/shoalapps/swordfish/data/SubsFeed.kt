@@ -4,7 +4,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-/** The headings of the Subscriptions page, newest first. */
+/** The headings of the Subscriptions and History pages, newest first. */
 enum class FeedDay(val label: String) {
     TODAY("Today"), YESTERDAY("Yesterday"), WEEK("This week"), MONTH("This month"), EARLIER("Earlier")
 }
@@ -30,7 +30,11 @@ internal fun VideoItem.uploadedAround(nowSec: Long): Long? = uploadedEpoch ?: pa
 /** The heading a video belongs under, or null when nothing says when it went up. */
 fun VideoItem.feedDay(nowSec: Long, zone: ZoneId = ZoneId.systemDefault()): FeedDay? {
     if (isLive) return FeedDay.TODAY
-    val at = uploadedAround(nowSec) ?: return null
+    return dayOf(uploadedAround(nowSec) ?: return null, nowSec, zone)
+}
+
+/** The heading for something that happened at [at]. */
+fun dayOf(at: Long, nowSec: Long, zone: ZoneId = ZoneId.systemDefault()): FeedDay {
     fun date(sec: Long) = Instant.ofEpochSecond(sec).atZone(zone).toLocalDate()
     val days = ChronoUnit.DAYS.between(date(at), date(nowSec))
     return when {

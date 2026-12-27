@@ -1,5 +1,9 @@
 [
   {
+    "title": "History, day by day",
+    "body": "History is now sorted under the day you watched each video, and you can clear just the last hour or just today. Removing a video by mistake can be undone. The keyboard also no longer pops up over your search results."
+  },
+  {
     "title": "Views and dates, said properly",
     "body": "In languages other than English, the line under every video mixed English with misplaced words. View counts and dates now read the way your language writes them, and titles and channel names are left alone."
   },

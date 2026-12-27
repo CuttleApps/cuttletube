@@ -3,6 +3,7 @@ package io.github.shoalapps.swordfish
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -43,11 +44,32 @@ class HistoryTest : TubeTest() {
         waitForText("No matches")
         assertEquals(listOf("bbbbbbbbbbb"), AppGraph.store.history.value.map { it.id })
 
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(5_000) { AppGraph.store.history.value.size == 2 }
+        assertEquals("back where it was", listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), AppGraph.store.history.value.map { it.id })
+
         compose.onNodeWithText("Clear history").performClick()
         waitForText("Clear history?")
         compose.onNodeWithText("Clear").performClick()
         waitForText("No history yet")
         assertTrue(AppGraph.store.history.value.isEmpty())
+    }
+
+    @Test fun aDayCanBeClearedOnItsOwn() {
+        val old = System.currentTimeMillis() - 3 * 86_400_000L
+        AppGraph.store.putBackInHistory(video("ccccccccccc", "Old tides"), 0, old)
+        AppGraph.store.addHistory(video("aaaaaaaaaaa", "Otters at play"))
+        openHistory()
+        waitForText("Today")
+        waitForText("This week")
+
+        compose.onNodeWithText("Clear history").performClick()
+        waitForText("Clear history?")
+        compose.onNode(hasText("Today") and isSelectable()).performClick()
+        compose.onNodeWithText("Clear").performClick()
+        waitFor(hasText("Old tides"))
+        compose.waitUntil(5_000) { gone(hasText("Otters at play")) }
+        assertEquals(mapOf("ccccccccccc" to old), AppGraph.store.historyTimes.value)
     }
 
     @Test fun pausedHistoryRecordsNothing() {

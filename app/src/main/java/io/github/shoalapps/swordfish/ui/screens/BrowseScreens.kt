@@ -13,6 +13,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -52,6 +53,11 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.style.TextOverflow
@@ -224,9 +230,15 @@ fun SearchScreen(
     // Typing flows from the field to the view model only. Copying back on every change could undo a
     // letter typed in between, so anything that replaces the text sets the field itself.
     val text = rememberTextFieldState(vm.query)
+    // Whether the search bar was tapped since the last search, and how it stands now.
+    var barTouched by remember { mutableStateOf(false) }
+    var barFocused by remember { mutableStateOf(false) }
+    var searches by remember { mutableStateOf(0) }
     fun replace(q: String) { text.setTextAndPlaceCursorAtEnd(q); vm.onQuery(q) }
     fun search(q: String) {
         if (q.isBlank()) return
+        barTouched = false
+        searches++
         if (text.text.toString() != q) text.setTextAndPlaceCursorAtEnd(q)
         vm.submit(q)
         focusManager.clearFocus()
@@ -256,7 +268,13 @@ fun SearchScreen(
                             VoiceSearchButton(::search)
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus)
+                        .onFocusChanged { barFocused = it.hasFocus }
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) barTouched = true
+                            }
+                        },
                 )
             }
         },
@@ -306,8 +324,20 @@ fun SearchScreen(
                 // The results take the focus. Left without a new place, it goes back to the search bar after Enter
                 // on a real keyboard, or after the filters close, and the on-screen keyboard covers the results.
                 val here = remember { FocusRequester() }
-                LaunchedEffect(Unit) { here.requestFocus(); keyboard?.hide() }
+                val ime = WindowInsets.ime
+                val density = LocalDensity.current
                 var choosing by remember { mutableStateOf(false) }
+                LaunchedEffect(searches, vm.options, choosing) {
+                    if (choosing) return@LaunchedEffect
+                    here.requestFocus(); keyboard?.hide()
+                    // A slow phone can open the keyboard after it was told to close, so look again for a moment,
+                    // unless the search bar is tapped.
+                    repeat(20) {
+                        delay(150)
+                        if (barTouched) return@LaunchedEffect
+                        if (barFocused || ime.getBottom(density) > 0) { here.requestFocus(); keyboard?.hide() }
+                    }
+                }
                 if (choosing) SearchFiltersSheet(vm.options, { choosing = false }) { choosing = false; vm.chooseOptions(it) }
                 // Wide screens get a readable list (thumbnail beside the details), like the official tablet search.
                 LazyColumn(
@@ -324,7 +354,7 @@ fun SearchScreen(
                             item(key = "options") {
                                 androidx.compose.material3.FilterChip(
                                     selected = vm.options.active,
-                                    onClick = { choosing = true },
+                                    onClick = { barTouched = false; choosing = true },
                                     label = { Text("Filters") },
                                     leadingIcon = { Icon(Icons.Rounded.Tune, null, Modifier.size(18.dp)) },
                                     shape = RoundedCornerShape(8.dp),

@@ -193,6 +193,10 @@ class Store(context: Context) {
     private val _history = MutableStateFlow(load<List<VideoItem>>("history") ?: emptyList())
     val history: StateFlow<List<VideoItem>> = _history
 
+    /** When each video in the history was last watched, by id (epoch millis). Older entries have none. */
+    private val _historyTimes = MutableStateFlow(load<Map<String, Long>>("historyTimes") ?: emptyMap())
+    val historyTimes: StateFlow<Map<String, Long>> = _historyTimes
+
     // Separate preferences are excluded from Android backup and device transfer.
     private val watchPrefs = context.getSharedPreferences("watch-positions", Context.MODE_PRIVATE)
     private val _watchPositions = MutableStateFlow(WatchPositions.decode(watchPrefs.getString("positions", null)).entries)
@@ -462,18 +466,30 @@ class Store(context: Context) {
 
     fun addHistory(item: VideoItem) {
         if (settings.value.pauseHistory) return
-        _history.update { list -> (listOf(item) + list.filterNot { it.id == item.id }).take(Backup.MAX_HISTORY) }
-        save("history", _history.value)
+        _historyTimes.update { it + (item.id to System.currentTimeMillis()) }
+        changeHistory { list -> (listOf(item) + list.filterNot { it.id == item.id }).take(Backup.MAX_HISTORY) }
     }
 
-    fun removeFromHistory(id: String) {
-        _history.update { list -> list.filterNot { it.id == id } }
-        save("history", _history.value)
+    fun removeFromHistory(id: String) = changeHistory { list -> list.filterNot { it.id == id } }
+
+    /** Undoes [removeFromHistory]. */
+    fun putBackInHistory(item: VideoItem, index: Int, watchedAt: Long?) {
+        if (history.value.any { it.id == item.id }) return
+        if (watchedAt != null) _historyTimes.update { it + (item.id to watchedAt) }
+        changeHistory { list -> list.toMutableList().apply { add(index.coerceIn(0, size), item) } }
     }
 
-    fun clearHistory() {
-        _history.value = emptyList()
+    fun clearHistory(range: HistoryRange = HistoryRange.ALL) {
+        val now = System.currentTimeMillis()
+        changeHistory { list -> list.filterNot { range.covers(historyTimes.value[it.id], now) } }
+    }
+
+    private fun changeHistory(change: (List<VideoItem>) -> List<VideoItem>) {
+        _history.update(change)
+        val kept = _history.value.mapTo(HashSet()) { it.id }
+        _historyTimes.update { times -> times.filterKeys { it in kept } }
         save("history", _history.value)
+        save("historyTimes", _historyTimes.value)
     }
 
     fun setCookie(cookie: String?) {
@@ -489,7 +505,7 @@ class Store(context: Context) {
     /** Everything a backup keeps. Not the sign-in, nor the queue, which is only for now. */
     fun snapshot() = Backup(
         settings = settings.value, subs = subs.value, groups = subGroups.value, hidden = hiddenChannels.value,
-        playlists = playlists.value, history = history.value, positions = watchPositions.value, searches = searches.value,
+        playlists = playlists.value, history = history.value, historyTimes = historyTimes.value, positions = watchPositions.value, searches = searches.value,
         moments = moments.value, turnedDown = turnedDown.value,
     )
 
@@ -501,7 +517,8 @@ class Store(context: Context) {
         _subGroups.value = all.groups; save("subGroups", all.groups)
         _hiddenChannels.value = all.hidden; save("hiddenChannels", all.hidden)
         changePlaylists { LocalPlaylists(all.playlists) }
-        _history.value = all.history; save("history", all.history)
+        _historyTimes.value = all.historyTimes
+        changeHistory { all.history }
         changeWatchPositions { WatchPositions(all.positions) }
         _searches.value = all.searches; save("searches", all.searches)
         _moments.value = all.moments; save("moments", all.moments)

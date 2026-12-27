@@ -766,5 +766,9 @@
   "Choose another filter, or see everything again.": "Başka bir filtre seç ya da yeniden hepsini gör.",
   "Show all": "Tümünü göster",
   "Chosen": "Seçili",
-  "Streamed {0}": "{0} yayınlandı"
+  "Streamed {0}": "{0} yayınlandı",
+  "The last hour": "Son bir saat",
+  "Everything": "Her şey",
+  "Removed from history": "Geçmişten kaldırıldı",
+  "This removes videos from the history on this phone.": "Bu işlem, videoları bu telefondaki geçmişten kaldırır."
 }

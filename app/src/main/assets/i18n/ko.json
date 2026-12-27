@@ -725,5 +725,9 @@
   "Choose another filter, or see everything again.": "다른 필터를 선택하거나 다시 전체를 표시하세요.",
   "Show all": "모두 표시",
   "Chosen": "선택됨",
-  "Streamed {0}": "{0} 스트리밍"
+  "Streamed {0}": "{0} 스트리밍",
+  "The last hour": "지난 1시간",
+  "Everything": "전체",
+  "Removed from history": "기록에서 삭제됨",
+  "This removes videos from the history on this phone.": "이 휴대전화의 기록에서 동영상을 삭제합니다."
 }

@@ -5,6 +5,8 @@ package io.github.shoalapps.swordfish.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -14,35 +16,58 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.shoalapps.swordfish.AppGraph
+import io.github.shoalapps.swordfish.AppLanguage
 import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import io.github.shoalapps.common.ui.LocalisedText as Text
+import io.github.shoalapps.swordfish.data.HistoryRange
 import io.github.shoalapps.swordfish.data.VideoItem
+import io.github.shoalapps.swordfish.data.byDayWatched
 import io.github.shoalapps.swordfish.data.searchHistory
 import io.github.shoalapps.swordfish.ui.components.*
+import kotlinx.coroutines.launch
 
 /** Everything in the history kept on this phone, which is separate from the YouTube account's. */
 @Composable
 fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
     val history by AppGraph.store.history.collectAsState()
+    val times by AppGraph.store.historyTimes.collectAsState()
     val settings by AppGraph.store.settings.collectAsState()
     val cookie by AppGraph.store.cookie.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
     var clear by remember { mutableStateOf(false) }
     val matches = remember(history, query) { searchHistory(history, query) }
-    if (clear) AlertDialog(
-        onDismissRequest = { clear = false },
-        title = { Text("Clear history?") },
-        text = { Text("This removes every video from the history on this phone.") },
-        confirmButton = { TextButton(onClick = { AppGraph.store.clearHistory(); query = ""; clear = false }) { Text("Clear") } },
-        dismissButton = { TextButton(onClick = { clear = false }) { Text("Cancel") } },
+    val days = remember(matches, times) { matches.byDayWatched(times, System.currentTimeMillis()) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val removedText = AppLanguage.text("Removed from history")
+    val undoText = AppLanguage.text("Undo")
+    fun remove(video: VideoItem) {
+        val index = history.indexOfFirst { it.id == video.id }
+        val watchedAt = times[video.id]
+        AppGraph.store.removeFromHistory(video.id)
+        scope.launch {
+            val answer = snackbar.showSnackbar(removedText, undoText, duration = SnackbarDuration.Short)
+            if (answer == SnackbarResult.ActionPerformed) AppGraph.store.putBackInHistory(video, index, watchedAt)
+        }
+    }
+    if (clear) ClearHistoryDialog(
+        // Without times, there is nothing to choose between.
+        ranges = if (times.isEmpty()) listOf(HistoryRange.ALL) else HistoryRange.entries,
+        onDismiss = { clear = false },
+        onClear = { AppGraph.store.clearHistory(it); query = ""; clear = false },
     )
     Scaffold(
         contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalBottomPadding.current)) },
         topBar = {
             TopAppBar(
                 title = { Text("History") },
@@ -93,11 +118,45 @@ fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
                 if (matches.isEmpty()) {
                     item(key = "no-matches") { EmptyState(Icons.Rounded.Search, "No matches", "Try a different title or channel name.") }
                 }
-                items(matches, key = { "h" + it.id }) { video ->
-                    VideoRow(video, { onVideo(video) }, Modifier.animateItem(),
-                        onRemove = { AppGraph.store.removeFromHistory(video.id) })
+                days.forEach { (day, videos) ->
+                    if (day != null) item(key = "day-${day.name}") {
+                        Text(day.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.animateItem().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+                                .semantics { heading() })
+                    }
+                    items(videos, key = { "h" + it.id }) { video ->
+                        VideoRow(video, { onVideo(video) }, Modifier.animateItem(), onRemove = { remove(video) })
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ClearHistoryDialog(ranges: List<HistoryRange>, onDismiss: () -> Unit, onClear: (HistoryRange) -> Unit) {
+    var range by rememberSaveable { mutableStateOf(HistoryRange.ALL) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Clear history?") },
+        text = {
+            Column {
+                Text("This removes videos from the history on this phone.")
+                if (ranges.size > 1) Column(Modifier.selectableGroup().padding(top = 12.dp)) {
+                    ranges.forEach { r ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .selectable(selected = r == range, role = Role.RadioButton) { range = r },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = r == range, onClick = null)
+                            Text(r.label, modifier = Modifier.padding(start = 12.dp))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onClear(range) }) { Text("Clear") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

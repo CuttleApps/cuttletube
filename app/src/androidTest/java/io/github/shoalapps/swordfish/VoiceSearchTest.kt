@@ -6,6 +6,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.speech.RecognizerIntent
 import android.view.KeyEvent
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.shoalapps.swordfish.ui.components.VoiceSearch
@@ -56,6 +60,9 @@ class VoiceSearchTest : TubeTest() {
         compose.onNodeWithContentDescription("Clear").assertExists()
     }
 
+    private fun focused(node: SemanticsNodeInteraction) =
+        node.fetchSemanticsNode().config.getOrElse(SemanticsProperties.Focused) { false }
+
     @Test fun theKeyboardStaysAwayFromTheResults() {
         compose.onNodeWithContentDescription("Search").performClick()
         val bar = compose.onNode(hasSetTextAction())
@@ -66,6 +73,14 @@ class VoiceSearchTest : TubeTest() {
         waitForText("Filters")
         compose.waitForIdle()
         bar.assertIsNotFocused()
+
+        // The keyboard can also turn up late. Unless someone taps the search bar, the results keep it closed.
+        bar.performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.waitUntil(5_000) { !focused(bar) }
+        bar.performClick()
+        compose.mainClock.advanceTimeBy(4_000)
+        compose.waitForIdle()
+        bar.assertIsFocused()
 
         compose.onNodeWithText("Filters").performClick()
         waitForText("Upload date")

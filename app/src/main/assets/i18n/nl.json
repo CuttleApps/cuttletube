@@ -791,5 +791,9 @@
   "Choose another filter, or see everything again.": "Kies een ander filter of bekijk alles weer.",
   "Show all": "Alles tonen",
   "Chosen": "Gekozen",
-  "Streamed {0}": "Gestreamd {0}"
+  "Streamed {0}": "Gestreamd {0}",
+  "The last hour": "Het afgelopen uur",
+  "Everything": "Alles",
+  "Removed from history": "Verwijderd uit geschiedenis",
+  "This removes videos from the history on this phone.": "Hiermee worden video's uit de geschiedenis op deze telefoon verwijderd."
 }
