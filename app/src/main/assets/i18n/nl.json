@@ -780,5 +780,7 @@
   "This playlist file version is not supported.": "Deze versie van het playlistbestand wordt niet ondersteund.",
   "Segment": "Segment",
   "Search by voice": "Zoeken met je stem",
-  "Couldn't open voice search": "Zoeken met je stem kon niet worden geopend"
+  "Couldn't open voice search": "Zoeken met je stem kon niet worden geopend",
+  "Show more replies": "Meer reacties tonen",
+  "Couldn't load replies. Try again.": "Reacties laden is mislukt. Probeer het opnieuw."
 }

@@ -713,5 +713,7 @@
   "This playlist file version is not supported.": "이 버전의 재생목록 파일은 지원되지 않습니다.",
   "Segment": "구간",
   "Search by voice": "음성으로 검색",
-  "Couldn't open voice search": "음성 검색을 열지 못했습니다"
+  "Couldn't open voice search": "음성 검색을 열지 못했습니다",
+  "Show more replies": "답글 더보기",
+  "Couldn't load replies. Try again.": "답글을 불러오지 못했습니다. 다시 시도하세요."
 }

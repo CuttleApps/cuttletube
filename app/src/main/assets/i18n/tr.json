@@ -755,5 +755,7 @@
   "This playlist file version is not supported.": "Bu oynatma listesi dosyası sürümü desteklenmiyor.",
   "Segment": "Bölüm",
   "Search by voice": "Sesle ara",
-  "Couldn't open voice search": "Sesli arama açılamadı"
+  "Couldn't open voice search": "Sesli arama açılamadı",
+  "Show more replies": "Daha fazla yanıt göster",
+  "Couldn't load replies. Try again.": "Yanıtlar yüklenemedi. Tekrar dene."
 }

@@ -722,5 +722,7 @@
   "This playlist file version is not supported.": "このバージョンの再生リストファイルには対応していません。",
   "Segment": "セグメント",
   "Search by voice": "音声で検索",
-  "Couldn't open voice search": "音声検索を開けませんでした"
+  "Couldn't open voice search": "音声検索を開けませんでした",
+  "Show more replies": "返信をさらに表示",
+  "Couldn't load replies. Try again.": "返信を読み込めませんでした。もう一度お試しください。"
 }

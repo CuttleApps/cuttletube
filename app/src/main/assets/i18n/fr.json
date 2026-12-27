@@ -773,5 +773,7 @@
   "This playlist file version is not supported.": "Cette version de fichier de playlists n'est pas prise en charge.",
   "Segment": "Segment",
   "Search by voice": "Rechercher par la voix",
-  "Couldn't open voice search": "Impossible d'ouvrir la recherche vocale"
+  "Couldn't open voice search": "Impossible d'ouvrir la recherche vocale",
+  "Show more replies": "Afficher plus de réponses",
+  "Couldn't load replies. Try again.": "Impossible de charger les réponses. Réessayez."
 }

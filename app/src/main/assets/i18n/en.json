@@ -829,5 +829,7 @@
   "This playlist file version is not supported.": "This playlist file version is not supported.",
   "Segment": "Segment",
   "Search by voice": "Search by voice",
-  "Couldn't open voice search": "Couldn't open voice search"
+  "Couldn't open voice search": "Couldn't open voice search",
+  "Show more replies": "Show more replies",
+  "Couldn't load replies. Try again.": "Couldn't load replies. Try again."
 }

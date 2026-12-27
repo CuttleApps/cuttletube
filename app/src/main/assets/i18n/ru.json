@@ -746,5 +746,7 @@
   "This playlist file version is not supported.": "Эта версия файла плейлистов не поддерживается.",
   "Segment": "Фрагмент",
   "Search by voice": "Голосовой поиск",
-  "Couldn't open voice search": "Не удалось открыть голосовой поиск"
+  "Couldn't open voice search": "Не удалось открыть голосовой поиск",
+  "Show more replies": "Показать ещё ответы",
+  "Couldn't load replies. Try again.": "Не удалось загрузить ответы. Попробуйте ещё раз."
 }

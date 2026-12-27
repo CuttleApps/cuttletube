@@ -766,5 +766,7 @@
   "This playlist file version is not supported.": "Den här versionen av spellistfilen stöds inte.",
   "Segment": "Segment",
   "Search by voice": "Sök med rösten",
-  "Couldn't open voice search": "Det gick inte att öppna röstsökningen"
+  "Couldn't open voice search": "Det gick inte att öppna röstsökningen",
+  "Show more replies": "Visa fler svar",
+  "Couldn't load replies. Try again.": "Det gick inte att läsa in svaren. Försök igen."
 }

@@ -782,5 +782,7 @@
   "This playlist file version is not supported.": "Esta versión del archivo de listas no es compatible.",
   "Segment": "Segmento",
   "Search by voice": "Buscar por voz",
-  "Couldn't open voice search": "No se pudo abrir la búsqueda por voz"
+  "Couldn't open voice search": "No se pudo abrir la búsqueda por voz",
+  "Show more replies": "Mostrar más respuestas",
+  "Couldn't load replies. Try again.": "No se pudieron cargar las respuestas. Inténtalo de nuevo."
 }

@@ -316,7 +316,13 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                         )
                     }
                     composable("shorts") {
-                        ShortsScreen(onChannel = openChannel, onExit = { goTab("home") })
+                        ShortsScreen(
+                            onChannel = openChannel,
+                            onExit = { goTab("home") },
+                            // Shorts have their own player, so leave them before another video starts.
+                            onVideoLink = { url, start -> goTab("home"); vm.openUrl(url, start) },
+                            onPlaylist = openPlaylist,
+                        )
                     }
                     composable("subs") {
                         SubscriptionsScreen(onVideo = openVideo, onChannel = openChannel, onShorts = openShort)

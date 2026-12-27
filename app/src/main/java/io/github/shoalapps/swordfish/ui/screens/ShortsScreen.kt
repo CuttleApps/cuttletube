@@ -2,6 +2,12 @@
 
 package io.github.shoalapps.swordfish.ui.screens
 
+import io.github.shoalapps.swordfish.player.CommentThread
+import io.github.shoalapps.swordfish.ui.Links
+import io.github.shoalapps.swordfish.ui.player.CommentsPanel
+import kotlinx.coroutines.CoroutineScope
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import android.view.TextureView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -20,7 +26,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,8 +36,6 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -49,7 +52,6 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Comment
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.HourglassBottom
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Reply
 import androidx.compose.material.icons.rounded.Share
@@ -58,12 +60,10 @@ import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
-import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -79,9 +79,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,11 +93,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -135,7 +130,6 @@ import io.github.shoalapps.swordfish.player.PlayerHolder
 import io.github.shoalapps.swordfish.player.StreamPicker
 import io.github.shoalapps.swordfish.ui.ScreenAwake
 import io.github.shoalapps.swordfish.ui.components.Avatar
-import io.github.shoalapps.swordfish.ui.components.CenterLoading
 import io.github.shoalapps.swordfish.ui.components.ErrorState
 import io.github.shoalapps.common.expressive.ShapeIcon
 import io.github.shoalapps.swordfish.ui.components.shareVideo
@@ -451,6 +445,9 @@ class ShortsViewModel : ViewModel() {
         }
     }
 
+    /** Goes to a moment in the Short on screen, from a time written in a comment. */
+    fun seekTo(ms: Long) { currentId?.let(::playerFor)?.seekTo(ms) }
+
     fun togglePause() {
         paused = !paused
         applyPlayState()
@@ -500,7 +497,13 @@ class ShortsViewModel : ViewModel() {
 }
 
 @Composable
-fun ShortsScreen(onChannel: (String) -> Unit, onExit: () -> Unit, vm: ShortsViewModel = viewModel()) {
+fun ShortsScreen(
+    onChannel: (String) -> Unit,
+    onExit: () -> Unit,
+    onVideoLink: (url: String, startSec: Long) -> Unit,
+    onPlaylist: (String) -> Unit,
+    vm: ShortsViewModel = viewModel(),
+) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         vm.setActive(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
@@ -556,7 +559,7 @@ fun ShortsScreen(onChannel: (String) -> Unit, onExit: () -> Unit, vm: ShortsView
                 ) { page ->
                     val item = vm.items[page]
                     Box(Modifier.fillMaxSize()) {
-                        ShortPage(vm, item, isCurrent = item.id == vm.currentId, layout = layout, onChannel = onChannel, onComments = { commentsFor = item })
+                        ShortPage(vm, item, isCurrent = item.id == vm.currentId, layout = layout, onChannel = onChannel, onComments = if (settingsNow.hideComments) null else ({ commentsFor = item }))
                         vm.networkError?.let { msg ->
                             // Part of the page, so a swipe that starts on it still turns the page.
                             Column(
@@ -590,7 +593,19 @@ fun ShortsScreen(onChannel: (String) -> Unit, onExit: () -> Unit, vm: ShortsView
             )
         }
     }
-    commentsFor?.let { v -> ShortComments(v) { commentsFor = null } }
+    commentsFor?.let { v ->
+        val context = LocalContext.current
+        val close = { commentsFor = null }
+        ShortComments(
+            v,
+            onLink = { url ->
+                close()
+                Links.route(context, url, currentVideoId = v.id, seekToMs = vm::seekTo,
+                    openVideo = onVideoLink, openChannel = onChannel, openPlaylist = onPlaylist)
+            },
+            onDismiss = close,
+        )
+    }
 }
 
 /** White text with a soft shadow, readable on any video without darkening it. */
@@ -627,7 +642,8 @@ private fun ShortPage(
     isCurrent: Boolean,
     layout: String,
     onChannel: (String) -> Unit,
-    onComments: () -> Unit,
+    /** Null when Settings hides comments. */
+    onComments: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     val info = vm.infos[item.id]
@@ -744,28 +760,28 @@ private fun ShortPage(
                 when (layout) {
                     "tiktok" -> {
                         Text(
-                            channelName, color = Color.White, style = overlayText(16.sp, FontWeight.Bold), maxLines = 1,
+                            channelName, localise = false, color = Color.White, style = overlayText(16.sp, FontWeight.Bold), maxLines = 1,
                             modifier = Modifier.clickable(enabled = channelUrl != null) { channelUrl?.let(onChannel) },
                         )
-                        Text(info?.name ?: item.title, color = Color.White, style = overlayText(14.sp), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                        Text(info?.name ?: item.title, localise = false, color = Color.White, style = overlayText(14.sp), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                     }
                     "reels" -> {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Avatar(avatar, 32.dp, Modifier.clickable(enabled = channelUrl != null) { channelUrl?.let(onChannel) })
                             Text(
-                                channelName.removePrefix("@"), color = Color.White, style = overlayText(14.sp, FontWeight.Bold), maxLines = 1,
+                                channelName.removePrefix("@"), localise = false, color = Color.White, style = overlayText(14.sp, FontWeight.Bold), maxLines = 1,
                                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 10.dp).weight(1f, fill = false),
                             )
                             OverlayPill(if (subscribed) "Following" else "Follow", outlined = true, onClick = onSubscribe)
                         }
-                        Text(info?.name ?: item.title, color = Color.White, style = overlayText(14.sp), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp))
+                        Text(info?.name ?: item.title, localise = false, color = Color.White, style = overlayText(14.sp), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp))
                     }
                     else -> {
-                        Text(info?.name ?: item.title, color = Color.White, style = overlayText(15.sp, FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(info?.name ?: item.title, localise = false, color = Color.White, style = overlayText(15.sp, FontWeight.Medium), maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 10.dp)) {
                             Avatar(avatar, 32.dp, Modifier.clickable(enabled = channelUrl != null) { channelUrl?.let(onChannel) })
                             Text(
-                                channelName, color = Color.White, style = overlayText(14.sp, FontWeight.Medium), maxLines = 1,
+                                channelName, localise = false, color = Color.White, style = overlayText(14.sp, FontWeight.Medium), maxLines = 1,
                                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp).weight(1f, fill = false),
                             )
                             OverlayPill(if (subscribed) "Subscribed" else "Subscribe", outlined = subscribed, onClick = onSubscribe)
@@ -791,7 +807,7 @@ private fun ShortPage(
                             }
                         }
                         PlainAction(Icons.Rounded.Favorite, likes?.let(::formatCount) ?: "0", if (liked == true) Color(0xFFFE2C55) else Color.White, 34.dp, onClick = onLike)
-                        PlainAction(Icons.Rounded.Comment, "Comments", Color.White, 32.dp, onClick = onComments)
+                        if (onComments != null) PlainAction(Icons.Rounded.Comment, "Comments", Color.White, 32.dp, onClick = onComments)
                         PlainAction(Icons.Rounded.BookmarkBorder, "Save", Color.White, 32.dp) {
                             if (AppGraph.store.signedIn) {
                                 AppGraph.saveToWatchLater(context, item.id)
@@ -801,14 +817,14 @@ private fun ShortPage(
                     }
                     "reels" -> {
                         PlainAction(if (liked == true) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder, likes?.let(::formatCount) ?: "", if (liked == true) Color(0xFFFF3040) else Color.White, 28.dp, onClick = onLike)
-                        PlainAction(Icons.Outlined.ChatBubbleOutline, "", Color.White, 28.dp, onClick = onComments)
+                        if (onComments != null) PlainAction(Icons.Outlined.ChatBubbleOutline, "", Color.White, 28.dp, onClick = onComments)
                         PlainAction(Icons.AutoMirrored.Rounded.Send, "", Color.White, 28.dp, onClick = onShare)
                         PlainAction(Icons.Outlined.ThumbDown, dislikes?.let(::formatCount) ?: "", if (liked == false) MaterialTheme.colorScheme.primary else Color.White, 26.dp, onClick = onDislike)
                     }
                     else -> {
                         CircleAction(if (liked == true) Icons.Rounded.ThumbUp else Icons.Outlined.ThumbUp, likes?.let(::formatCount) ?: "Like", liked == true, onLike)
                         CircleAction(if (liked == false) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown, dislikes?.let(::formatCount) ?: "Dislike", liked == false, onDislike)
-                        CircleAction(Icons.Outlined.ChatBubbleOutline, "Comments", false, onComments)
+                        if (onComments != null) CircleAction(Icons.Outlined.ChatBubbleOutline, "Comments", false, onComments)
                         CircleAction(Icons.Rounded.Share, "Share", false, onShare)
                     }
                 }
@@ -897,35 +913,21 @@ private fun rateShort(context: android.content.Context, id: String, liked: Boole
     AppGraph.scope.launch { runCatching { AppGraph.account.rate(id, action) } }
 }
 
-/** Comments for a Short, in a sheet over the video. */
+/** Comments for a Short, in a sheet over the video: the same ones as under any other video. */
 @Composable
-private fun ShortComments(item: VideoItem, onDismiss: () -> Unit) {
-    val state by produceState<Pair<List<Comment>, String?>?>(null, item.id) {
-        value = runCatching { AppGraph.repo.comments("https://www.youtube.com/watch?v=${item.id}").items }
-            .fold({ it to null }, { emptyList<Comment>() to NetworkInfo.friendlyError(it) })
+internal fun ShortComments(
+    item: VideoItem,
+    onLink: (String) -> Unit,
+    onDismiss: () -> Unit,
+    newThread: (CoroutineScope) -> CommentThread = { CommentThread(it) },
+) {
+    val scope = rememberCoroutineScope()
+    val thread = remember(item.id) {
+        newThread(scope).apply { show(item.id, "https://www.youtube.com/watch?v=${item.id}") }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
-        Text("Comments", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
-        HorizontalDivider(Modifier.padding(top = 12.dp))
-        LazyColumn(Modifier.fillMaxHeight(0.7f)) {
-            val s = state
-            when {
-                s == null -> item { CenterLoading() }
-                s.second != null -> item { Text(s.second!!, modifier = Modifier.padding(16.dp)) }
-                s.first.isEmpty() -> item { Text("No comments yet", modifier = Modifier.padding(16.dp)) }
-                else -> itemsIndexed(s.first) { _, c ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                        Avatar(c.avatar, 28.dp)
-                        Column(Modifier.padding(start = 12.dp)) {
-                            Text(listOfNotNull(c.author, c.date).joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            val text = remember(c.html) { runCatching { AnnotatedString.fromHtml(c.html) }.getOrElse { AnnotatedString(c.html) } }
-                            Text(text, style = MaterialTheme.typography.bodyMedium)
-                            io.github.shoalapps.swordfish.ui.player.CommentThumbs(item.id, c)
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(24.dp))
+    LaunchedEffect(thread) { thread.load() }
+    // Open all the way at once, so the box for your own comment is in view.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        CommentsPanel(thread, onLink, Modifier.fillMaxHeight(0.75f), onDismiss)
     }
 }
