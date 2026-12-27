@@ -4,6 +4,10 @@
     "body": "Show all, under Downloads in the You tab, now opens a page of its own. See what takes the most room, how much is left, and remove several at once. Dates such as 7d ago are also written out, in your language."
   },
   {
+    "title": "All your channels in one list",
+    "body": "The new button at the top of Subscriptions lists every channel you follow, by name. Search it, change a channel's bell, or unsubscribe. A channel you leave stays there until you close the page, in case it was a mistake."
+  },
+  {
     "title": "Several videos at once",
     "body": "In History and playlists, hold a video down and tap others to pick them. Then add them all to the queue or a playlist, download them, or remove them in one go. Titles in lists are also never translated by mistake any more, and channel pages no longer repeat the channel's name under every video."
   },

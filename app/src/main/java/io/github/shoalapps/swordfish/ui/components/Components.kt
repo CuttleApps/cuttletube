@@ -665,7 +665,8 @@ fun SubscriptionBell(sub: Sub) {
         androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             io.github.shoalapps.swordfish.data.NotificationMode.entries.forEach { mode ->
                 androidx.compose.material3.DropdownMenuItem(
-                    text = { Text((if (sub.notifications == mode) "✓ " else "") + mode.label) },
+                    text = { Text(mode.label) },
+                    trailingIcon = { if (sub.notifications == mode) Icon(Icons.Rounded.CheckCircle, null) },
                     onClick = { AppGraph.setNotifications(sub.url, mode); expanded = false },
                 )
             }

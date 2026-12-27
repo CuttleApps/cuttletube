@@ -119,7 +119,7 @@ object AppGraph {
     }
 
     private fun subscriptionMessage(message: String) {
-        scope.launch(Dispatchers.Main) { android.widget.Toast.makeText(app, message, android.widget.Toast.LENGTH_LONG).show() }
+        scope.launch(Dispatchers.Main) { android.widget.Toast.makeText(app, AppLanguage.translate(message), android.widget.Toast.LENGTH_LONG).show() }
     }
 
     /** After signing in: load the profile and pull in YouTube subscriptions. */

@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.Subscriptions
 import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -747,6 +748,7 @@ fun SubscriptionsScreen(
     onVideo: (VideoItem) -> Unit,
     onChannel: (String) -> Unit,
     onShorts: (VideoItem) -> Unit = {},
+    onAll: () -> Unit = {},
     vm: SubsViewModel = viewModel(),
 ) {
     val subs by AppGraph.store.subs.collectAsState()
@@ -801,7 +803,10 @@ fun SubscriptionsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Subscriptions") },
-                actions = { if (subs.isNotEmpty() || AppGraph.store.signedIn) SubsFilterMenu(vm.filter) { vm.filter = it } },
+                actions = {
+                    if (subs.isNotEmpty()) IconButton(onClick = onAll) { Icon(Icons.Rounded.Groups, "All subscriptions") }
+                    if (subs.isNotEmpty() || AppGraph.store.signedIn) SubsFilterMenu(vm.filter) { vm.filter = it }
+                },
                 scrollBehavior = scroll,
             )
         },

@@ -325,7 +325,10 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                         )
                     }
                     composable("subs") {
-                        SubscriptionsScreen(onVideo = openVideo, onChannel = openChannel, onShorts = openShort)
+                        SubscriptionsScreen(onVideo = openVideo, onChannel = openChannel, onShorts = openShort, onAll = { nav.navigate("all-subs") })
+                    }
+                    composable("all-subs") {
+                        io.github.shoalapps.swordfish.ui.screens.AllSubscriptionsScreen(onBack = { nav.popBackStack() }, onChannel = openChannel)
                     }
                     composable("you") {
                         YouScreen(
