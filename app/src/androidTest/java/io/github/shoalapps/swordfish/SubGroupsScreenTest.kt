@@ -1,5 +1,8 @@
 package io.github.shoalapps.swordfish
 
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -39,14 +42,32 @@ class SubGroupsScreenTest : TubeTest() {
     private fun isChip(name: String) = hasText(name) and hasAnyAncestor(hasTestTag("subGroups"))
     private fun chip(name: String) = compose.onNode(isChip(name))
 
+    /** Waits for something to stay in one place for half a second of real time, which is what the keyboard moves in. */
+    private fun waitUntilStill(node: SemanticsNodeInteraction) {
+        var last = node.fetchSemanticsNode().boundsInWindow
+        var since = System.currentTimeMillis()
+        compose.waitUntil(10_000) {
+            val now = node.fetchSemanticsNode().boundsInWindow
+            if (now != last) { last = now; since = System.currentTimeMillis() }
+            System.currentTimeMillis() - since > 500
+        }
+    }
+
     @Test fun aGroupCanBeMadeOpenedAndDeleted() {
         tab("Subscriptions").performClick()
         waitForText("New group")
         chip("New group").performClick()
         waitFor(hasTestTag("groupName"))
+        val otterRow = compose.onNode(isToggleable() and hasText("Otter Channel"))
+        waitUntilStill(otterRow)
+        otterRow.performClick()
+        otterRow.assertIsOn()
         compose.onNodeWithTag("groupName").performTextInput("Animals")
-        compose.onNode(isToggleable() and hasText("Otter Channel")).performClick()
-        compose.onNodeWithText("Save").performClick()
+        // The keyboard pushes the sheet up as it opens, and a tap aimed before that misses.
+        val save = compose.onNodeWithText("Save")
+        waitUntilStill(save)
+        save.assertIsEnabled().performClick()
+        compose.waitUntil(10_000) { AppGraph.store.subGroups.value.isNotEmpty() }
 
         // The new group opens, with only its own channel in the row of pictures.
         // The name box says "Animals" too, until its sheet has gone.
