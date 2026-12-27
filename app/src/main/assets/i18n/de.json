@@ -551,7 +551,6 @@
   "{0} subscribers": "{0} Abonnenten",
   "{0} videos": "{0} Videos",
   "{0} views": "{0} Aufrufe",
-  "{0} {1}{2} ago": "{0} {1}{2} Vorher",
   "{0}p (default)": "{0}p (Standard)",
   "Pitch black": "Tiefschwarz",
   "Pure black backgrounds in the dark theme": "Rein schwarze Hintergründe im dunklen Design",
@@ -795,5 +794,6 @@
   "No videos match": "Keine passenden Videos",
   "Choose another filter, or see everything again.": "Wähle einen anderen Filter oder zeige wieder alles an.",
   "Show all": "Alle anzeigen",
-  "Chosen": "Ausgewählt"
+  "Chosen": "Ausgewählt",
+  "Streamed {0}": "Gestreamt {0}"
 }

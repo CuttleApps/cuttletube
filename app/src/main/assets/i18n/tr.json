@@ -543,7 +543,6 @@
   "{0} subscribers": "{0} abone",
   "{0} videos": "{0} video",
   "{0} views": "{0} görüntüleme",
-  "{0} {1}{2} ago": "{0} {1}{2}",
   "{0}p (default)": "{0}p (default)",
   "Removed": "Kaldırıldı",
   "Using {0} on this phone": "Bu telefonda {0} kullanılıyor",
@@ -766,5 +765,6 @@
   "No videos match": "Eşleşen video yok",
   "Choose another filter, or see everything again.": "Başka bir filtre seç ya da yeniden hepsini gör.",
   "Show all": "Tümünü göster",
-  "Chosen": "Seçili"
+  "Chosen": "Seçili",
+  "Streamed {0}": "{0} yayınlandı"
 }

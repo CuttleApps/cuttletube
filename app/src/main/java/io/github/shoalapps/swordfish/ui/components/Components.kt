@@ -106,9 +106,7 @@ import io.github.shoalapps.swordfish.data.Branding
 import io.github.shoalapps.swordfish.data.ChannelItem
 import io.github.shoalapps.swordfish.data.Sub
 import io.github.shoalapps.swordfish.data.VideoItem
-import io.github.shoalapps.swordfish.data.formatCount
 import io.github.shoalapps.swordfish.data.formatDuration
-import io.github.shoalapps.swordfish.data.subtitle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -457,6 +455,7 @@ fun VideoCard(
     }
     val notInterested = if (suggested) ({ AppGraph.store.notInterested(item); turnedDown = true }) else null
     val branding = rememberBranding(item)
+    val words = rememberVideoWords()
     val source = remember { MutableInteractionSource() }
     var bounds by remember { mutableStateOf<Rect?>(null) }
     Column(
@@ -498,7 +497,8 @@ fun VideoCard(
                     )
                 }
                 Text(
-                    text = item.subtitle(),
+                    text = remember(item, words) { words.subtitle(item) },
+                    localise = false,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -528,6 +528,7 @@ fun VideoRow(
     }
     val notInterested = if (suggested) ({ AppGraph.store.notInterested(item); turnedDown = true }) else null
     val branding = rememberBranding(item)
+    val words = rememberVideoWords()
     val source = remember { MutableInteractionSource() }
     var bounds by remember { mutableStateOf<Rect?>(null) }
     Row(
@@ -554,7 +555,8 @@ fun VideoRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = item.subtitle(),
+                text = remember(item, words) { words.subtitle(item) },
+                localise = false,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -616,7 +618,7 @@ fun ChannelRow(item: ChannelItem, onClick: () -> Unit) {
             Text(item.name, localise = false, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (item.subscribers >= 0) {
                 Text(
-                    "${formatCount(item.subscribers)} subscribers",
+                    "${rememberVideoWords().count(item.subscribers)} subscribers",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

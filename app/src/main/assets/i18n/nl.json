@@ -547,7 +547,6 @@
   "{0} subscribers": "{0} abonnees",
   "{0} videos": "{0} video's",
   "{0} views": "{0} weergaven",
-  "{0} {1}{2} ago": "{0} {1}{2} geleden",
   "{0}p (default)": "{0}p (standaard)",
   "Pitch black": "Pikzwart",
   "Pure black backgrounds in the dark theme": "Volledig zwarte achtergronden in het donkere thema",
@@ -791,5 +790,6 @@
   "No videos match": "Geen passende video's",
   "Choose another filter, or see everything again.": "Kies een ander filter of bekijk alles weer.",
   "Show all": "Alles tonen",
-  "Chosen": "Gekozen"
+  "Chosen": "Gekozen",
+  "Streamed {0}": "Gestreamd {0}"
 }

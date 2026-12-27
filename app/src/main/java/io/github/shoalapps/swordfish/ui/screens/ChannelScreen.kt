@@ -73,7 +73,6 @@ import io.github.shoalapps.swordfish.data.FeedFilter
 import io.github.shoalapps.swordfish.data.PlaylistItem
 import io.github.shoalapps.swordfish.data.Sub
 import io.github.shoalapps.swordfish.data.VideoItem
-import io.github.shoalapps.swordfish.data.formatCount
 import io.github.shoalapps.swordfish.player.NetworkInfo
 import io.github.shoalapps.swordfish.ui.components.CenterLoading
 import io.github.shoalapps.swordfish.ui.components.ChannelGroups
@@ -354,7 +353,7 @@ private fun ChannelHeader(d: ChannelDetails) {
                 Text(d.name, localise = false, style = MaterialTheme.typography.headlineSmall, maxLines = 2)
                 if (d.subscribers >= 0) {
                     Text(
-                        "${formatCount(d.subscribers)} subscribers",
+                        "${io.github.shoalapps.swordfish.ui.components.rememberVideoWords().count(d.subscribers)} subscribers",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

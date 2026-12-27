@@ -17,6 +17,14 @@ class FormatTest {
         assertEquals("2.3B", formatCount(2_345_678_901))
     }
 
+    @Test fun countsReadBack() {
+        assertEquals(1_200_000L, parseCount("1.2M"))
+        assertEquals(493_000L, parseCount("493K"))
+        assertEquals(12_345L, parseCount("12,345"))
+        assertEquals(null, parseCount("3K watching"))
+        assertEquals(null, parseCount("No"))
+    }
+
     @Test fun durationsPadMinutesAndSeconds() {
         assertEquals("", formatDuration(-1))
         assertEquals("0:00", formatDuration(0))
