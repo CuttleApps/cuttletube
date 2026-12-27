@@ -296,6 +296,16 @@ class Store(context: Context) {
         return id
     }
 
+    /** Without an account, Watch later is a playlist on this phone, made the first time it's used. */
+    fun watchLater(name: String): LocalPlaylist? =
+        playlists.value.firstOrNull { it.id == WATCH_LATER } ?: playlists.value.firstOrNull { it.name.equals(name, ignoreCase = true) }
+
+    /** False when it's already there. [name] is what a new list is called. */
+    fun saveToWatchLater(item: VideoItem, name: String): Boolean {
+        val id = watchLater(name)?.id ?: WATCH_LATER
+        return changePlaylists { it.create(id, name).add(id, item) }
+    }
+
     /** Keeps a copy of a YouTube playlist with your own. */
     fun savePlaylist(name: String, items: List<VideoItem>) {
         val id = java.util.UUID.randomUUID().toString()
@@ -534,5 +544,9 @@ class Store(context: Context) {
 
     private inline fun <reified T> save(key: String, value: T) {
         prefs.edit().putString(key, json.encodeToString(value)).apply()
+    }
+
+    companion object {
+        const val WATCH_LATER = "watch-later"
     }
 }

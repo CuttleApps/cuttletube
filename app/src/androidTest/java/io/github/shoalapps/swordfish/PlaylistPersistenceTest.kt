@@ -57,6 +57,21 @@ class PlaylistPersistenceTest {
         assertEquals(listOf(other), Store(context).playlists.value.map { it.id })
     }
 
+    @Test fun watchLaterWorksWithoutAnAccount() = isolatedTest { context, _ ->
+        val store = Store(context)
+        assertTrue(store.saveToWatchLater(video("a"), "Watch later"))
+        assertFalse("already there", store.saveToWatchLater(video("a"), "Watch later"))
+        store.renamePlaylist(Store.WATCH_LATER, "Tonight")
+        assertTrue(store.saveToWatchLater(video("b"), "Watch later"))
+        assertEquals(listOf("a", "b"), Store(context).playlists.value.single().items.map { it.id })
+
+        // A restored backup brings the list back under another id.
+        store.deletePlaylist(Store.WATCH_LATER)
+        store.createPlaylist("Watch later")
+        store.saveToWatchLater(video("c"), "Watch later")
+        assertEquals(listOf("c"), store.playlists.value.single().items.map { it.id })
+    }
+
     @Test fun corruptRecordsAndItemsLeaveOtherPlaylistsReadable() = isolatedTest { context, name ->
         val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
         prefs.edit()

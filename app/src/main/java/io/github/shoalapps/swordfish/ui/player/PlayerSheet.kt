@@ -87,6 +87,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbUp
@@ -1580,16 +1581,8 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                     item { LikePill(vm) }
                     item { io.github.shoalapps.swordfish.ui.components.DownloadButton(item) }
                     item { ActionChip(Icons.Rounded.Share, "Share") { shareVideo(context, io.github.shoalapps.swordfish.data.FeedFilter.shareUrl(item.id, item.url)) } }
-                    if (AppGraph.store.signedIn) {
-                        item {
-                            ActionChip(Icons.AutoMirrored.Rounded.PlaylistAdd, "Save") {
-                                AppGraph.saveToWatchLater(context, item.id)
-                            }
-                        }
-                    }
+                    item { ActionChip(Icons.Rounded.WatchLater, "Watch later") { AppGraph.saveToWatchLater(context, item) } }
                     item { io.github.shoalapps.swordfish.ui.components.SaveAudioButton(item) }
-                    item { ActionChip(Icons.Rounded.PlayArrow, "Play next") { AppGraph.store.playNext(item); toast(context, "This video is already playing") } }
-                    item { ActionChip(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to queue") { AppGraph.store.addToQueue(item); toast(context, "This video is already playing") } }
                     item { ActionChip(Icons.AutoMirrored.Rounded.PlaylistAdd, "Queue") { showQueue = true } }
                     if (!item.isLive) item { ActionChip(Icons.Rounded.BookmarkBorder, "Moments") { showMoments = true } }
                     if (vm.captionTracks.isNotEmpty()) item { ActionChip(Icons.AutoMirrored.Rounded.Subject, "Transcript") { showTranscript = true } }

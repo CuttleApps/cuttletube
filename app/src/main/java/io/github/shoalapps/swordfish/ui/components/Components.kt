@@ -57,6 +57,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -352,16 +353,11 @@ fun VideoMenu(item: VideoItem, onChannel: ((String) -> Unit)?, onRemove: (() -> 
                     onClick = { open = false; onSelect() },
                 )
             }
-            if (AppGraph.store.signedIn) {
-                DropdownMenuItem(
-                    text = { Text("Save to Watch later") },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
-                    onClick = {
-                        open = false
-                        AppGraph.saveToWatchLater(context, item.id)
-                    },
-                )
-            }
+            DropdownMenuItem(
+                text = { Text("Save to Watch later") },
+                leadingIcon = { Icon(Icons.Rounded.WatchLater, null) },
+                onClick = { open = false; AppGraph.saveToWatchLater(context, item) },
+            )
             DropdownMenuItem(
                 text = { Text("Share") },
                 leadingIcon = { Icon(Icons.Rounded.Share, null) },

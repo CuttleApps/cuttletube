@@ -809,9 +809,7 @@ private fun ShortPage(
                         PlainAction(Icons.Rounded.Favorite, likes?.let(::formatCount) ?: "0", if (liked == true) Color(0xFFFE2C55) else Color.White, 34.dp, onClick = onLike)
                         if (onComments != null) PlainAction(Icons.Rounded.Comment, "Comments", Color.White, 32.dp, onClick = onComments)
                         PlainAction(Icons.Rounded.BookmarkBorder, "Save", Color.White, 32.dp) {
-                            if (AppGraph.store.signedIn) {
-                                AppGraph.saveToWatchLater(context, item.id)
-                            } else toast(context, "Sign in to save")
+                            AppGraph.saveToWatchLater(context, item)
                         }
                         PlainAction(Icons.Rounded.Reply, "Share", Color.White, 32.dp, mirror = true, onClick = onShare)
                     }

@@ -8,6 +8,10 @@
     "body": "Your playlists now show how long they take to watch. You can sort them by title, channel or length, and take out everything you've already watched. Both can be undone."
   },
   {
+    "title": "Watch later, no account needed",
+    "body": "Save to Watch later now works without signing in. The list is kept on your phone, under Playlists in the You tab."
+  },
+  {
     "title": "History, day by day",
     "body": "History is now sorted under the day you watched each video, and you can clear just the last hour or just today. Removing a video by mistake can be undone. The keyboard also no longer pops up over your search results."
   },
