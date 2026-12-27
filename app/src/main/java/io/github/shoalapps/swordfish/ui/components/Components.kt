@@ -106,9 +106,7 @@ import io.github.shoalapps.swordfish.data.Branding
 import io.github.shoalapps.swordfish.data.ChannelItem
 import io.github.shoalapps.swordfish.data.Sub
 import io.github.shoalapps.swordfish.data.VideoItem
-import io.github.shoalapps.swordfish.data.formatCount
 import io.github.shoalapps.swordfish.data.formatDuration
-import io.github.shoalapps.swordfish.data.subtitle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -457,6 +455,7 @@ fun VideoCard(
     }
     val notInterested = if (suggested) ({ AppGraph.store.notInterested(item); turnedDown = true }) else null
     val branding = rememberBranding(item)
+    val words = rememberVideoWords()
     val source = remember { MutableInteractionSource() }
     var bounds by remember { mutableStateOf<Rect?>(null) }
     Column(
@@ -529,6 +528,7 @@ fun VideoRow(
     }
     val notInterested = if (suggested) ({ AppGraph.store.notInterested(item); turnedDown = true }) else null
     val branding = rememberBranding(item)
+    val words = rememberVideoWords()
     val source = remember { MutableInteractionSource() }
     var bounds by remember { mutableStateOf<Rect?>(null) }
     Row(

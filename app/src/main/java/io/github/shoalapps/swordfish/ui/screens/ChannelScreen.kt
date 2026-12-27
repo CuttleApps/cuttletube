@@ -73,7 +73,6 @@ import io.github.shoalapps.swordfish.data.FeedFilter
 import io.github.shoalapps.swordfish.data.PlaylistItem
 import io.github.shoalapps.swordfish.data.Sub
 import io.github.shoalapps.swordfish.data.VideoItem
-import io.github.shoalapps.swordfish.data.formatCount
 import io.github.shoalapps.swordfish.player.NetworkInfo
 import io.github.shoalapps.swordfish.ui.components.CenterLoading
 import io.github.shoalapps.swordfish.ui.components.ChannelGroups

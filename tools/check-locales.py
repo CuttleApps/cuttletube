@@ -15,6 +15,7 @@ for tag in tags:
         assert source in english,(tag,source)
         assert placeholders(source)==placeholders(target),(tag,source,'unsafe placeholders')
         assert target.strip(),(tag,source,'empty translation')
+        assert not re.search('[{}]',re.sub(r'\{[0-9]+\}','',target)),(tag,source,'stray braces')
         assert not noise.search(target) or noise.search(source),(tag,source,'the same word over and over')
         assert re.search(r'\w',target) or not re.search(r'\w',source),(tag,source,'no words')
         for marker in ('▁','⁇','<unk>'):
