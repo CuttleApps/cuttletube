@@ -768,5 +768,14 @@
   "Search by voice": "Sök med rösten",
   "Couldn't open voice search": "Det gick inte att öppna röstsökningen",
   "Show more replies": "Visa fler svar",
-  "Couldn't load replies. Try again.": "Det gick inte att läsa in svaren. Försök igen."
+  "Couldn't load replies. Try again.": "Det gick inte att läsa in svaren. Försök igen.",
+  "Yesterday": "I går",
+  "Earlier": "Tidigare",
+  "Not watched": "Inte sedda",
+  "Started": "Påbörjade",
+  "Filter videos": "Filtrera videor",
+  "No videos match": "Inga videor matchar",
+  "Choose another filter, or see everything again.": "Välj ett annat filter eller visa allt igen.",
+  "Show all": "Visa alla",
+  "Chosen": "Vald"
 }

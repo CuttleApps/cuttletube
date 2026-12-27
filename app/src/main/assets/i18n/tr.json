@@ -757,5 +757,14 @@
   "Search by voice": "Sesle ara",
   "Couldn't open voice search": "Sesli arama açılamadı",
   "Show more replies": "Daha fazla yanıt göster",
-  "Couldn't load replies. Try again.": "Yanıtlar yüklenemedi. Tekrar dene."
+  "Couldn't load replies. Try again.": "Yanıtlar yüklenemedi. Tekrar dene.",
+  "Yesterday": "Dün",
+  "Earlier": "Daha önce",
+  "Not watched": "İzlenmedi",
+  "Started": "Başlanan",
+  "Filter videos": "Videoları filtrele",
+  "No videos match": "Eşleşen video yok",
+  "Choose another filter, or see everything again.": "Başka bir filtre seç ya da yeniden hepsini gör.",
+  "Show all": "Tümünü göster",
+  "Chosen": "Seçili"
 }

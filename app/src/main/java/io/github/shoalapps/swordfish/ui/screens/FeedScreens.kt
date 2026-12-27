@@ -2,6 +2,13 @@
 
 package io.github.shoalapps.swordfish.ui.screens
 
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import io.github.shoalapps.swordfish.data.only
+import io.github.shoalapps.swordfish.data.byDay
+import io.github.shoalapps.swordfish.data.SubsFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -662,6 +669,9 @@ class SubsViewModel : ViewModel() {
     private var loadedFor: Int = -1
     private var job: Job? = null
 
+    /** Kept until the app closes: tomorrow you may want to see everything again. */
+    var filter by mutableStateOf(SubsFilter.ALL)
+
     /** The open group, by id; null shows every subscription. */
     var group by mutableStateOf<String?>(null)
     var groupItems by mutableStateOf<List<VideoItem>>(emptyList())
@@ -762,6 +772,16 @@ fun SubscriptionsScreen(
             creating = false; editing = null
         },
     )
+    val all = if (group == null) vm.items else vm.groupItems
+    val history by AppGraph.store.history.collectAsState()
+    val positions by AppGraph.store.watchPositions.collectAsState()
+    val now = remember(all, vm.filter) { System.currentTimeMillis() / 1000 }
+    val shown = remember(all, vm.filter, history, positions) {
+        all.only(vm.filter, history.map { it.id }.toSet(), positions.map { it.video.id }.toSet(), now)
+    }
+    // Shorts go in their own row, as on Home, rather than as tall thumbnails in the grid.
+    val shorts = remember(shown) { shown.filter { it.isShort }.take(20) }
+    val days = remember(shown) { shown.filterNot { it.isShort }.byDay(now) }
     val columns = feedColumns()
     val online by AppGraph.online.collectAsState()
     LaunchedEffect(online) { vm.load(false) }
@@ -777,7 +797,13 @@ fun SubscriptionsScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0),
-        topBar = { TopAppBar(title = { Text("Subscriptions") }, scrollBehavior = scroll) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Subscriptions") },
+                actions = { if (subs.isNotEmpty() || AppGraph.store.signedIn) SubsFilterMenu(vm.filter) { vm.filter = it } },
+                scrollBehavior = scroll,
+            )
+        },
     ) { pad ->
         val ptr = rememberPullToRefreshState()
         PullToRefreshBox(
@@ -831,23 +857,59 @@ fun SubscriptionsScreen(
                 if (subs.isNotEmpty()) item(key = "groups") {
                     io.github.shoalapps.swordfish.ui.components.SubGroupChips(groups, group, { vm.group = it?.id }, { editing = it }) { creating = true }
                 }
-                val shown = if (group == null) vm.items else vm.groupItems
-                if (vm.loading || (shown.isEmpty() && group != null && vm.groupLoading)) item(key = "loading") { SkeletonCards() }
+                if (vm.filter != SubsFilter.ALL) item(key = "filter") {
+                    androidx.compose.material3.InputChip(
+                        selected = true,
+                        onClick = { vm.filter = SubsFilter.ALL },
+                        label = { Text(vm.filter.label) },
+                        trailingIcon = { Icon(Icons.Rounded.Close, "Show all", Modifier.size(18.dp)) },
+                        modifier = Modifier.padding(horizontal = 12.dp).testTag("subsFilter"),
+                    )
+                }
+                if (vm.loading || (all.isEmpty() && group != null && vm.groupLoading)) item(key = "loading") { SkeletonCards() }
                 else if (vm.error != null) item(key = "error") { ErrorState(vm.error!!, { vm.load(false) }) }
-                else if (shown.isEmpty()) item(key = "empty") {
+                else if (all.isEmpty()) item(key = "empty") {
                     EmptyState(Icons.Rounded.Subscriptions, "No new videos", "Pull down to check again.")
                 }
-                else {
-                    // Shorts go in their own row, as on Home, rather than as tall thumbnails in the grid.
-                    val (shorts, videos) = shown.partition { it.isShort }
-                    val s = AppGraph.store.settings.value
-                    if (shorts.isNotEmpty() && !s.shortsDisabled && !s.hideShortsShelf) {
-                        item(key = "shorts") { ShortsShelf(shorts.take(20), onShorts) }
-                    }
-                    videoGrid(videos, columns) { v, _, mod ->
-                        VideoCard(v, onClick = { onVideo(v) }, onChannel = onChannel, modifier = mod, inGrid = columns > 1)
+                else if (shown.isEmpty()) item(key = "filtered") {
+                    EmptyState(Icons.Rounded.Subscriptions, "No videos match", "Choose another filter, or see everything again.") {
+                        OutlinedButton(onClick = { vm.filter = SubsFilter.ALL }) { Text("Show all") }
                     }
                 }
+                else {
+                    val s = AppGraph.store.settings.value
+                    if (shorts.isNotEmpty() && !s.shortsDisabled && !s.hideShortsShelf) {
+                        item(key = "shorts") { ShortsShelf(shorts, onShorts) }
+                    }
+                    days.forEach { (day, videos) ->
+                        if (day != null) item(key = "day-$day") {
+                            Text(day.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).semantics { heading() })
+                        }
+                        videoGrid(videos, columns) { v, _, mod ->
+                            VideoCard(v, onClick = { onVideo(v) }, onChannel = onChannel, modifier = mod, inGrid = columns > 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubsFilterMenu(chosen: SubsFilter, onChoose: (SubsFilter) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Rounded.Tune, "Filter videos", tint = if (chosen == SubsFilter.ALL) androidx.compose.material3.LocalContentColor.current else MaterialTheme.colorScheme.primary)
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SubsFilter.entries.forEach { filter ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(filter.label) },
+                    onClick = { open = false; onChoose(filter) },
+                    trailingIcon = if (filter == chosen) ({ Icon(Icons.Rounded.Check, "Chosen") }) else null,
+                )
             }
         }
     }

@@ -831,5 +831,14 @@
   "Search by voice": "Search by voice",
   "Couldn't open voice search": "Couldn't open voice search",
   "Show more replies": "Show more replies",
-  "Couldn't load replies. Try again.": "Couldn't load replies. Try again."
+  "Couldn't load replies. Try again.": "Couldn't load replies. Try again.",
+  "Yesterday": "Yesterday",
+  "Earlier": "Earlier",
+  "Not watched": "Not watched",
+  "Started": "Started",
+  "Filter videos": "Filter videos",
+  "No videos match": "No videos match",
+  "Choose another filter, or see everything again.": "Choose another filter, or see everything again.",
+  "Show all": "Show all",
+  "Chosen": "Chosen"
 }

@@ -786,5 +786,14 @@
   "Search by voice": "Mit der Stimme suchen",
   "Couldn't open voice search": "Die Sprachsuche konnte nicht geöffnet werden",
   "Show more replies": "Mehr Antworten anzeigen",
-  "Couldn't load replies. Try again.": "Antworten konnten nicht geladen werden. Noch einmal versuchen."
+  "Couldn't load replies. Try again.": "Antworten konnten nicht geladen werden. Noch einmal versuchen.",
+  "Yesterday": "Gestern",
+  "Earlier": "Früher",
+  "Not watched": "Nicht angesehen",
+  "Started": "Angefangen",
+  "Filter videos": "Videos filtern",
+  "No videos match": "Keine passenden Videos",
+  "Choose another filter, or see everything again.": "Wähle einen anderen Filter oder zeige wieder alles an.",
+  "Show all": "Alle anzeigen",
+  "Chosen": "Ausgewählt"
 }

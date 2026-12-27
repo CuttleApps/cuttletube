@@ -782,5 +782,14 @@
   "Search by voice": "Zoeken met je stem",
   "Couldn't open voice search": "Zoeken met je stem kon niet worden geopend",
   "Show more replies": "Meer reacties tonen",
-  "Couldn't load replies. Try again.": "Reacties laden is mislukt. Probeer het opnieuw."
+  "Couldn't load replies. Try again.": "Reacties laden is mislukt. Probeer het opnieuw.",
+  "Yesterday": "Gisteren",
+  "Earlier": "Eerder",
+  "Not watched": "Niet bekeken",
+  "Started": "Begonnen",
+  "Filter videos": "Video's filteren",
+  "No videos match": "Geen passende video's",
+  "Choose another filter, or see everything again.": "Kies een ander filter of bekijk alles weer.",
+  "Show all": "Alles tonen",
+  "Chosen": "Gekozen"
 }

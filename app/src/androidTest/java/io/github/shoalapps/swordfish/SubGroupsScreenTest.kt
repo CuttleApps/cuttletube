@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -69,6 +70,17 @@ class SubGroupsScreenTest : TubeTest() {
         waitForGone("Animals")
         waitForText("Bread Channel")
         assertTrue(AppGraph.store.subGroups.value.isEmpty())
+    }
+
+    @Test fun aFilterStaysInViewUntilYouClearIt() {
+        tab("Subscriptions").performClick()
+        waitForDescription("Filter videos")
+        compose.onNodeWithContentDescription("Filter videos").performClick()
+        waitForText("Not watched")
+        compose.onNodeWithText("Not watched").performClick()
+        waitFor(hasTestTag("subsFilter"))
+        compose.onNodeWithTag("subsFilter").performClick()
+        compose.waitUntil(10_000) { gone(hasTestTag("subsFilter")) }
     }
 
     private fun waitForGone(text: String) = compose.waitUntil(10_000) { gone(hasText(text)) }
