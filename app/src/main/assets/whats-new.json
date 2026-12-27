@@ -1,5 +1,9 @@
 [
   {
+    "title": "Up next, if you like",
+    "body": "With Autoplay on, the next video is announced for five seconds when one ends. Tap Play now to skip the wait, or Cancel to stay where you are. It now works in full screen too."
+  },
+  {
     "title": "Quiet hours",
     "body": "Notifications about new videos can wait until morning. Turn on Quiet hours in Settings, under Notifications, and choose when they start and end. Whatever came out meanwhile is announced afterwards."
   },

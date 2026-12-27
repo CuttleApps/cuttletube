@@ -791,5 +791,7 @@
   "Quiet from": "Sessizlik başlangıcı",
   "Quiet until": "Sessizlik bitişi",
   "Search this playlist": "Bu oynatma listesinde ara",
-  "Search downloads": "İndirilenlerde ara"
+  "Search downloads": "İndirilenlerde ara",
+  "Up next in {0}": "Sıradaki video: {0}",
+  "Play now": "Şimdi oynat"
 }

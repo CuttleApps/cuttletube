@@ -806,5 +806,7 @@
   "Quiet from": "Silenzio dalle",
   "Quiet until": "Silenzio fino alle",
   "Search this playlist": "Cerca in questa playlist",
-  "Search downloads": "Cerca nei download"
+  "Search downloads": "Cerca nei download",
+  "Up next in {0}": "Prossimo video tra {0}",
+  "Play now": "Riproduci ora"
 }

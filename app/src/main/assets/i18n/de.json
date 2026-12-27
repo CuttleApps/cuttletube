@@ -820,5 +820,7 @@
   "Quiet from": "Ruhe ab",
   "Quiet until": "Ruhe bis",
   "Search this playlist": "In dieser Playlist suchen",
-  "Search downloads": "Downloads durchsuchen"
+  "Search downloads": "Downloads durchsuchen",
+  "Up next in {0}": "Nächstes Video in {0}",
+  "Play now": "Jetzt abspielen"
 }

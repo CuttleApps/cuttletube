@@ -758,5 +758,7 @@
   "Quiet from": "開始時刻",
   "Quiet until": "終了時刻",
   "Search this playlist": "この再生リストを検索",
-  "Search downloads": "ダウンロードを検索"
+  "Search downloads": "ダウンロードを検索",
+  "Up next in {0}": "次の動画まで {0}",
+  "Play now": "今すぐ再生"
 }

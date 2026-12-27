@@ -819,5 +819,7 @@
   "Quiet from": "Silencio desde",
   "Quiet until": "Silencio hasta",
   "Search this playlist": "Buscar en esta lista",
-  "Search downloads": "Buscar en descargas"
+  "Search downloads": "Buscar en descargas",
+  "Up next in {0}": "A continuación en {0}",
+  "Play now": "Reproducir ahora"
 }

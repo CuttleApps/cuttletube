@@ -782,5 +782,7 @@
   "Quiet from": "Тишина с",
   "Quiet until": "Тишина до",
   "Search this playlist": "Поиск в этом плейлисте",
-  "Search downloads": "Поиск в загрузках"
+  "Search downloads": "Поиск в загрузках",
+  "Up next in {0}": "Следующее видео через {0}",
+  "Play now": "Включить сейчас"
 }

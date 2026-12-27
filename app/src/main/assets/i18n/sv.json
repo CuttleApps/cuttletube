@@ -803,5 +803,7 @@
   "Quiet from": "Tyst från",
   "Quiet until": "Tyst till",
   "Search this playlist": "Sök i spellistan",
-  "Search downloads": "Sök bland nedladdningar"
+  "Search downloads": "Sök bland nedladdningar",
+  "Up next in {0}": "Nästa video om {0}",
+  "Play now": "Spela nu"
 }

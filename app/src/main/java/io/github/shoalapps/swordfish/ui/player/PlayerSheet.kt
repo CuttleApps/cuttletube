@@ -795,6 +795,10 @@ fun PlayerControls(
         }
         return
     }
+    androidx.lifecycle.compose.LifecycleResumeEffect(vm) {
+        vm.controlsShown = true
+        onPauseOrDispose { vm.controlsShown = false }
+    }
     var visible by remember { mutableStateOf(true) }
     var poke by remember { mutableIntStateOf(0) }
     var seekHint by remember { mutableStateOf<String?>(null) }
@@ -1020,6 +1024,8 @@ fun PlayerControls(
             }
         }
     }
+
+    vm.upNext?.let { next -> UpNextCard(next, vm.upNextSeconds, onPlay = vm::playUpNext, onCancel = vm::cancelUpNext) }
 
     if (showOptions) PlayerOptionsSheet(vm) { showOptions = false }
 }

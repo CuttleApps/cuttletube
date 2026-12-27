@@ -39,6 +39,9 @@ private const val SETTLE_MS = 8000L
 /** How long a video still starts by itself after the app was left while waiting for a connection. */
 private const val WAIT_AWAY_MS = 30 * 60_000L
 
+/** How long the next video is announced before it starts by itself. */
+private const val UP_NEXT_SECONDS = 5
+
 private val CONNECTION_ERRORS = setOf(
     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
@@ -150,6 +153,13 @@ class PlayerViewModel : ViewModel() {
     private var policyQuality = 0
     private var usingLocal = false
     private var nextJob: Job? = null
+    /** The video about to start by itself, while there is still time to say no. */
+    var upNext by mutableStateOf<VideoItem?>(null)
+        private set
+    var upNextSeconds by mutableIntStateOf(0)
+        private set
+    /** True while the player's controls are on screen, where [upNext] can be seen and answered. */
+    var controlsShown = false
     private var queuedPlayback = false
     private var queueFailures = 0
     private var endHandled = false
@@ -217,7 +227,7 @@ class PlayerViewModel : ViewModel() {
 
     /** Shared by the player, playback end, and the media notification. */
     fun next() {
-        nextJob?.cancel()
+        stopNext()
         var skippedOffline = false
         while (true) {
             val item = store.advanceQueue() ?: break
@@ -396,6 +406,7 @@ class PlayerViewModel : ViewModel() {
             val now = System.currentTimeMillis()
             sleepSecondsLeft = secondsLeft(sleepAtMs, now)
             if (now >= sleepAtMs) {
+                if (upNext != null) cancelUpNext()
                 player.pause()
                 sleepMinutes = 0
             }
@@ -462,7 +473,7 @@ class PlayerViewModel : ViewModel() {
         when {
             store.queue.value.isNotEmpty() -> next()
             s.loopVideo -> { endHandled = false; player.seekTo(0); completedVideo = false; player.play() }
-            s.autoplayNext && !fullscreen && sheetVisible && current != null -> autoplayNext()
+            s.autoplayNext && sheetVisible && current != null -> autoplayNext()
         }
     }
 
@@ -472,12 +483,13 @@ class PlayerViewModel : ViewModel() {
     /**
      * Plays the first suggestion that will actually play. Some (often kids videos) only play in
      * YouTube's own apps; those are skipped quietly rather than ending the video on an error.
-     * If none of the first few play, it stays on the finished video.
+     * If none of the first few play, it stays on the finished video. When you're looking at the
+     * player, it is announced for a few seconds first, so you can stay where you are.
      */
     private fun autoplayNext(manual: Boolean = false) {
         if (NetworkInfo.offline() || io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) return
         val candidates = related.filterNot { store.turnedDown.value.has(it) }.take(5)
-        nextJob?.cancel()
+        stopNext()
         nextJob = viewModelScope.launch {
             for (c in candidates) {
                 val i = try {
@@ -488,13 +500,43 @@ class PlayerViewModel : ViewModel() {
                     continue
                 }
                 // You picked something yourself (or pressed play again) while this was being chosen.
-                if (!manual && player.playbackState != Player.STATE_ENDED && !(endedAtOutro && !player.playWhenReady)) return@launch
+                if (!manual && !stillEnded()) return@launch
                 if (store.queue.value.isNotEmpty()) { next(); return@launch }
                 prefetched = c.url to i
+                if (!manual && !announce(c)) return@launch
+                if (store.queue.value.isNotEmpty()) { next(); return@launch }
                 open(c, expandSheet = false)
                 return@launch
             }
         }
+    }
+
+    private fun stillEnded() = player.playbackState == Player.STATE_ENDED || endedAtOutro && !player.playWhenReady
+
+    /** Counts down to [item], and says whether to go ahead. Nobody has to wait for what they can't see. */
+    private suspend fun announce(item: VideoItem): Boolean {
+        var left = UP_NEXT_SECONDS
+        while (left > 0 && controlsShown) {
+            upNext = item
+            upNextSeconds = left--
+            delay(1000)
+            if (!stillEnded() || breakAfter != null) { upNext = null; return false }
+        }
+        upNext = null
+        return true
+    }
+
+    private fun stopNext() {
+        nextJob?.cancel()
+        upNext = null
+    }
+
+    fun playUpNext() { upNext?.let { open(it, expandSheet = false) } }
+
+    /** Stays on the video that has finished. */
+    fun cancelUpNext() {
+        stopNext()
+        prefetched = null
     }
 
     fun undoSkip() {
@@ -506,7 +548,7 @@ class PlayerViewModel : ViewModel() {
     fun open(item: VideoItem) = open(item, expandSheet = true)
 
     private fun open(item: VideoItem, expandSheet: Boolean, fromQueue: Boolean = false, startMs: Long = 0) {
-        nextJob?.cancel()
+        stopNext()
         queuedPlayback = fromQueue
         if (expandSheet) showSheet(1f)
         if ((info?.url == item.url || usingLocal && player.currentMediaItem?.mediaId == item.id) && error == null) {
@@ -1022,6 +1064,7 @@ class PlayerViewModel : ViewModel() {
     }
 
     fun togglePlay() {
+        if (upNext != null) cancelUpNext()
         endHandled = false
         if (player.playbackState == Player.STATE_ENDED || completedVideo) {
             player.seekTo(0)
@@ -1031,7 +1074,7 @@ class PlayerViewModel : ViewModel() {
     }
 
     fun seekBy(ms: Long) = seekTo((player.currentPosition + ms).coerceAtLeast(0))
-    fun seekTo(ms: Long) { endHandled = false; completedVideo = false; repeat = repeat.seekedTo(ms); player.seekTo(ms) }
+    fun seekTo(ms: Long) { if (upNext != null) cancelUpNext(); endHandled = false; completedVideo = false; repeat = repeat.seekedTo(ms); player.seekTo(ms) }
 
     fun showSheet(target: Float) {
         sheetVisible = true
@@ -1044,7 +1087,7 @@ class PlayerViewModel : ViewModel() {
     fun close() {
         saveWatchPosition()
         resumeNotice = null
-        nextJob?.cancel()
+        stopNext()
         loadJob?.cancel()
         loading = false
         player.stop()
