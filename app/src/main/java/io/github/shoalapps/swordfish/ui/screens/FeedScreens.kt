@@ -845,6 +845,7 @@ fun SubscriptionsScreen(
                                 Avatar(s.avatar, 56.dp)
                                 Text(
                                     s.name,
+                                    localise = false,
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,

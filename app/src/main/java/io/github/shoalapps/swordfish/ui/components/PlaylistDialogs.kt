@@ -32,14 +32,18 @@ fun PlaylistNameDialog(initial: String = "", onDismiss: () -> Unit, onSave: (Str
 }
 
 @Composable
-fun AddToPlaylistDialog(video: VideoItem, onDismiss: () -> Unit) {
+fun AddToPlaylistDialog(video: VideoItem, onDismiss: () -> Unit): Unit = AddToPlaylistDialog(listOf(video), {}, onDismiss)
+
+@Composable
+fun AddToPlaylistDialog(videos: List<VideoItem>, onAdded: () -> Unit, onDismiss: () -> Unit) {
     val playlists by AppGraph.store.playlists.collectAsState()
     val context = LocalContext.current
     var creating by rememberSaveable { mutableStateOf(false) }
     if (creating) {
         PlaylistNameDialog(onDismiss = { creating = false }, onSave = { name ->
-            AppGraph.store.createPlaylist(name)?.let { AppGraph.store.addToPlaylist(it, video) }
+            AppGraph.store.createPlaylist(name)?.let { AppGraph.store.addAllToPlaylist(it, videos) }
             toast(context, "Added to playlist")
+            onAdded()
             onDismiss()
         })
     } else AlertDialog(
@@ -53,8 +57,9 @@ fun AddToPlaylistDialog(video: VideoItem, onDismiss: () -> Unit) {
                         headlineContent = { Text(playlist.name, localise = false) },
                         supportingContent = { Text("${playlist.items.size} videos") },
                         modifier = Modifier.fillMaxWidth().clickable {
-                            val added = AppGraph.store.addToPlaylist(playlist.id, video)
+                            val added = AppGraph.store.addAllToPlaylist(playlist.id, videos)
                             toast(context, if (added) "Added to playlist" else "Already in playlist")
+                            onAdded()
                             onDismiss()
                         },
                     )

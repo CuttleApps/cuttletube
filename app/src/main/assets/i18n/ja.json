@@ -737,5 +737,7 @@
   "The last hour": "過去1時間",
   "Everything": "すべて",
   "Removed from history": "履歴から削除しました",
-  "This removes videos from the history on this phone.": "このスマートフォンの履歴から動画を削除します。"
+  "This removes videos from the history on this phone.": "このスマートフォンの履歴から動画を削除します。",
+  "Select all": "すべて選択",
+  "Select": "選択"
 }

@@ -50,11 +50,13 @@ import io.github.shoalapps.swordfish.ui.components.CenterLoading
 import io.github.shoalapps.swordfish.ui.components.EmptyState
 import io.github.shoalapps.swordfish.ui.components.ErrorState
 import io.github.shoalapps.swordfish.ui.components.LocalBottomPadding
+import io.github.shoalapps.swordfish.ui.components.PickingBar
 import io.github.shoalapps.swordfish.ui.components.PlaylistDownloadButton
 import io.github.shoalapps.swordfish.ui.components.SkeletonCards
 import io.github.shoalapps.swordfish.ui.components.VideoRow
 import io.github.shoalapps.swordfish.ui.components.listPadding
 import io.github.shoalapps.swordfish.ui.components.rememberCachedListState
+import io.github.shoalapps.swordfish.ui.components.rememberPicking
 import io.github.shoalapps.swordfish.ui.components.toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -138,6 +140,7 @@ fun PublicPlaylistScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val listState = rememberCachedListState()
+    val picking = rememberPicking()
     var working by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<List<VideoItem>?>(null) }
     val nearEnd by remember {
@@ -179,7 +182,8 @@ fun PublicPlaylistScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
+            if (picking.active) PickingBar(picking, vm.videos)
+            else TopAppBar(
                 title = { Text(vm.title, localise = false, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
             )
@@ -216,7 +220,7 @@ fun PublicPlaylistScreen(
                         }
                     }
                     itemsIndexed(vm.videos, key = { _, v -> v.id }) { i, v ->
-                        VideoRow(v, { play(vm.videos.drop(i)) }, Modifier.animateItem())
+                        VideoRow(v, { play(vm.videos.drop(i)) }, Modifier.animateItem(), picking = picking)
                     }
                     if (vm.loadingMore) item { CenterLoading() }
                 }

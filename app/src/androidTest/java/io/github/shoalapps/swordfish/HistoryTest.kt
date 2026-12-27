@@ -1,15 +1,18 @@
 package io.github.shoalapps.swordfish
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.shoalapps.swordfish.data.VideoItem
 import org.junit.Assert.assertEquals
@@ -57,7 +60,7 @@ class HistoryTest : TubeTest() {
 
     @Test fun aDayCanBeClearedOnItsOwn() {
         val old = System.currentTimeMillis() - 3 * 86_400_000L
-        AppGraph.store.putBackInHistory(video("ccccccccccc", "Old tides"), 0, old)
+        AppGraph.store.putBackInHistory(listOf(IndexedValue(0, video("ccccccccccc", "Old tides"))), mapOf("ccccccccccc" to old))
         AppGraph.store.addHistory(video("aaaaaaaaaaa", "Otters at play"))
         openHistory()
         waitForText("Today")
@@ -70,6 +73,41 @@ class HistoryTest : TubeTest() {
         waitFor(hasText("Old tides"))
         compose.waitUntil(5_000) { gone(hasText("Otters at play")) }
         assertEquals(mapOf("ccccccccccc" to old), AppGraph.store.historyTimes.value)
+    }
+
+    @Test fun severalVideosCanBeUsedTogether() {
+        val ids = listOf("aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc")
+        ids.zip(listOf("Otters at play", "Bread baking basics", "Old tides")).forEach { (id, title) -> AppGraph.store.addHistory(video(id, title)) }
+        AppGraph.store.clearQueue()
+        openHistory()
+
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Otters at play"))
+        compose.onNodeWithText("Otters at play").performTouchInput { longClick() }
+        waitForDescription("Select all")
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Old tides"))
+        compose.onNodeWithText("Old tides").performClick()
+        compose.onNodeWithContentDescription("Add to queue").performClick()
+        compose.waitForIdle()
+        assertEquals("in the list's order", listOf("ccccccccccc", "aaaaaaaaaaa"), AppGraph.store.queue.value.map { it.id })
+        assertTrue("Picking didn't end", gone(hasContentDescription("Select all")))
+
+        compose.onNodeWithText("Old tides").performTouchInput { longClick() }
+        waitForDescription("Select all")
+        compose.onNodeWithContentDescription("Select all").performClick()
+        compose.onNodeWithContentDescription("Remove from history").performClick()
+        waitForText("No history yet")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(5_000) { AppGraph.store.history.value.size == 3 }
+        assertEquals(ids.reversed(), AppGraph.store.history.value.map { it.id })
+        assertEquals(ids.toSet(), AppGraph.store.historyTimes.value.keys)
+
+        waitForText("Old tides")
+        compose.onNodeWithText("Old tides").performTouchInput { longClick() }
+        waitForDescription("Select all")
+        back()
+        assertTrue("Back should only stop picking", gone(hasContentDescription("Select all")))
+        compose.onNodeWithText("Clear history").assertExists()
+        AppGraph.store.clearQueue()
     }
 
     @Test fun pausedHistoryRecordsNothing() {

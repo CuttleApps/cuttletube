@@ -35,6 +35,15 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
     val scope = rememberCoroutineScope()
     val removedText = AppLanguage.text("Removed from playlist")
     val undoText = AppLanguage.text("Undo")
+    val picking = rememberPicking()
+    fun remove(ids: Set<String>) {
+        val removed = playlist?.items.orEmpty().withIndex().filter { it.value.id in ids }
+        AppGraph.store.removeFromPlaylist(id, ids)
+        scope.launch {
+            val answer = snackbar.showSnackbar(removedText, undoText, duration = SnackbarDuration.Short)
+            if (answer == SnackbarResult.ActionPerformed) AppGraph.store.putBackInPlaylist(id, removed)
+        }
+    }
     var rename by remember { mutableStateOf(false) }
     var delete by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<List<VideoItem>?>(null) }
@@ -66,7 +75,8 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalBottomPadding.current)) },
         topBar = {
-            TopAppBar(
+            if (picking.active && playlist != null) PickingBar(picking, playlist.items, "Remove from playlist", ::remove)
+            else TopAppBar(
                 title = { Text(playlist?.name ?: "Playlist", localise = playlist == null) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
             )
@@ -99,15 +109,9 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
                         order, video,
                         onClick = { play(playlist.items.dropWhile { it.id != video.id }) },
                         onMove = { AppGraph.store.moveInPlaylist(id, video.id, it) },
+                        picking = picking,
                     ) {
-                        VideoMenu(video, null, removeLabel = "Remove from playlist", onRemove = {
-                            val index = playlist.items.indexOfFirst { it.id == video.id }
-                            AppGraph.store.removeFromPlaylist(id, video.id)
-                            scope.launch {
-                                val answer = snackbar.showSnackbar(removedText, undoText, duration = SnackbarDuration.Short)
-                                if (answer == SnackbarResult.ActionPerformed) AppGraph.store.putBackInPlaylist(id, video, index)
-                            }
-                        })
+                        VideoMenu(video, null, removeLabel = "Remove from playlist", onRemove = { remove(setOf(video.id)) }, onSelect = { picking.toggle(video.id) })
                     }
                 }
             }

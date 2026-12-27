@@ -67,9 +67,11 @@ class VideoWords(private val context: Context, private val locale: Locale) {
 
     fun uploaded(item: VideoItem): String? = item.uploadedText()?.let(::ago)
 
-    /** The line under a title: channel, views, and when it went up. */
-    fun subtitle(item: VideoItem): String =
-        listOfNotNull(item.channelName.takeIf { it.isNotBlank() }, views(item), uploaded(item)).joinToString(" · ")
+    /** The line under a title: channel, views, and when it went up. "1 year ago" stays in one piece when it wraps. */
+    fun subtitle(item: VideoItem, withChannel: Boolean = true): String = listOfNotNull(
+        item.channelName.takeIf { withChannel && it.isNotBlank() },
+        views(item)?.replace(' ', '\u00a0'), uploaded(item)?.replace(' ', '\u00a0'),
+    ).joinToString(" · ")
 
     /** "19 Oct 2026". */
     fun date(epochSec: Long): String =

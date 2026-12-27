@@ -286,7 +286,7 @@ fun ChannelScreen(
                 state.size == 0 && vm.query != null -> item { EmptyState(Icons.Rounded.Search, "No matches", "Try other words.") }
                 state.size == 0 -> item { EmptyState(Icons.Rounded.VideoLibrary, "Nothing here yet", "") }
                 vm.query != null -> {
-                    items(state.videos, key = { "found" + it.id }) { v -> VideoRow(v, { onVideo(v) }, Modifier.animateItem()) }
+                    items(state.videos, key = { "found" + it.id }) { v -> VideoRow(v, { onVideo(v) }, Modifier.animateItem(), showChannel = false) }
                     if (state.loadingMore) item { CenterLoading() }
                 }
                 else -> {
@@ -298,7 +298,7 @@ fun ChannelScreen(
                             PlaylistRow(p, Modifier.animateItem()) { onPlaylist(p.id) }
                         }
                         else -> videoGrid(state.videos, columns, keyPrefix = vm.tab.name) { v, _, mod ->
-                            VideoCard(v, { onVideo(v) }, null, mod, inGrid = columns > 1)
+                            VideoCard(v, { onVideo(v) }, null, mod, inGrid = columns > 1, showChannel = false)
                         }
                     }
                     if (state.loadingMore) item { CenterLoading() }
