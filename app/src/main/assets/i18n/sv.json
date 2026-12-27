@@ -764,5 +764,7 @@
   "This playlist file is too large. The limit is 2 MB.": "Spellistfilen är för stor. Gränsen är 2 MB.",
   "This is not a valid playlist file.": "Det här är ingen giltig spellistfil.",
   "This playlist file version is not supported.": "Den här versionen av spellistfilen stöds inte.",
-  "Segment": "Segment"
+  "Segment": "Segment",
+  "Search by voice": "Sök med rösten",
+  "Couldn't open voice search": "Det gick inte att öppna röstsökningen"
 }

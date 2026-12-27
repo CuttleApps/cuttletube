@@ -753,5 +753,7 @@
   "This playlist file is too large. The limit is 2 MB.": "Bu oynatma listesi dosyası çok büyük. Sınır 2 MB.",
   "This is not a valid playlist file.": "Bu geçerli bir oynatma listesi dosyası değil.",
   "This playlist file version is not supported.": "Bu oynatma listesi dosyası sürümü desteklenmiyor.",
-  "Segment": "Bölüm"
+  "Segment": "Bölüm",
+  "Search by voice": "Sesle ara",
+  "Couldn't open voice search": "Sesli arama açılamadı"
 }

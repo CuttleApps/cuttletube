@@ -711,5 +711,7 @@
   "This playlist file is too large. The limit is 2 MB.": "이 재생목록 파일은 너무 큽니다. 한도는 2MB입니다.",
   "This is not a valid playlist file.": "올바른 재생목록 파일이 아닙니다.",
   "This playlist file version is not supported.": "이 버전의 재생목록 파일은 지원되지 않습니다.",
-  "Segment": "구간"
+  "Segment": "구간",
+  "Search by voice": "음성으로 검색",
+  "Couldn't open voice search": "음성 검색을 열지 못했습니다"
 }

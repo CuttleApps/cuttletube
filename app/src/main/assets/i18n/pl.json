@@ -406,5 +406,7 @@
   "This playlist file is too large. The limit is 2 MB.": "Ten plik playlist jest za duży. Limit to 2 MB.",
   "This is not a valid playlist file.": "To nie jest prawidłowy plik playlist.",
   "This playlist file version is not supported.": "Ta wersja pliku playlist nie jest obsługiwana.",
-  "Segment": "Fragment"
+  "Segment": "Fragment",
+  "Search by voice": "Szukaj głosem",
+  "Couldn't open voice search": "Nie udało się otworzyć wyszukiwania głosowego"
 }

@@ -778,5 +778,7 @@
   "This playlist file is too large. The limit is 2 MB.": "Dit playlistbestand is te groot. De limiet is 2 MB.",
   "This is not a valid playlist file.": "Dit is geen geldig playlistbestand.",
   "This playlist file version is not supported.": "Deze versie van het playlistbestand wordt niet ondersteund.",
-  "Segment": "Segment"
+  "Segment": "Segment",
+  "Search by voice": "Zoeken met je stem",
+  "Couldn't open voice search": "Zoeken met je stem kon niet worden geopend"
 }

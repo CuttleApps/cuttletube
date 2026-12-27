@@ -21,6 +21,13 @@
         <package android:name="io.github.shoalapps.shoal" />
     </queries>
 
+    <!-- The phone's voice app, for searching by speaking. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <!-- Reading the Tintloom version's data once, after the rename. Signature-only: both apps share the release key. -->
     <permission
         android:name="io.github.shoalapps.permission.MOVE_DATA"

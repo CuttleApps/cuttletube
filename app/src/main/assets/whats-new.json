@@ -1,5 +1,9 @@
 [
   {
+    "title": "Say what you're looking for",
+    "body": "The search bar has a microphone. Your phone's own voice app does the listening, so CuttleTube never asks for the microphone. Your past searches also stay exactly as you typed them, whichever language the app is in."
+  },
+  {
     "title": "Fewer words left in English",
     "body": "Around 80 phrases in Settings, playlists, downloads and offline messages always appeared in English. They're now translated in 13 languages, and waiting account actions have proper names."
   },
