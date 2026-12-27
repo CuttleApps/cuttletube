@@ -5,8 +5,15 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.content.IntentFilter
 import android.speech.RecognizerIntent
+import android.view.KeyEvent
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.shoalapps.swordfish.ui.components.VoiceSearch
 import org.junit.After
@@ -15,7 +22,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
 
-/** The search bar's microphone, with a stand-in for the phone's voice app. */
+/** The search bar: its microphone, with a stand-in for the phone's voice app, and its keyboard. */
 class VoiceSearchTest : TubeTest() {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private var voiceApp: Instrumentation.ActivityMonitor? = null
@@ -47,5 +54,25 @@ class VoiceSearchTest : TubeTest() {
         compose.waitUntil(10_000) { AppGraph.store.searches.value.isNotEmpty() }
         assertEquals("cuttlefish colours", AppGraph.store.searches.value.first())
         compose.onNodeWithContentDescription("Clear").assertExists()
+    }
+
+    @Test fun theKeyboardStaysAwayFromTheResults() {
+        compose.onNodeWithContentDescription("Search").performClick()
+        val bar = compose.onNode(hasSetTextAction())
+        bar.performTextInput("otters")
+        bar.assertIsFocused()
+        // A real key, which is where the search bar used to take the focus back.
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
+        waitForText("Filters")
+        compose.waitForIdle()
+        bar.assertIsNotFocused()
+
+        compose.onNodeWithText("Filters").performClick()
+        waitForText("Upload date")
+        compose.onNodeWithText("This week").performClick()
+        compose.onNodeWithText("Show results").performClick()
+        compose.waitUntil(10_000) { gone(hasText("Upload date")) }
+        compose.waitForIdle()
+        bar.assertIsNotFocused()
     }
 }
