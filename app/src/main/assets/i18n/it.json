@@ -771,5 +771,14 @@
   "Search by voice": "Cerca con la voce",
   "Couldn't open voice search": "Impossibile aprire la ricerca vocale",
   "Show more replies": "Mostra altre risposte",
-  "Couldn't load replies. Try again.": "Impossibile caricare le risposte. Riprova."
+  "Couldn't load replies. Try again.": "Impossibile caricare le risposte. Riprova.",
+  "Yesterday": "Ieri",
+  "Earlier": "Precedenti",
+  "Not watched": "Non guardati",
+  "Started": "Iniziati",
+  "Filter videos": "Filtra i video",
+  "No videos match": "Nessun video corrispondente",
+  "Choose another filter, or see everything again.": "Scegli un altro filtro o mostra di nuovo tutto.",
+  "Show all": "Mostra tutto",
+  "Chosen": "Selezionato"
 }

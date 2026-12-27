@@ -306,7 +306,7 @@ fun SearchScreen(
                 // The results take the focus. Left without a new place, it goes back to the search bar after Enter
                 // on a real keyboard, or after the filters close, and the on-screen keyboard covers the results.
                 val here = remember { FocusRequester() }
-                LaunchedEffect(Unit) { here.requestFocus() }
+                LaunchedEffect(Unit) { here.requestFocus(); keyboard?.hide() }
                 var choosing by remember { mutableStateOf(false) }
                 if (choosing) SearchFiltersSheet(vm.options, { choosing = false }) { choosing = false; vm.chooseOptions(it) }
                 // Wide screens get a readable list (thumbnail beside the details), like the official tablet search.

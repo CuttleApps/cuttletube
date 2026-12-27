@@ -1,5 +1,9 @@
 [
   {
+    "title": "Catch up in order",
+    "body": "Subscriptions are now sorted under Today, Yesterday, This week and so on. The new button at the top shows only today's videos, the ones you haven't watched, the ones you started, or what's live."
+  },
+  {
     "title": "Easier on the eyes",
     "body": "Titles and buttons on Shorts stay readable over pale videos. In search, the keyboard stays away once your results are up, even after you change the filters."
   },

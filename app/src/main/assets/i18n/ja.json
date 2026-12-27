@@ -724,5 +724,14 @@
   "Search by voice": "音声で検索",
   "Couldn't open voice search": "音声検索を開けませんでした",
   "Show more replies": "返信をさらに表示",
-  "Couldn't load replies. Try again.": "返信を読み込めませんでした。もう一度お試しください。"
+  "Couldn't load replies. Try again.": "返信を読み込めませんでした。もう一度お試しください。",
+  "Yesterday": "昨日",
+  "Earlier": "それ以前",
+  "Not watched": "未視聴",
+  "Started": "視聴途中",
+  "Filter videos": "動画を絞り込む",
+  "No videos match": "一致する動画はありません",
+  "Choose another filter, or see everything again.": "別のフィルタを選ぶか、すべて表示に戻してください。",
+  "Show all": "すべて表示",
+  "Chosen": "選択中"
 }

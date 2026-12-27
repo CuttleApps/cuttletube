@@ -748,5 +748,14 @@
   "Search by voice": "Голосовой поиск",
   "Couldn't open voice search": "Не удалось открыть голосовой поиск",
   "Show more replies": "Показать ещё ответы",
-  "Couldn't load replies. Try again.": "Не удалось загрузить ответы. Попробуйте ещё раз."
+  "Couldn't load replies. Try again.": "Не удалось загрузить ответы. Попробуйте ещё раз.",
+  "Yesterday": "Вчера",
+  "Earlier": "Раньше",
+  "Not watched": "Не просмотрено",
+  "Started": "Начатые",
+  "Filter videos": "Фильтровать видео",
+  "No videos match": "Нет подходящих видео",
+  "Choose another filter, or see everything again.": "Выберите другой фильтр или снова покажите всё.",
+  "Show all": "Показать все",
+  "Chosen": "Выбрано"
 }
