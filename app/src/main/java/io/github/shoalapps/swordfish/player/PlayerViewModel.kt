@@ -1,8 +1,6 @@
 package io.github.shoalapps.swordfish.player
 
-import android.content.Context
 import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -16,7 +14,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import io.github.shoalapps.swordfish.AppGraph
-import io.github.shoalapps.swordfish.data.Comment
 import io.github.shoalapps.swordfish.data.RydVotes
 import io.github.shoalapps.swordfish.data.SbSegment
 import io.github.shoalapps.swordfish.data.WatchPositions
@@ -30,7 +27,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import org.schabi.newpipe.extractor.Page
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 
@@ -114,15 +110,7 @@ class PlayerViewModel : ViewModel() {
     var repeat by mutableStateOf(SectionRepeat())
         private set
 
-    // Comments
-    var comments by mutableStateOf<List<Comment>>(emptyList())
-        private set
-    var commentsLoading by mutableStateOf(false)
-        private set
-    private var commentsNext: Page? = null
-    /** How many comments YouTube says the video has, once known. */
-    var commentCount by mutableStateOf<Int?>(null)
-        private set
+    val comments = CommentThread(viewModelScope)
 
     // Live player state
     var isPlaying by mutableStateOf(false)
@@ -158,7 +146,6 @@ class PlayerViewModel : ViewModel() {
     var fullscreen by mutableStateOf(false)
 
     private var loadJob: Job? = null
-    private var commentsJob: Job? = null
     /** The quality the network policy last asked for, so a quality you pick yourself is left alone. */
     private var policyQuality = 0
     private var usingLocal = false
@@ -735,10 +722,9 @@ class PlayerViewModel : ViewModel() {
         related = emptyList(); skipped = null; skippedIds.clear(); autoSkippedIds.clear(); firstFrame = false
         // A silent reload of the same video keeps the section.
         if (!keepRecovered) repeat = SectionRepeat()
-        commentsJob?.cancel(); commentsLoading = false
         stallJob?.cancel(); stalls.clear()
         if (android.os.SystemClock.elapsedRealtime() > slowCapUntilMs || network() != slowNetwork) slowCap = Int.MAX_VALUE
-        comments = emptyList(); commentsNext = null; commentsError = null; commentCount = null; replies.clear()
+        comments.show(videoIdOf(url), url)
         captionTracks = emptyList(); captionTrack = null; cues = emptyList(); captionText = null
         chapters = emptyList(); chapterIndex = -1; seekFrames = null
         quality = preferredQuality().also { policyQuality = it }
@@ -784,7 +770,7 @@ class PlayerViewModel : ViewModel() {
             if (!io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) {
                 if (s.sponsorBlock) launch { segments = AppGraph.sponsorBlock.segments(videoId, s.sbSkip); planSkips() }
                 if (s.ryd) launch { votes = AppGraph.ryd.votes(videoId) }
-                launch { loadComments(url) }
+                comments.load()
             }
             try {
                 val i = prefetched?.takeIf { it.first == url }?.second ?: streamWithRetry(url)
@@ -909,72 +895,6 @@ class PlayerViewModel : ViewModel() {
         val toEnd = total > 0 && next.endSec * 1000 >= total - 1500
         SkipAware.plan((next.startSec * 1000).toLong(), if (toEnd) -1 else (next.endSec * 1000).toLong(), total, if (toEnd) emptyList() else streams, next.uuid + "@" + (choice.video?.content?.hashCode() ?: 0))
     }
-
-    var commentsError by mutableStateOf<String?>(null)
-        private set
-    /** Loaded replies per comment id. */
-    val replies = androidx.compose.runtime.mutableStateMapOf<String, List<Comment>>()
-    val repliesLoading = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
-
-    fun loadComments(forUrl: String? = null) {
-        val url = forUrl ?: info?.url ?: current?.url ?: return
-        if (commentsLoading) return
-        if (comments.isNotEmpty() && commentsNext == null) return
-        commentsLoading = true
-        commentsError = null
-        commentsJob = viewModelScope.launch {
-            val result = runCatching { AppGraph.repo.comments(url, commentsNext) }
-            if (!isActive) return@launch
-            result
-                .onSuccess {
-                    comments = (comments + it.items).distinctBy { c -> c.id.ifEmpty { c.author + c.html } }
-                    commentsNext = it.next
-                    it.total?.let { n -> commentCount = n }
-                }
-                .onFailure { commentsError = NetworkInfo.friendlyError(it) }
-            commentsLoading = false
-        }
-    }
-
-    fun toggleReplies(c: Comment) {
-        if (replies.containsKey(c.id)) { replies.remove(c.id); return }
-        val page = c.repliesPage ?: return
-        val url = info?.url ?: current?.url ?: return
-        repliesLoading[c.id] = true
-        viewModelScope.launch {
-            runCatching { AppGraph.repo.replies(url, page) }.onSuccess { replies[c.id] = it.items }
-            repliesLoading.remove(c.id)
-        }
-    }
-
-    /** Posts a comment (or a reply when [to] is set). Returns an error message or null. */
-    suspend fun post(text: String, to: Comment?): String? {
-        val id = info?.id ?: current?.id ?: return "No video"
-        if (!store.signedIn) return "Sign in to comment"
-        return runCatching {
-            if (to == null) AppGraph.account.postComment(id, text) else AppGraph.account.replyToComment(id, to.id, text)
-        }.fold(
-            onSuccess = {
-                val mine = Comment(
-                    id = "local-${System.currentTimeMillis()}",
-                    author = store.account.value?.name ?: "You",
-                    avatar = store.account.value?.avatar,
-                    html = text.replace("<", "&lt;"),
-                    likes = 0, date = "saved · waiting to sync", replies = 0, pinned = false, hearted = false,
-                )
-                if (to == null) comments = listOf(mine) + comments
-                else replies[to.id] = (replies[to.id] ?: emptyList()) + mine
-                null
-            },
-            onFailure = { it.message ?: "Couldn't post" },
-        )
-    }
-
-    val hasMoreComments get() = commentsNext != null
-
-    /** Your like/dislike on each comment, shown straight away. */
-
-    /** Likes or dislikes a comment (tapping the same again clears it). Returns a message to show, or null. */
 
     /** Changes quality for this video only; the defaults live in Settings. */
     fun changeQuality(q: Int) {

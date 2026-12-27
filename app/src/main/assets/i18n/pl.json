@@ -408,5 +408,7 @@
   "This playlist file version is not supported.": "Ta wersja pliku playlist nie jest obsługiwana.",
   "Segment": "Fragment",
   "Search by voice": "Szukaj głosem",
-  "Couldn't open voice search": "Nie udało się otworzyć wyszukiwania głosowego"
+  "Couldn't open voice search": "Nie udało się otworzyć wyszukiwania głosowego",
+  "Show more replies": "Pokaż więcej odpowiedzi",
+  "Couldn't load replies. Try again.": "Nie udało się wczytać odpowiedzi. Spróbuj ponownie."
 }

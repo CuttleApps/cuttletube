@@ -12,12 +12,10 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -58,7 +56,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -66,8 +63,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.RepeatOne
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.Subject
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.lifecycle.Lifecycle
@@ -75,7 +70,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.shoalapps.swordfish.player.NetworkInfo
 import io.github.shoalapps.swordfish.data.of
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.rounded.Bedtime
@@ -161,10 +155,9 @@ import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.data.SbCategories
 import io.github.shoalapps.swordfish.data.SbSegment
 import io.github.shoalapps.swordfish.data.Sub
-import io.github.shoalapps.swordfish.data.VideoItem
 import io.github.shoalapps.swordfish.data.formatCount
 import io.github.shoalapps.swordfish.data.formatDuration
-import io.github.shoalapps.swordfish.player.CommentRatings
+import io.github.shoalapps.swordfish.player.CommentThread
 import io.github.shoalapps.swordfish.player.MAX_SPEED
 import io.github.shoalapps.swordfish.player.MIN_SPEED
 import io.github.shoalapps.swordfish.player.formatSpeed
@@ -172,8 +165,6 @@ import io.github.shoalapps.swordfish.player.snapSpeed
 import io.github.shoalapps.swordfish.player.withTimestamp
 import io.github.shoalapps.swordfish.player.PlayerViewModel
 import io.github.shoalapps.swordfish.ui.components.Avatar
-import io.github.shoalapps.swordfish.ui.components.ErrorState
-import io.github.shoalapps.swordfish.ui.components.SubscribeButton
 import io.github.shoalapps.swordfish.ui.components.VideoCard
 import io.github.shoalapps.swordfish.ui.components.rememberBranding
 import androidx.activity.compose.PredictiveBackHandler
@@ -186,11 +177,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -200,14 +187,11 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import coil3.compose.AsyncImage
-import io.github.shoalapps.swordfish.data.Comment
 import io.github.shoalapps.swordfish.data.fullDate
 import io.github.shoalapps.swordfish.data.timeAgo
 import io.github.shoalapps.swordfish.data.uploadedText
 import io.github.shoalapps.swordfish.player.Rating
 import io.github.shoalapps.swordfish.ui.Links
-import io.github.shoalapps.swordfish.ui.components.CenterLoading
-import io.github.shoalapps.common.expressive.PolygonShape
 import io.github.shoalapps.common.expressive.rememberMorphShape
 import io.github.shoalapps.common.expressive.rememberSpin
 import androidx.compose.material3.MaterialShapes
@@ -1423,7 +1407,7 @@ private fun PickRow(label: String, selected: Boolean, onClick: () -> Unit) {
 // ---------------- Watch page details (laid out like the official app) ----------------
 
 @Composable
-private fun rememberHtml(html: String?, onLink: (String) -> Unit): AnnotatedString {
+internal fun rememberHtml(html: String?, onLink: (String) -> Unit): AnnotatedString {
     val linkColor = MaterialTheme.colorScheme.primary
     return remember(html, linkColor) {
         if (html.isNullOrBlank()) return@remember AnnotatedString("")
@@ -1509,7 +1493,7 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
     }
     if (showComments) {
         BackHandler { showComments = false }
-        CommentsPanel(vm, onLink, modifier) { showComments = false }
+        CommentsPanel(vm.comments, onLink, modifier) { showComments = false }
         return
     }
     if (showDescription && item != null) {
@@ -1611,7 +1595,7 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
               }
             }
             if (!settings.hideComments) item(key = "comments") {
-                CommentsTeaser(vm) { showComments = true }
+                CommentsTeaser(vm.comments) { showComments = true }
             }
         }
         when {
@@ -1717,8 +1701,8 @@ private fun ActionChip(icon: ImageVector, label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CommentsTeaser(vm: PlayerViewModel, onOpen: () -> Unit) {
-    val first = vm.comments.firstOrNull()
+private fun CommentsTeaser(thread: CommentThread, onOpen: () -> Unit) {
+    val first = thread.comments.firstOrNull()
     Surface(
         onClick = onOpen,
         shape = RoundedCornerShape(12.dp),
@@ -1729,7 +1713,7 @@ private fun CommentsTeaser(vm: PlayerViewModel, onOpen: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Comments", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    vm.commentCount?.let { formatCount(it.toLong()) }.orEmpty(),
+                    thread.count?.let { formatCount(it.toLong()) }.orEmpty(),
                     localise = false,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1752,14 +1736,14 @@ private fun CommentsTeaser(vm: PlayerViewModel, onOpen: () -> Unit) {
                         modifier = Modifier.padding(start = 10.dp),
                     )
                 }
-                vm.commentsLoading -> Text(
+                thread.loading -> Text(
                     "Loading comments…",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
                 )
-                vm.commentsError != null -> Text(
-                    vm.commentsError!!,
+                thread.error != null -> Text(
+                    thread.error!!,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp),
@@ -1786,6 +1770,7 @@ private fun DescriptionPanel(vm: PlayerViewModel, onLink: (String) -> Unit, modi
             item {
                 Text(
                     rememberBranding(item)?.title ?: item.title,
+                    localise = false,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -1866,230 +1851,6 @@ private fun Stat(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun CommentsPanel(vm: PlayerViewModel, onLink: (String) -> Unit, modifier: Modifier, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var replyTo by remember { mutableStateOf<Comment?>(null) }
-    var draft by remember { mutableStateOf("") }
-    var sending by remember { mutableStateOf(false) }
-    val signedIn = AppGraph.store.signedIn
-    run {
-        Column(modifier.fillMaxWidth().imePadding()) {
-            PanelHeader("Comments", onDismiss, vm.commentCount?.let { formatCount(it.toLong()) })
-            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
-                itemsIndexed(vm.comments, key = { i, c -> c.id.ifEmpty { "c$i" } }) { i, c ->
-                    CommentRow(c, vm, onLink, onReply = if (signedIn) ({ replyTo = c }) else null)
-                    if (c.repliesPage != null || vm.replies.containsKey(c.id)) {
-                        val open = vm.replies.containsKey(c.id)
-                        TextButton(
-                            onClick = { vm.toggleReplies(c) },
-                            modifier = Modifier.padding(start = 52.dp),
-                        ) {
-                            Icon(if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null, Modifier.size(18.dp))
-                            Text(
-                                if (open) "Hide replies" else "${c.replies.coerceAtLeast(1)} ${if (c.replies == 1) "reply" else "replies"}",
-                                modifier = Modifier.padding(start = 4.dp),
-                            )
-                        }
-                        if (vm.repliesLoading[c.id] == true) {
-                            LoadingIndicator(Modifier.padding(start = 60.dp).size(28.dp))
-                        }
-                        // Straight down: the default also widens from one corner, which swept replies in sideways.
-                        androidx.compose.animation.AnimatedVisibility(
-                            open,
-                            enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-                            exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-                        ) {
-                            Column(Modifier.fillMaxWidth().padding(start = 32.dp)) {
-                                vm.replies[c.id].orEmpty().forEach { r ->
-                                    CommentRow(r, vm, onLink, onReply = if (signedIn) ({ replyTo = c }) else null, small = true)
-                                }
-                            }
-                        }
-                    }
-                    if (i >= vm.comments.size - 4 && vm.hasMoreComments) {
-                        LaunchedEffect(i) { vm.loadComments() }
-                    }
-                }
-                if (vm.commentsLoading) item { CenterLoading() }
-                if (!vm.commentsLoading && vm.comments.isEmpty() && vm.commentsError == null) {
-                    item {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("No comments available")
-                            TextButton(onClick = { vm.loadComments() }) { Text("Try again") }
-                        }
-                    }
-                }
-                vm.commentsError?.let { err ->
-                    item { ErrorState(err, { vm.loadComments() }) }
-                }
-            }
-            HorizontalDivider()
-            // Compose box, like the official app.
-            if (signedIn) {
-                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).navigationBarsPadding()) {
-                    replyTo?.let { r ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                "Replying to ${r.author}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.weight(1f),
-                            )
-                            IconButton(onClick = { replyTo = null }) { Icon(Icons.Rounded.Close, "Cancel reply", Modifier.size(18.dp)) }
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(AppGraph.store.account.value?.avatar, 32.dp)
-                        androidx.compose.material3.OutlinedTextField(
-                            value = draft,
-                            onValueChange = { draft = it },
-                            placeholder = { Text(if (replyTo != null) "Add a reply…" else "Add a comment…") },
-                            maxLines = 4,
-                            shape = RoundedCornerShape(24.dp),
-                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                        )
-                        androidx.compose.material3.FilledIconButton(
-                            enabled = draft.isNotBlank() && !sending,
-                            onClick = {
-                                sending = true
-                                scope.launch {
-                                    val err = vm.post(draft.trim(), replyTo)
-                                    sending = false
-                                    if (err == null) {
-                                        draft = ""; replyTo = null
-                                        toast(context, "Posted")
-                                    } else toast(context, err)
-                                }
-                            },
-                        ) {
-                            if (sending) LoadingIndicator(Modifier.size(24.dp)) else Icon(Icons.AutoMirrored.Rounded.Send, "Post")
-                        }
-                    }
-                }
-            } else {
-                Text(
-                    "Sign in to comment and reply",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp).navigationBarsPadding(),
-                )
-            }
-        }
-    }
-}
-
-/** Like and dislike for a comment; the like count goes up by one while you like it. */
-@Composable
-fun CommentThumbs(videoId: String, c: Comment) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val rating = CommentRatings[c.id]
-    val rate: (Rating) -> Unit = { target -> scope.launch { CommentRatings.rate(videoId, c, target)?.let { toast(context, it) } } }
-    val liked = rating == Rating.LIKE
-    val disliked = rating == Rating.DISLIKE
-    val likes = c.likes + if (liked) 1 else 0
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier.clip(RoundedCornerShape(50)).clickable { rate(Rating.LIKE) }.padding(horizontal = 6.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                if (liked) Icons.Rounded.ThumbUp else Icons.Outlined.ThumbUp,
-                if (liked) "Remove like" else "Like comment",
-                Modifier.size(18.dp),
-                tint = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (likes > 0) {
-                Text(
-                    formatCount(likes.toLong()),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 6.dp),
-                )
-            }
-        }
-        Icon(
-            if (disliked) Icons.Rounded.ThumbDown else Icons.Outlined.ThumbDown,
-            if (disliked) "Remove dislike" else "Dislike comment",
-            Modifier.padding(start = 4.dp).clip(RoundedCornerShape(50)).clickable { rate(Rating.DISLIKE) }.padding(6.dp).size(18.dp),
-            tint = if (disliked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun CommentRow(c: Comment, vm: PlayerViewModel, onLink: (String) -> Unit, onReply: (() -> Unit)?, small: Boolean = false) {
-    val text = rememberHtml(c.html, onLink)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (small) 6.dp else 10.dp)) {
-        Avatar(c.avatar, if (small) 28.dp else 36.dp)
-        Column(Modifier.padding(start = 12.dp).weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (c.pinned) Icon(Icons.Rounded.PushPin, "Pinned", Modifier.size(14.dp).padding(end = 2.dp))
-                Text(
-                    c.author,
-                    localise = false,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                c.date?.let {
-                    Text(
-                        it,
-                        localise = false,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
-                }
-            }
-            // Long comments fold, so one essay doesn't bury the rest.
-            var unfolded by remember(c.id) { mutableStateOf(false) }
-            var folded by remember(c.id) { mutableStateOf(false) }
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 21.sp),
-                maxLines = if (unfolded) Int.MAX_VALUE else 6,
-                overflow = TextOverflow.Ellipsis,
-                onTextLayout = { if (!unfolded) folded = it.hasVisualOverflow },
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            if (folded || unfolded) {
-                Text(
-                    if (unfolded) "Show less" else "Read more",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { unfolded = !unfolded }
-                        .padding(vertical = 6.dp),
-                )
-            }
-            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                (vm.info?.id ?: vm.current?.id)?.let { CommentThumbs(it, c) }
-                if (c.hearted) {
-                    Icon(Icons.Rounded.Favorite, "Hearted by creator", Modifier.padding(start = 16.dp).size(16.dp), tint = Color(0xFFE53935))
-                }
-                if (onReply != null) {
-                    Text(
-                        "Reply",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .padding(start = 12.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable(onClick = onReply)
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                }
-            }
-        }
     }
 }
 
