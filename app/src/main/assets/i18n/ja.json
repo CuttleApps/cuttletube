@@ -720,5 +720,7 @@
   "This playlist file is too large. The limit is 2 MB.": "この再生リストのファイルは大きすぎます。上限は 2 MB です。",
   "This is not a valid playlist file.": "有効な再生リストのファイルではありません。",
   "This playlist file version is not supported.": "このバージョンの再生リストファイルには対応していません。",
-  "Segment": "セグメント"
+  "Segment": "セグメント",
+  "Search by voice": "音声で検索",
+  "Couldn't open voice search": "音声検索を開けませんでした"
 }

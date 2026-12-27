@@ -744,5 +744,7 @@
   "This playlist file is too large. The limit is 2 MB.": "Файл плейлистов слишком большой. Предел — 2 МБ.",
   "This is not a valid playlist file.": "Это не файл плейлистов.",
   "This playlist file version is not supported.": "Эта версия файла плейлистов не поддерживается.",
-  "Segment": "Фрагмент"
+  "Segment": "Фрагмент",
+  "Search by voice": "Голосовой поиск",
+  "Couldn't open voice search": "Не удалось открыть голосовой поиск"
 }

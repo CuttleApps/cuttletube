@@ -827,5 +827,7 @@
   "This playlist file is too large. The limit is 2 MB.": "This playlist file is too large. The limit is 2 MB.",
   "This is not a valid playlist file.": "This is not a valid playlist file.",
   "This playlist file version is not supported.": "This playlist file version is not supported.",
-  "Segment": "Segment"
+  "Segment": "Segment",
+  "Search by voice": "Search by voice",
+  "Couldn't open voice search": "Couldn't open voice search"
 }

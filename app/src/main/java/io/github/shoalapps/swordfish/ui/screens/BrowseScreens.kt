@@ -68,6 +68,7 @@ import io.github.shoalapps.swordfish.ui.components.ErrorState
 import io.github.shoalapps.swordfish.ui.components.LocalBottomPadding
 import io.github.shoalapps.swordfish.ui.components.SkeletonCards
 import io.github.shoalapps.swordfish.ui.components.VideoCard
+import io.github.shoalapps.swordfish.ui.components.VoiceSearchButton
 import io.github.shoalapps.swordfish.ui.components.listPadding
 import io.github.shoalapps.swordfish.ui.components.feedColumns
 import io.github.shoalapps.swordfish.ui.components.videoGrid
@@ -250,6 +251,8 @@ fun SearchScreen(
                     trailingIcon = {
                         if (vm.query.isNotEmpty()) {
                             IconButton(onClick = { replace(""); focus.requestFocus() }) { Icon(Icons.Rounded.Close, "Clear") }
+                        } else {
+                            VoiceSearchButton(::search)
                         }
                     },
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -270,7 +273,7 @@ fun SearchScreen(
                     val recent = if (vm.query.isBlank()) history else history.filter { it.contains(vm.query.trim(), true) }.take(3)
                     items(recent, key = { "h:$it" }) { s ->
                         ListItem(
-                            headlineContent = { Text(s, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            headlineContent = { Text(s, localise = false, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             leadingContent = { Icon(Icons.Rounded.History, null) },
                             trailingContent = {
                                 IconButton(onClick = { AppGraph.store.removeSearch(s) }) { Icon(Icons.Rounded.Close, "Remove") }
@@ -281,7 +284,7 @@ fun SearchScreen(
                     }
                     items(vm.suggestions.filterNot { it in recent }) { s ->
                         ListItem(
-                            headlineContent = { Text(s, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            headlineContent = { Text(s, localise = false, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             leadingContent = { Icon(Icons.Rounded.Search, null) },
                             trailingContent = {
                                 IconButton(onClick = { replace("$s ") }) { Icon(Icons.Rounded.NorthWest, "Fill") }
