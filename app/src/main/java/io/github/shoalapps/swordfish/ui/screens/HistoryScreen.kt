@@ -70,7 +70,7 @@ fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalBottomPadding.current)) },
         topBar = {
-            if (picking.active) PickingBar(picking, matches, "Remove from history", ::remove)
+            if (picking.active) PickingBar(picking, matches, "Remove from history", onRemove = ::remove)
             else TopAppBar(
                 title = { Text("History") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },

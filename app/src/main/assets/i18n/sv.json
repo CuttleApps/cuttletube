@@ -558,6 +558,7 @@
   "{0} views": "{0} visningar",
   "{0}p (default)": "{0}p (standard)",
   "Removed": "Borttagen",
+  "Using {0} on this phone, with {1} free": "Använder {0} på den här telefonen, {1} ledigt",
   "Using {0} on this phone": "{0} används på den här telefonen",
   "Show all {0}": "Visa alla {0}",
   "Audio only": "Endast ljud",
@@ -793,5 +794,7 @@
   "Longest first": "Längsta först",
   "Reverse order": "Omvänd ordning",
   "Remove watched": "Ta bort sedda",
-  "Already in Watch later": "Finns redan i Titta senare"
+  "Already in Watch later": "Finns redan i Titta senare",
+  "Newest first": "Nyast först",
+  "Largest first": "Störst först"
 }

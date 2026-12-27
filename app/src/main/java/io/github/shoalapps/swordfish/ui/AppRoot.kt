@@ -338,11 +338,15 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                             onAbout = { nav.navigate("about") },
                             onHistory = { nav.navigate("history") },
                             onMoments = { nav.navigate("moments") },
+                            onDownloads = { nav.navigate("downloads") },
                             onWatchTime = { nav.navigate("watch-time") },
                         )
                     }
                     composable("history") {
                         io.github.shoalapps.swordfish.ui.screens.HistoryScreen(onBack = { nav.popBackStack() }, onVideo = openVideo)
+                    }
+                    composable("downloads") {
+                        io.github.shoalapps.swordfish.ui.screens.DownloadsScreen(onBack = { nav.popBackStack() }, onVideo = openVideo)
                     }
                     composable("moments") {
                         io.github.shoalapps.swordfish.ui.screens.MomentsScreen(onBack = { nav.popBackStack() }, onOpen = vm::openAt)

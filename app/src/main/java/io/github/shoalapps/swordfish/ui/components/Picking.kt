@@ -67,7 +67,7 @@ fun rememberPicking(): Picking {
 
 /** Takes the top bar's place while videos are picked. [videos] is the list as shown, which is the order they're used in. */
 @Composable
-fun PickingBar(picking: Picking, videos: List<VideoItem>, removeLabel: String? = null, onRemove: (Set<String>) -> Unit = {}) {
+fun PickingBar(picking: Picking, videos: List<VideoItem>, removeLabel: String? = null, canDownload: Boolean = true, onRemove: (Set<String>) -> Unit = {}) {
     val context = LocalContext.current
     val picked = remember(picking.ids, videos) { videos.filter { it.id in picking.ids } }
     var toPlaylist by remember { mutableStateOf(false) }
@@ -84,7 +84,7 @@ fun PickingBar(picking: Picking, videos: List<VideoItem>, removeLabel: String? =
                 picking.clear()
             }) { Icon(Icons.AutoMirrored.Rounded.QueueMusic, "Add to queue") }
             IconButton(onClick = { toPlaylist = true }) { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to playlist") }
-            IconButton(onClick = {
+            if (canDownload) IconButton(onClick = {
                 val wanted = OfflinePolicy.toKeep(picked, AppGraph.offline.videos.value)
                 if (wanted.isNotEmpty()) AppGraph.scope.launch(Dispatchers.IO) { AppGraph.offline.keepAll(wanted, false) }
                 toast(context, if (wanted.isEmpty()) "Everything here is already downloaded" else "Downloads are in the You tab")

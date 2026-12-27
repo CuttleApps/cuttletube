@@ -19,9 +19,21 @@ private val unitSeconds = mapOf(
     "second" to 1L, "minute" to 60L, "hour" to 3_600L, "day" to 86_400L, "week" to 7 * 86_400L, "month" to 30 * 86_400L, "year" to 365 * 86_400L,
 )
 
+private val shortAgo = Regex("""(\d+)\s?(s|sec|m|min|h|hr|d|w|wk|mo|y|yr) ago""")
+private val shortUnits = mapOf(
+    "s" to "second", "sec" to "second", "m" to "minute", "min" to "minute", "h" to "hour", "hr" to "hour",
+    "d" to "day", "w" to "week", "wk" to "week", "mo" to "month", "y" to "year", "yr" to "year",
+)
+
+/** YouTube writes "7d ago" in some lists and "7 days ago" in others. This makes them all the long kind. */
+fun spellOutAgo(text: String): String = shortAgo.replace(text) { m ->
+    val (n, unit) = m.destructured
+    "$n ${shortUnits.getValue(unit)}${if (n == "1") "" else "s"} ago"
+}
+
 /** The 3 and the "day" of "3 days ago", or null when the text isn't that. */
 fun agoParts(text: String): Pair<Long, String>? =
-    ago.find(text)?.let { m -> m.groupValues[1].toLongOrNull()?.let { it to m.groupValues[2].lowercase() } }
+    ago.find(spellOutAgo(text))?.let { m -> m.groupValues[1].toLongOrNull()?.let { it to m.groupValues[2].lowercase() } }
 
 /** When a video went up, as closely as "3 hours ago" can tell. Null for words in another language. */
 internal fun VideoItem.uploadedAround(nowSec: Long): Long? = uploadedEpoch ?: parseIsoEpoch(uploaded) ?: 

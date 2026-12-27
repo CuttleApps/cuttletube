@@ -56,6 +56,7 @@
   "Videos": "Filmy",
   "Website": "Strona internetowa",
   "Removed": "Usunięto",
+  "Using {0} on this phone, with {1} free": "Zajęte na tym telefonie: {0}, wolne: {1}",
   "Using {0} on this phone": "Zajęte na tym telefonie: {0}",
   "Show all {0}": "Pokaż wszystkie ({0})",
   "Audio only": "Tylko dźwięk",
@@ -435,5 +436,7 @@
   "Longest first": "Najpierw najdłuższe",
   "Reverse order": "Odwróć kolejność",
   "Remove watched": "Usuń obejrzane",
-  "Already in Watch later": "Już jest w „Do obejrzenia”"
+  "Already in Watch later": "Już jest w „Do obejrzenia”",
+  "Newest first": "Najpierw najnowsze",
+  "Largest first": "Najpierw największe"
 }

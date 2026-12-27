@@ -509,6 +509,7 @@
   "Pitch black": "Preto absoluto",
   "Pure black backgrounds in the dark theme": "Fundos totalmente pretos no tema escuro",
   "Removed": "Removido",
+  "Using {0} on this phone, with {1} free": "Usando {0} neste celular, com {1} livres",
   "Using {0} on this phone": "{0} usados neste telefone",
   "Show all {0}": "Mostrar todos ({0})",
   "Audio only": "Só áudio",
@@ -752,5 +753,7 @@
   "Longest first": "Mais longos primeiro",
   "Reverse order": "Inverter a ordem",
   "Remove watched": "Remover os assistidos",
-  "Already in Watch later": "Já está em Assistir mais tarde"
+  "Already in Watch later": "Já está em Assistir mais tarde",
+  "Newest first": "Mais recentes primeiro",
+  "Largest first": "Maiores primeiro"
 }

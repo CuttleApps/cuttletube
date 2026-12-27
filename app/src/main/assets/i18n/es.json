@@ -569,6 +569,7 @@
   "Read more": "Leer más",
   "Show less": "Mostrar menos",
   "Removed": "Eliminado",
+  "Using {0} on this phone, with {1} free": "Usa {0} en este teléfono; quedan {1} libres",
   "Using {0} on this phone": "{0} usados en este teléfono",
   "Show all {0}": "Mostrar los {0}",
   "Audio only": "Solo audio",
@@ -809,5 +810,7 @@
   "Longest first": "Más largos primero",
   "Reverse order": "Invertir el orden",
   "Remove watched": "Quitar los vistos",
-  "Already in Watch later": "Ya está en Ver más tarde"
+  "Already in Watch later": "Ya está en Ver más tarde",
+  "Newest first": "Más recientes primero",
+  "Largest first": "Más grandes primero"
 }

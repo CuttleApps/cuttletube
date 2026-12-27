@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import io.github.shoalapps.common.ui.LocalisedText as Text
 import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -54,12 +53,11 @@ private const val SHORT_LIST = 5
 
 /** Saved videos, newest first, on the You tab. */
 @Composable
-fun Downloads(onVideo: (VideoItem) -> Unit) {
+fun Downloads(onVideo: (VideoItem) -> Unit, onAll: () -> Unit) {
     val offline = AppGraph.offline
     val downloads by offline.videos.collectAsState()
     val removed by offline.removed.collectAsState()
     val progress by offline.progress.collectAsState()
-    var all by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val sizes = remember(downloads) { downloads.filter { it.complete }.associate { it.video.id to offline.size(it.video.id) } }
     // A video just removed keeps its place in the list, with a way back.
@@ -79,40 +77,48 @@ fun Downloads(onVideo: (VideoItem) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
         )
-        (if (all) rows else rows.take(SHORT_LIST)).forEach { row ->
+        rows.take(SHORT_LIST).forEach { row ->
             when (row) {
                 is OfflineVideo -> key(row.video.id) {
                     DownloadRow(row, sizes[row.video.id], progress[row.video.id], onPlay = { onVideo(row.video) })
                 }
-                is RemovedVideo -> key("removed-" + row.entry.video.id) {
-                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Removed", style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            row.entry.video.title.ifBlank { row.entry.video.id },
-                            localise = false,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                        )
-                        TextButton(onClick = { offline.undoRemove(row) }) { Text("Undo") }
-                    }
-                }
+                is RemovedVideo -> key("removed-" + row.entry.video.id) { RemovedRow(row) }
             }
         }
-        if (rows.size > SHORT_LIST) TextButton(onClick = { all = !all }, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text(if (all) "Show less" else "Show all ${rows.size}")
+        if (downloads.isNotEmpty()) TextButton(onClick = onAll, modifier = Modifier.padding(horizontal = 4.dp)) {
+            Text("Show all ${downloads.size}")
         }
     }
 }
 
+/** What stands in for a download just removed, with a way back. */
 @Composable
-private fun DownloadRow(entry: OfflineVideo, size: Long?, percent: Int?, onPlay: () -> Unit) {
+internal fun RemovedRow(row: RemovedVideo, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Removed", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            row.entry.video.title.ifBlank { row.entry.video.id },
+            localise = false,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+        )
+        TextButton(onClick = { AppGraph.offline.undoRemove(row) }) { Text("Undo") }
+    }
+}
+
+@Composable
+internal fun DownloadRow(entry: OfflineVideo, size: Long?, percent: Int?, modifier: Modifier = Modifier, picking: Picking? = null, onPlay: () -> Unit) {
     val video = entry.video
     val context = LocalContext.current
     Column(
-        Modifier.fillMaxWidth().clickable(enabled = entry.complete, onClickLabel = AppLanguage.text("Play"), onClick = onPlay)
+        modifier.fillMaxWidth()
+            .then(
+                if (picking != null) Modifier.pickable(video.id, picking) { if (entry.complete) onPlay() }
+                else Modifier.clickable(enabled = entry.complete, onClickLabel = AppLanguage.text("Play"), onClick = onPlay)
+            )
             .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
     ) {
         Row {
@@ -150,7 +156,8 @@ private fun DownloadRow(entry: OfflineVideo, size: Long?, percent: Int?, onPlay:
                     contentPadding = PaddingValues(horizontal = 0.dp),
                 ) { Text(if (entry.error != null) "Retry" else "Keep") }
             }
-            IconButton(onClick = { AppGraph.offline.remove(video.id) }) {
+            if (picking?.active == true) PickedMark(video.id in picking.ids)
+            else IconButton(onClick = { AppGraph.offline.remove(video.id) }) {
                 if (entry.complete) Icon(Icons.Rounded.DeleteOutline, "Remove") else Icon(Icons.Rounded.Close, "Cancel")
             }
         }

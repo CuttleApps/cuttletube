@@ -952,6 +952,7 @@ fun YouScreen(
     onAbout: () -> Unit,
     onLocalPlaylist: (String) -> Unit = {},
     onMoments: () -> Unit = {},
+    onDownloads: () -> Unit = {},
     onWatchTime: () -> Unit = {},
     onHistory: () -> Unit = {},
     vm: YouViewModel = viewModel(),
@@ -1021,7 +1022,7 @@ fun YouScreen(
             }
 
             item(key = "offline-status") { io.github.shoalapps.swordfish.ui.components.OfflineStatus() }
-            item(key = "downloads") { io.github.shoalapps.swordfish.ui.components.Downloads(onVideo) }
+            item(key = "downloads") { io.github.shoalapps.swordfish.ui.components.Downloads(onVideo, onDownloads) }
 
             item(key = "history-head") {
                 // Always offered: the screen also holds the Pause history switch.

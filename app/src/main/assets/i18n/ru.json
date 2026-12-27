@@ -537,6 +537,7 @@
   "{0} views": "Просмотры: {0}",
   "{0}p (default)": "{0}p (по умолчанию)",
   "Removed": "Удалено",
+  "Using {0} on this phone, with {1} free": "Занято на этом телефоне: {0}, свободно: {1}",
   "Using {0} on this phone": "Занято на телефоне: {0}",
   "Show all {0}": "Показать все ({0})",
   "Audio only": "Только аудио",
@@ -772,5 +773,7 @@
   "Longest first": "Сначала длинные",
   "Reverse order": "В обратном порядке",
   "Remove watched": "Убрать просмотренные",
-  "Already in Watch later": "Уже в списке «Смотреть позже»"
+  "Already in Watch later": "Уже в списке «Смотреть позже»",
+  "Newest first": "Сначала новые",
+  "Largest first": "Сначала большие"
 }
