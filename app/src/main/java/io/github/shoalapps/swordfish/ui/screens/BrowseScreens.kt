@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -302,11 +303,16 @@ fun SearchScreen(
                         last >= listState.layoutInfo.totalItemsCount - 4
                     }.distinctUntilChanged().filter { it }.collect { vm.loadMore() }
                 }
+                // The results take the focus. Left without a new place, it goes back to the search bar after Enter
+                // on a real keyboard, or after the filters close, and the on-screen keyboard covers the results.
+                val here = remember { FocusRequester() }
+                LaunchedEffect(Unit) { here.requestFocus() }
                 var choosing by remember { mutableStateOf(false) }
                 if (choosing) SearchFiltersSheet(vm.options, { choosing = false }) { choosing = false; vm.chooseOptions(it) }
                 // Wide screens get a readable list (thumbnail beside the details), like the official tablet search.
                 LazyColumn(
-                    Modifier.fillMaxSize().then(if (columns > 1) Modifier.wrapContentWidth().widthIn(max = 1000.dp) else Modifier),
+                    Modifier.fillMaxSize().focusRequester(here).focusable()
+                        .then(if (columns > 1) Modifier.wrapContentWidth().widthIn(max = 1000.dp) else Modifier),
                     state = listState,
                     contentPadding = listPadding(LocalBottomPadding.current),
                 ) {

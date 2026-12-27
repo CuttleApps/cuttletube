@@ -608,11 +608,11 @@ fun ShortsScreen(
     }
 }
 
-/** White text with a soft shadow, readable on any video without darkening it. */
+/** White text with a dark edge that fades out, readable on pale videos too without shading the picture. */
 private fun overlayText(size: TextUnit, weight: FontWeight = FontWeight.Normal) = TextStyle(
     fontSize = size,
     fontWeight = weight,
-    shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 1.5f), blurRadius = 8f),
+    shadow = Shadow(Color.Black.copy(alpha = 0.95f), Offset(0f, 1.5f), blurRadius = 14f),
 )
 
 @Composable
@@ -828,10 +828,13 @@ private fun ShortPage(
                         CircleAction(Icons.Rounded.Share, "Share", false, onShare)
                     }
                 }
-                io.github.shoalapps.swordfish.ui.components.VideoMenu(item, onChannel, tint = Color.White, onNotInterested = {
-                    AppGraph.store.notInterested(item)
-                    toast(context, "Got it. You'll see less like this.")
-                })
+                // On the same dark circle as the buttons above, or white dots vanish on a pale video.
+                Box(Modifier.size(48.dp).background(Color.Black.copy(alpha = 0.45f), CircleShape), contentAlignment = Alignment.Center) {
+                    io.github.shoalapps.swordfish.ui.components.VideoMenu(item, onChannel, tint = Color.White, onNotInterested = {
+                        AppGraph.store.notInterested(item)
+                        toast(context, "Got it. You'll see less like this.")
+                    })
+                }
             }
         }
         if (isCurrent && player != null) {
