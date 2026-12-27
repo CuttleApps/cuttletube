@@ -564,6 +564,7 @@
   "Read more": "Lire la suite",
   "Show less": "Afficher moins",
   "Removed": "Supprimé",
+  "Using {0} on this phone, with {1} free": "{0} utilisés sur ce téléphone, {1} libres",
   "Using {0} on this phone": "{0} utilisés sur ce téléphone",
   "Show all {0}": "Tout afficher ({0})",
   "Audio only": "Audio seul",
@@ -799,5 +800,8 @@
   "Longest first": "Les plus longues d'abord",
   "Reverse order": "Inverser l'ordre",
   "Remove watched": "Retirer les vidéos vues",
-  "Already in Watch later": "Déjà dans À regarder plus tard"
+  "Already in Watch later": "Déjà dans À regarder plus tard",
+  "Newest first": "Les plus récentes d'abord",
+  "Largest first": "Les plus lourdes d'abord",
+  "All subscriptions": "Tous les abonnements"
 }

@@ -36,6 +36,16 @@ class TimeTest {
     @Test fun uploadedTextKeepsYouTubesOwnWording() {
         val v = VideoItem(url = "u", id = "i", title = "t", channelName = "c", uploaded = "Streamed 3 hours ago")
         assertEquals("Streamed 3 hours ago", v.uploadedText())
+        assertEquals("il y a 3 h", v.copy(uploaded = "il y a 3 h").uploadedText())
+    }
+
+    @Test fun shortDatesAreSpeltOut() {
+        assertEquals("7 days ago", spellOutAgo("7d ago"))
+        assertEquals("1 year ago", spellOutAgo("1y ago"))
+        assertEquals("Streamed 10 months ago", spellOutAgo("Streamed 10mo ago"))
+        assertEquals("5 minutes ago", spellOutAgo("5m ago"))
+        assertEquals("3 weeks ago", spellOutAgo("3 weeks ago"))
+        assertEquals(2L to "hour", agoParts("2h ago"))
     }
 
     @Test fun uploadedTextTurnsIsoDatesIntoRelativeTime() {

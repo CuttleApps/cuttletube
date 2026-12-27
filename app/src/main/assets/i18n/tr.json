@@ -545,6 +545,7 @@
   "{0} views": "{0} görüntüleme",
   "{0}p (default)": "{0}p (default)",
   "Removed": "Kaldırıldı",
+  "Using {0} on this phone, with {1} free": "Bu telefonda {0} kullanılıyor, {1} boş",
   "Using {0} on this phone": "Bu telefonda {0} kullanılıyor",
   "Show all {0}": "Tümünü göster ({0})",
   "Audio only": "Yalnızca ses",
@@ -781,5 +782,8 @@
   "Longest first": "Önce en uzun",
   "Reverse order": "Sırayı ters çevir",
   "Remove watched": "İzlenenleri kaldır",
-  "Already in Watch later": "Zaten Daha sonra izle listesinde"
+  "Already in Watch later": "Zaten Daha sonra izle listesinde",
+  "Newest first": "Önce en yeni",
+  "Largest first": "Önce en büyük",
+  "All subscriptions": "Tüm abonelikler"
 }

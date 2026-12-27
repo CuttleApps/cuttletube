@@ -620,6 +620,7 @@
   "Read more": "Read more",
   "Show less": "Show less",
   "Removed": "Removed",
+  "Using {0} on this phone, with {1} free": "Using {0} on this phone, with {1} free",
   "Using {0} on this phone": "Using {0} on this phone",
   "Show all {0}": "Show all {0}",
   "Audio only": "Audio only",
@@ -855,5 +856,8 @@
   "Longest first": "Longest first",
   "Reverse order": "Reverse order",
   "Remove watched": "Remove watched",
-  "Already in Watch later": "Already in Watch later"
+  "Already in Watch later": "Already in Watch later",
+  "Newest first": "Newest first",
+  "Largest first": "Largest first",
+  "All subscriptions": "All subscriptions"
 }

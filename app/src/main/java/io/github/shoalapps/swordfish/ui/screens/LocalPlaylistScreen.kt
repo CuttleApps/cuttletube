@@ -92,7 +92,7 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalBottomPadding.current)) },
         topBar = {
-            if (picking.active && playlist != null) PickingBar(picking, playlist.items, "Remove from playlist", ::remove)
+            if (picking.active && playlist != null) PickingBar(picking, playlist.items, "Remove from playlist", onRemove = ::remove)
             else TopAppBar(
                 title = { Text(playlist?.name ?: "Playlist", localise = playlist == null) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -105,4 +106,22 @@ class SubGroupsScreenTest : TubeTest() {
     }
 
     private fun waitForGone(text: String) = compose.waitUntil(10_000) { gone(hasText(text)) }
+
+    @Test fun aChannelYouLeaveCanBeFollowedAgain() {
+        tab("Subscriptions").performClick()
+        waitForDescription("All subscriptions")
+        compose.onNodeWithContentDescription("All subscriptions").performClick()
+        waitForText("Search channels")
+        waitForText("Bread Channel")
+        val search = compose.onNode(hasSetTextAction())
+        search.performTextInput("otter")
+        waitForGone("Bread Channel")
+        waitUntilStill(compose.onNodeWithText("Otter Channel"))
+
+        compose.onNodeWithText("Subscribed").performClick()
+        compose.waitUntil(10_000) { AppGraph.store.subs.value.map { it.url } == listOf(bread.url) }
+        waitForText("Subscribe")
+        compose.onNodeWithText("Subscribe").performClick()
+        compose.waitUntil(10_000) { AppGraph.store.isSubscribed(otters.url) }
+    }
 }

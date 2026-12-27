@@ -571,6 +571,7 @@
   "Read more": "Meer lezen",
   "Show less": "Minder tonen",
   "Removed": "Verwijderd",
+  "Using {0} on this phone, with {1} free": "{0} in gebruik op deze telefoon, {1} vrij",
   "Using {0} on this phone": "{0} in gebruik op deze telefoon",
   "Show all {0}": "Alle {0} tonen",
   "Audio only": "Alleen audio",
@@ -806,5 +807,8 @@
   "Longest first": "Langste eerst",
   "Reverse order": "Volgorde omkeren",
   "Remove watched": "Bekeken video's verwijderen",
-  "Already in Watch later": "Staat al in Later bekijken"
+  "Already in Watch later": "Staat al in Later bekijken",
+  "Newest first": "Nieuwste eerst",
+  "Largest first": "Grootste eerst",
+  "All subscriptions": "Alle abonnementen"
 }

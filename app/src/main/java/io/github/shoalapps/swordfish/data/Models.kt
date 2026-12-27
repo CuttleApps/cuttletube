@@ -135,7 +135,7 @@ fun VideoItem.subtitle(): String = listOfNotNull(
 fun VideoItem.uploadedText(): String? {
     val raw = uploaded?.takeIf { it.isNotBlank() }
     // Text like "2 days ago" or "Streamed 3 hours ago" is already right.
-    if (raw != null && !looksLikeIsoDate(raw)) return raw
+    if (raw != null && !looksLikeIsoDate(raw)) return spellOutAgo(raw)
     return uploadedEpoch?.let(::timeAgo) ?: raw?.let(::parseIsoEpoch)?.let(::timeAgo)
 }
 
