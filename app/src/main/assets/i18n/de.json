@@ -801,5 +801,13 @@
   "Removed from history": "Aus dem Verlauf entfernt",
   "This removes videos from the history on this phone.": "Dadurch werden Videos aus dem Verlauf auf diesem Handy entfernt.",
   "Select all": "Alle auswählen",
-  "Select": "Auswählen"
+  "Select": "Auswählen",
+  "Sort": "Sortieren",
+  "Sorted": "Sortiert",
+  "Title": "Titel",
+  "Channel": "Kanal",
+  "Shortest first": "Kürzeste zuerst",
+  "Longest first": "Längste zuerst",
+  "Reverse order": "Reihenfolge umkehren",
+  "Remove watched": "Gesehene entfernen"
 }

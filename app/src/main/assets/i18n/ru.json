@@ -763,5 +763,13 @@
   "Removed from history": "Удалено из истории",
   "This removes videos from the history on this phone.": "Видео будут удалены из истории на этом телефоне.",
   "Select all": "Выбрать все",
-  "Select": "Выбрать"
+  "Select": "Выбрать",
+  "Sort": "Сортировать",
+  "Sorted": "Отсортировано",
+  "Title": "Название",
+  "Channel": "Канал",
+  "Shortest first": "Сначала короткие",
+  "Longest first": "Сначала длинные",
+  "Reverse order": "В обратном порядке",
+  "Remove watched": "Убрать просмотренные"
 }

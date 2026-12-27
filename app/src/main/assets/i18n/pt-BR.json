@@ -743,5 +743,13 @@
   "Removed from history": "Removido do histórico",
   "This removes videos from the history on this phone.": "Isso remove vídeos do histórico deste celular.",
   "Select all": "Selecionar tudo",
-  "Select": "Selecionar"
+  "Select": "Selecionar",
+  "Sort": "Ordenar",
+  "Sorted": "Ordenada",
+  "Title": "Título",
+  "Channel": "Canal",
+  "Shortest first": "Mais curtos primeiro",
+  "Longest first": "Mais longos primeiro",
+  "Reverse order": "Inverter a ordem",
+  "Remove watched": "Remover os assistidos"
 }

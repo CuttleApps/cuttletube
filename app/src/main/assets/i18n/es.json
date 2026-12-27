@@ -800,5 +800,13 @@
   "Removed from history": "Eliminado del historial",
   "This removes videos from the history on this phone.": "Esto elimina vídeos del historial de este teléfono.",
   "Select all": "Seleccionar todo",
-  "Select": "Seleccionar"
+  "Select": "Seleccionar",
+  "Sort": "Ordenar",
+  "Sorted": "Ordenada",
+  "Title": "Título",
+  "Channel": "Canal",
+  "Shortest first": "Más cortos primero",
+  "Longest first": "Más largos primero",
+  "Reverse order": "Invertir el orden",
+  "Remove watched": "Quitar los vistos"
 }

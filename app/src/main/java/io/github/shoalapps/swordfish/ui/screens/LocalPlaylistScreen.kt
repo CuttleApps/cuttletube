@@ -18,7 +18,9 @@ import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.AppLanguage
 import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import io.github.shoalapps.common.ui.LocalisedText as Text
+import io.github.shoalapps.swordfish.data.PlaylistSort
 import io.github.shoalapps.swordfish.data.VideoItem
+import io.github.shoalapps.swordfish.data.watchedIds
 import io.github.shoalapps.swordfish.ui.components.*
 import kotlinx.coroutines.launch
 
@@ -42,6 +44,21 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
         scope.launch {
             val answer = snackbar.showSnackbar(removedText, undoText, duration = SnackbarDuration.Short)
             if (answer == SnackbarResult.ActionPerformed) AppGraph.store.putBackInPlaylist(id, removed)
+        }
+    }
+    val history by AppGraph.store.history.collectAsState()
+    val positions by AppGraph.store.watchPositions.collectAsState()
+    val watched = remember(playlist, history, positions) {
+        val ids = watchedIds(history, positions)
+        playlist?.items.orEmpty().map { it.id }.filterTo(HashSet()) { it in ids }
+    }
+    val sortedText = AppLanguage.text("Sorted")
+    fun sort(by: PlaylistSort) {
+        val before = playlist?.items.orEmpty()
+        if (!AppGraph.store.reorderPlaylist(id, by.apply(before).map { it.id })) return
+        scope.launch {
+            val answer = snackbar.showSnackbar(sortedText, undoText, duration = SnackbarDuration.Short)
+            if (answer == SnackbarResult.ActionPerformed) AppGraph.store.reorderPlaylist(id, before.map { it.id })
         }
     }
     var rename by remember { mutableStateOf(false) }
@@ -86,11 +103,20 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
             contentPadding = listPadding(LocalBottomPadding.current)) {
             if (playlist == null) item { Text("Playlist not found", modifier = Modifier.padding(16.dp)) }
             else {
-                item { Text("${playlist.items.size} videos · Saved on this phone", modifier = Modifier.padding(16.dp)) }
+                item {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("${playlist.items.size} videos · Saved on this phone")
+                        val seconds = playlist.items.sumOf { it.durationSec.coerceAtLeast(0) }
+                        if (seconds >= 60) Text(spokenTime(seconds * 1000), localise = false,
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item { Button(onClick = { play(playlist.items) }, enabled = playlist.items.isNotEmpty()) { Text("Play all") } }
                         item { OutlinedButton(onClick = { play(playlist.items.shuffled()) }, enabled = playlist.items.isNotEmpty()) { Text("Shuffle") } }
+                        if (playlist.items.size > 1) item { SortButton(::sort) }
+                        if (watched.isNotEmpty()) item { OutlinedButton(onClick = { remove(watched) }) { Text("Remove watched") } }
                         item { OutlinedButton(onClick = {
                             AppGraph.store.addAllToQueue(playlist.items)
                             toast(context, "Added to queue")
@@ -114,6 +140,19 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
                         VideoMenu(video, null, removeLabel = "Remove from playlist", onRemove = { remove(setOf(video.id)) }, onSelect = { picking.toggle(video.id) })
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SortButton(onSort: (PlaylistSort) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { open = true }) { Text("Sort") }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            PlaylistSort.entries.forEach { by ->
+                DropdownMenuItem(text = { Text(by.label) }, onClick = { open = false; onSort(by) })
             }
         }
     }

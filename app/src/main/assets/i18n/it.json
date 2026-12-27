@@ -787,5 +787,13 @@
   "Removed from history": "Rimosso dalla cronologia",
   "This removes videos from the history on this phone.": "Questa operazione rimuove i video dalla cronologia di questo telefono.",
   "Select all": "Seleziona tutto",
-  "Select": "Seleziona"
+  "Select": "Seleziona",
+  "Sort": "Ordina",
+  "Sorted": "Playlist ordinata",
+  "Title": "Titolo",
+  "Channel": "Canale",
+  "Shortest first": "Prima i più brevi",
+  "Longest first": "Prima i più lunghi",
+  "Reverse order": "Inverti l'ordine",
+  "Remove watched": "Rimuovi i già visti"
 }

@@ -784,5 +784,13 @@
   "Removed from history": "Borttagen från historiken",
   "This removes videos from the history on this phone.": "Detta tar bort videor från historiken på den här telefonen.",
   "Select all": "Markera alla",
-  "Select": "Markera"
+  "Select": "Markera",
+  "Sort": "Sortera",
+  "Sorted": "Sorterad",
+  "Title": "Titel",
+  "Channel": "Kanal",
+  "Shortest first": "Kortaste först",
+  "Longest first": "Längsta först",
+  "Reverse order": "Omvänd ordning",
+  "Remove watched": "Ta bort sedda"
 }

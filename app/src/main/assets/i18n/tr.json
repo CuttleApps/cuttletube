@@ -772,5 +772,13 @@
   "Removed from history": "Geçmişten kaldırıldı",
   "This removes videos from the history on this phone.": "Bu işlem, videoları bu telefondaki geçmişten kaldırır.",
   "Select all": "Tümünü seç",
-  "Select": "Seç"
+  "Select": "Seç",
+  "Sort": "Sırala",
+  "Sorted": "Sıralandı",
+  "Title": "Başlık",
+  "Channel": "Kanal",
+  "Shortest first": "Önce en kısa",
+  "Longest first": "Önce en uzun",
+  "Reverse order": "Sırayı ters çevir",
+  "Remove watched": "İzlenenleri kaldır"
 }

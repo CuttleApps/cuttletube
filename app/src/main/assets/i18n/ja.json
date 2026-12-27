@@ -739,5 +739,13 @@
   "Removed from history": "履歴から削除しました",
   "This removes videos from the history on this phone.": "このスマートフォンの履歴から動画を削除します。",
   "Select all": "すべて選択",
-  "Select": "選択"
+  "Select": "選択",
+  "Sort": "並べ替え",
+  "Sorted": "並べ替えました",
+  "Title": "タイトル",
+  "Channel": "チャンネル",
+  "Shortest first": "短い順",
+  "Longest first": "長い順",
+  "Reverse order": "逆順にする",
+  "Remove watched": "視聴済みを削除"
 }
