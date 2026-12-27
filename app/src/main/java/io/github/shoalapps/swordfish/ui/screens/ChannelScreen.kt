@@ -354,7 +354,7 @@ private fun ChannelHeader(d: ChannelDetails) {
                 Text(d.name, localise = false, style = MaterialTheme.typography.headlineSmall, maxLines = 2)
                 if (d.subscribers >= 0) {
                     Text(
-                        "${formatCount(d.subscribers)} subscribers",
+                        "${io.github.shoalapps.swordfish.ui.components.rememberVideoWords().count(d.subscribers)} subscribers",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

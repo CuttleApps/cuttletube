@@ -498,7 +498,8 @@ fun VideoCard(
                     )
                 }
                 Text(
-                    text = item.subtitle(),
+                    text = remember(item, words) { words.subtitle(item) },
+                    localise = false,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -554,7 +555,8 @@ fun VideoRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = item.subtitle(),
+                text = remember(item, words) { words.subtitle(item) },
+                localise = false,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -616,7 +618,7 @@ fun ChannelRow(item: ChannelItem, onClick: () -> Unit) {
             Text(item.name, localise = false, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (item.subscribers >= 0) {
                 Text(
-                    "${formatCount(item.subscribers)} subscribers",
+                    "${rememberVideoWords().count(item.subscribers)} subscribers",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

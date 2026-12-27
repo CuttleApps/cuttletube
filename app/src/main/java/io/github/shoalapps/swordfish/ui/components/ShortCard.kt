@@ -42,7 +42,7 @@ fun ShortCard(short: VideoItem, modifier: Modifier = Modifier, onOpen: () -> Uni
         )
         Column(Modifier.align(Alignment.BottomStart).padding(8.dp)) {
             Text(short.title, localise = false, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            short.viewsText?.let { Text(it, color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall, maxLines = 1) }
+            rememberVideoWords().views(short)?.let { Text(it, localise = false, color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall, maxLines = 1) }
         }
     }
 }

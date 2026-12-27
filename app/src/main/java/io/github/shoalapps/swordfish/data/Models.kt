@@ -105,6 +105,13 @@ fun formatCount(n: Long): String = when {
     else -> trim(n / 1_000_000_000.0) + "B"
 }
 
+/** Reads "1.2M" or "12,345" back into a number, or null when it isn't one. */
+fun parseCount(text: String): Long? {
+    val m = Regex("""([\d.,]+)([KMB]?)""").matchEntire(text.trim()) ?: return null
+    val unit = when (m.groupValues[2]) { "K" -> 1_000L; "M" -> 1_000_000L; "B" -> 1_000_000_000L; else -> 1L }
+    return m.groupValues[1].replace(",", "").toDoubleOrNull()?.let { Math.round(it * unit) }
+}
+
 private fun trim(v: Double): String =
     if (v >= 10) v.toLong().toString() else String.format(Locale.UK, "%.1f", v).removeSuffix(".0")
 

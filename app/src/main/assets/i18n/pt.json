@@ -539,7 +539,6 @@
   "{0} subscribers": "{0} subscritores",
   "{0} videos": "{0} vídeos",
   "{0} views": "{0} visualizações",
-  "{0} {1}{2} ago": "{0} {1} {2} há",
   "{0}p (default)": "{0}p (por omissão)",
   "Pitch black": "Preto absoluto",
   "Pure black backgrounds in the dark theme": "Fundos totalmente pretos no tema escuro",
@@ -783,5 +782,6 @@
   "No videos match": "Nenhum vídeo corresponde",
   "Choose another filter, or see everything again.": "Escolha outro filtro ou volte a ver tudo.",
   "Show all": "Mostrar tudo",
-  "Chosen": "Escolhido"
+  "Chosen": "Escolhido",
+  "Streamed {0}": "Transmitido {0}"
 }

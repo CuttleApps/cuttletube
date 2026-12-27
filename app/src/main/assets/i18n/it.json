@@ -780,5 +780,6 @@
   "No videos match": "Nessun video corrispondente",
   "Choose another filter, or see everything again.": "Scegli un altro filtro o mostra di nuovo tutto.",
   "Show all": "Mostra tutto",
-  "Chosen": "Selezionato"
+  "Chosen": "Selezionato",
+  "Streamed {0}": "In streaming {0}"
 }

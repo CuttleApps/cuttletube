@@ -419,5 +419,6 @@
   "No videos match": "Brak pasujących filmów",
   "Choose another filter, or see everything again.": "Wybierz inny filtr lub pokaż znów wszystko.",
   "Show all": "Pokaż wszystko",
-  "Chosen": "Wybrane"
+  "Chosen": "Wybrane",
+  "Streamed {0}": "Transmisja {0}"
 }

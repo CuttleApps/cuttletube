@@ -724,5 +724,6 @@
   "No videos match": "일치하는 동영상 없음",
   "Choose another filter, or see everything again.": "다른 필터를 선택하거나 다시 전체를 표시하세요.",
   "Show all": "모두 표시",
-  "Chosen": "선택됨"
+  "Chosen": "선택됨",
+  "Streamed {0}": "{0} 스트리밍"
 }

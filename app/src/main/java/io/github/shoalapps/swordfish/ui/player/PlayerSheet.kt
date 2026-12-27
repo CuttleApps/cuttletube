@@ -187,9 +187,8 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import coil3.compose.AsyncImage
-import io.github.shoalapps.swordfish.data.fullDate
 import io.github.shoalapps.swordfish.data.timeAgo
-import io.github.shoalapps.swordfish.data.uploadedText
+import io.github.shoalapps.swordfish.ui.components.rememberVideoWords
 import io.github.shoalapps.swordfish.player.Rating
 import io.github.shoalapps.swordfish.ui.Links
 import io.github.shoalapps.common.expressive.rememberMorphShape
@@ -1514,14 +1513,16 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                 ) {
                     Text(
                         branding?.title ?: item.title,
+                        localise = false,
                         style = MaterialTheme.typography.titleLargeEmphasized.copy(fontSize = 18.sp, lineHeight = 24.sp),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    val words = rememberVideoWords()
                     val meta = listOfNotNull(
-                        info?.viewCount?.takeIf { it >= 0 }?.let { "${formatCount(it)} views" } ?: item.viewsText,
-                        info?.let { i -> runCatching { i.uploadDate?.offsetDateTime()?.toEpochSecond() }.getOrNull()?.let(::timeAgo) }
-                            ?: item.uploadedText(),
+                        words.views(info?.viewCount?.takeIf { it >= 0 }?.let { item.copy(views = it, viewsText = null) } ?: item),
+                        info?.let { i -> runCatching { i.uploadDate?.offsetDateTime()?.toEpochSecond() }.getOrNull()?.let(::timeAgo) }?.let(words::ago)
+                            ?: words.uploaded(item),
                     ).joinToString("  ")
                     Text(
                         "$meta  ...more".trim(),
@@ -1545,6 +1546,7 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                     Row(Modifier.weight(1f).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             item.channelName,
+                            localise = false,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -1554,7 +1556,8 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                         val subCount = info?.uploaderSubscriberCount ?: -1L
                         if (subCount >= 0) {
                             Text(
-                                formatCount(subCount),
+                                rememberVideoWords().count(subCount),
+                                localise = false,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -1775,14 +1778,15 @@ private fun DescriptionPanel(vm: PlayerViewModel, onLink: (String) -> Unit, modi
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
+                val words = rememberVideoWords()
                 Row(
                     Modifier.fillMaxWidth().padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
-                    (info?.likeCount?.takeIf { it >= 0 } ?: vm.votes?.likes)?.let { Stat(formatCount(it), "Likes") }
-                    (info?.viewCount?.takeIf { it >= 0 }?.let(::formatCount) ?: item.viewsText?.substringBefore(" "))?.let { Stat(it, "Views") }
+                    (info?.likeCount?.takeIf { it >= 0 } ?: vm.votes?.likes)?.let { Stat(words.count(it), "Likes") }
+                    (info?.viewCount?.takeIf { it >= 0 }?.let(words::count) ?: item.viewsText?.substringBefore(" "))?.let { Stat(it, "Views") }
                     val epoch = info?.let { i -> runCatching { i.uploadDate?.offsetDateTime()?.toEpochSecond() }.getOrNull() } ?: item.uploadedEpoch
-                    Stat(epoch?.let(::fullDate) ?: item.uploadedText() ?: "–", "Uploaded")
+                    Stat(epoch?.let(words::date) ?: words.uploaded(item) ?: "–", "Uploaded")
                 }
                 if (text.isNotBlank()) Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -1849,7 +1853,7 @@ internal fun PanelHeader(title: String, onClose: () -> Unit, count: String? = nu
 @Composable
 private fun Stat(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(value, localise = false, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

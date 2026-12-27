@@ -19,10 +19,13 @@ private val unitSeconds = mapOf(
     "second" to 1L, "minute" to 60L, "hour" to 3_600L, "day" to 86_400L, "week" to 7 * 86_400L, "month" to 30 * 86_400L, "year" to 365 * 86_400L,
 )
 
+/** The 3 and the "day" of "3 days ago", or null when the text isn't that. */
+fun agoParts(text: String): Pair<Long, String>? =
+    ago.find(text)?.let { m -> m.groupValues[1].toLongOrNull()?.let { it to m.groupValues[2].lowercase() } }
+
 /** When a video went up, as closely as "3 hours ago" can tell. Null for words in another language. */
-internal fun VideoItem.uploadedAround(nowSec: Long): Long? = uploadedEpoch ?: parseIsoEpoch(uploaded) ?: uploaded?.let { text ->
-    ago.find(text)?.let { m -> m.groupValues[1].toLongOrNull()?.let { nowSec - it * unitSeconds.getValue(m.groupValues[2].lowercase()) } }
-}
+internal fun VideoItem.uploadedAround(nowSec: Long): Long? = uploadedEpoch ?: parseIsoEpoch(uploaded) ?: 
+    uploaded?.let(::agoParts)?.let { (n, unit) -> nowSec - n * unitSeconds.getValue(unit) }
 
 /** The heading a video belongs under, or null when nothing says when it went up. */
 fun VideoItem.feedDay(nowSec: Long, zone: ZoneId = ZoneId.systemDefault()): FeedDay? {
