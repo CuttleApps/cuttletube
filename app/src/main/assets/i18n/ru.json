@@ -757,5 +757,9 @@
   "Choose another filter, or see everything again.": "Выберите другой фильтр или снова покажите всё.",
   "Show all": "Показать все",
   "Chosen": "Выбрано",
-  "Streamed {0}": "Трансляция {0}"
+  "Streamed {0}": "Трансляция {0}",
+  "The last hour": "Последний час",
+  "Everything": "Всё",
+  "Removed from history": "Удалено из истории",
+  "This removes videos from the history on this phone.": "Видео будут удалены из истории на этом телефоне."
 }

@@ -25,6 +25,8 @@ data class Backup(
     val hidden: List<HiddenChannel> = emptyList(),
     val playlists: List<LocalPlaylist> = emptyList(),
     val history: List<VideoItem> = emptyList(),
+    /** When each of those was watched, by id (epoch millis). */
+    val historyTimes: Map<String, Long> = emptyMap(),
     val positions: List<WatchPosition> = emptyList(),
     val searches: List<String> = emptyList(),
     val moments: List<Moment> = emptyList(),
@@ -48,6 +50,7 @@ data class Backup(
                 now.playlists, LocalPlaylistCodec.Decoded(playlists.map { LocalPlaylistCodec.Playlist(it.name, it.items) }), newId,
             ).playlists,
             history = (now.history + history).distinctBy { it.id }.take(MAX_HISTORY),
+            historyTimes = historyTimes + now.historyTimes,
             // Keeps the later of two positions in the same video.
             positions = WatchPositions(now.positions + positions).entries,
             searches = (now.searches + searches).distinctBy { it.lowercase() }.take(MAX_SEARCHES),
@@ -92,6 +95,8 @@ data class Backup(
                 playlists = root.each<LocalPlaylist>("playlists").filter { it.name.isNotBlank() }
                     .map { p -> p.copy(items = p.items.mapNotNull(::video).distinctBy { it.id }) },
                 history = root.each<VideoItem>("history").mapNotNull(::video),
+                historyTimes = root["historyTimes"]?.let { runCatching { json.decodeFromJsonElement<Map<String, Long>>(it) }.getOrNull() }.orEmpty()
+                    .filter { (id, at) -> OfflineVideos.validId(id) && at > 0 },
                 positions = root.each<WatchPosition>("positions").mapNotNull { p -> video(p.video)?.let { p.copy(video = it) } },
                 searches = root.each<String>("searches").filter { it.isNotBlank() },
                 moments = root.each<Moment>("moments").filter { it.id.isNotBlank() && it.positionMs >= 0 }.distinctBy { it.id }

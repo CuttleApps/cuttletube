@@ -778,5 +778,9 @@
   "Choose another filter, or see everything again.": "Välj ett annat filter eller visa allt igen.",
   "Show all": "Visa alla",
   "Chosen": "Vald",
-  "Streamed {0}": "Sändes {0}"
+  "Streamed {0}": "Sändes {0}",
+  "The last hour": "Den senaste timmen",
+  "Everything": "Allt",
+  "Removed from history": "Borttagen från historiken",
+  "This removes videos from the history on this phone.": "Detta tar bort videor från historiken på den här telefonen."
 }

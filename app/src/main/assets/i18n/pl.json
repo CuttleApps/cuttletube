@@ -420,5 +420,9 @@
   "Choose another filter, or see everything again.": "Wybierz inny filtr lub pokaż znów wszystko.",
   "Show all": "Pokaż wszystko",
   "Chosen": "Wybrane",
-  "Streamed {0}": "Transmisja {0}"
+  "Streamed {0}": "Transmisja {0}",
+  "The last hour": "Ostatnia godzina",
+  "Everything": "Wszystko",
+  "Removed from history": "Usunięto z historii",
+  "This removes videos from the history on this phone.": "Spowoduje to usunięcie filmów z historii na tym telefonie."
 }
