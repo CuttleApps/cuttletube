@@ -50,13 +50,14 @@ fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
     val scope = rememberCoroutineScope()
     val removedText = AppLanguage.text("Removed from history")
     val undoText = AppLanguage.text("Undo")
-    fun remove(video: VideoItem) {
-        val index = history.indexOfFirst { it.id == video.id }
-        val watchedAt = times[video.id]
-        AppGraph.store.removeFromHistory(video.id)
+    val picking = rememberPicking()
+    fun remove(ids: Set<String>) {
+        val removed = history.withIndex().filter { it.value.id in ids }
+        val watched = times.filterKeys { it in ids }
+        AppGraph.store.removeFromHistory(ids)
         scope.launch {
             val answer = snackbar.showSnackbar(removedText, undoText, duration = SnackbarDuration.Short)
-            if (answer == SnackbarResult.ActionPerformed) AppGraph.store.putBackInHistory(video, index, watchedAt)
+            if (answer == SnackbarResult.ActionPerformed) AppGraph.store.putBackInHistory(removed, watched)
         }
     }
     if (clear) ClearHistoryDialog(
@@ -69,7 +70,8 @@ fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalBottomPadding.current)) },
         topBar = {
-            TopAppBar(
+            if (picking.active) PickingBar(picking, matches, "Remove from history", ::remove)
+            else TopAppBar(
                 title = { Text("History") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
                 actions = { TextButton(onClick = { clear = true }, enabled = history.isNotEmpty()) { Text("Clear history") } },
@@ -105,7 +107,7 @@ fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
                 item(key = "search") {
                     OutlinedTextField(
                         value = query,
-                        onValueChange = { query = it },
+                        onValueChange = { query = it; picking.clear() },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                         singleLine = true,
                         placeholder = { Text("Search history") },
@@ -125,7 +127,7 @@ fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
                                 .semantics { heading() })
                     }
                     items(videos, key = { "h" + it.id }) { video ->
-                        VideoRow(video, { onVideo(video) }, Modifier.animateItem(), onRemove = { remove(video) })
+                        VideoRow(video, { onVideo(video) }, Modifier.animateItem(), onRemove = { remove(setOf(video.id)) }, picking = picking)
                     }
                 }
             }

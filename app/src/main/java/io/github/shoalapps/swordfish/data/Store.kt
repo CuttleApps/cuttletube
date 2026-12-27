@@ -296,6 +296,16 @@ class Store(context: Context) {
         return id
     }
 
+    /** Without an account, Watch later is a playlist on this phone, made the first time it's used. */
+    fun watchLater(name: String): LocalPlaylist? =
+        playlists.value.firstOrNull { it.id == WATCH_LATER } ?: playlists.value.firstOrNull { it.name.equals(name, ignoreCase = true) }
+
+    /** False when it's already there. [name] is what a new list is called. */
+    fun saveToWatchLater(item: VideoItem, name: String): Boolean {
+        val id = watchLater(name)?.id ?: WATCH_LATER
+        return changePlaylists { it.create(id, name).add(id, item) }
+    }
+
     /** Keeps a copy of a YouTube playlist with your own. */
     fun savePlaylist(name: String, items: List<VideoItem>) {
         val id = java.util.UUID.randomUUID().toString()
@@ -305,9 +315,13 @@ class Store(context: Context) {
     fun renamePlaylist(id: String, name: String) = changePlaylists { it.rename(id, name) }
     fun deletePlaylist(id: String) = changePlaylists { it.delete(id) }
     fun addToPlaylist(id: String, item: VideoItem) = changePlaylists { it.add(id, item) }
-    fun removeFromPlaylist(id: String, videoId: String) = changePlaylists { it.remove(id, videoId) }
+    fun addAllToPlaylist(id: String, items: List<VideoItem>) = changePlaylists { items.fold(it) { lists, item -> lists.add(id, item) } }
+    fun removeFromPlaylist(id: String, videoId: String): Boolean = removeFromPlaylist(id, setOf(videoId))
+    fun removeFromPlaylist(id: String, videoIds: Set<String>): Boolean = changePlaylists { videoIds.fold(it) { lists, v -> lists.remove(id, v) } }
     fun reorderPlaylist(id: String, ids: List<String>) = changePlaylists { it.reorder(id, ids) }
-    fun putBackInPlaylist(id: String, video: VideoItem, index: Int) = changePlaylists { it.putBack(id, video, index) }
+    /** Undoes [removeFromPlaylist]. The videos come with the places they had, first to last. */
+    fun putBackInPlaylist(id: String, videos: List<IndexedValue<VideoItem>>) =
+        changePlaylists { videos.fold(it) { lists, (index, video) -> lists.putBack(id, video, index) } }
     fun moveInPlaylist(id: String, videoId: String, offset: Int) = changePlaylists { it.move(id, videoId, offset) }
 
     fun importPlaylists(incoming: LocalPlaylistCodec.Decoded): LocalPlaylistCodec.Imported {
@@ -470,13 +484,13 @@ class Store(context: Context) {
         changeHistory { list -> (listOf(item) + list.filterNot { it.id == item.id }).take(Backup.MAX_HISTORY) }
     }
 
-    fun removeFromHistory(id: String) = changeHistory { list -> list.filterNot { it.id == id } }
+    fun removeFromHistory(ids: Set<String>) = changeHistory { list -> list.filterNot { it.id in ids } }
 
-    /** Undoes [removeFromHistory]. */
-    fun putBackInHistory(item: VideoItem, index: Int, watchedAt: Long?) {
-        if (history.value.any { it.id == item.id }) return
-        if (watchedAt != null) _historyTimes.update { it + (item.id to watchedAt) }
-        changeHistory { list -> list.toMutableList().apply { add(index.coerceIn(0, size), item) } }
+    /** Undoes [removeFromHistory]. The videos come with the places they had, first to last, and [times] says when they were watched. */
+    fun putBackInHistory(videos: List<IndexedValue<VideoItem>>, times: Map<String, Long>) {
+        val missing = videos.filter { (_, v) -> history.value.none { it.id == v.id } }
+        _historyTimes.update { now -> now + times.filterKeys { id -> missing.any { it.value.id == id } } }
+        changeHistory { list -> list.toMutableList().apply { missing.forEach { (index, v) -> add(index.coerceIn(0, size), v) } } }
     }
 
     fun clearHistory(range: HistoryRange = HistoryRange.ALL) {
@@ -530,5 +544,9 @@ class Store(context: Context) {
 
     private inline fun <reified T> save(key: String, value: T) {
         prefs.edit().putString(key, json.encodeToString(value)).apply()
+    }
+
+    companion object {
+        const val WATCH_LATER = "watch-later"
     }
 }

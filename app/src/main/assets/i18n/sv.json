@@ -782,5 +782,16 @@
   "The last hour": "Den senaste timmen",
   "Everything": "Allt",
   "Removed from history": "Borttagen från historiken",
-  "This removes videos from the history on this phone.": "Detta tar bort videor från historiken på den här telefonen."
+  "This removes videos from the history on this phone.": "Detta tar bort videor från historiken på den här telefonen.",
+  "Select all": "Markera alla",
+  "Select": "Markera",
+  "Sort": "Sortera",
+  "Sorted": "Sorterad",
+  "Title": "Titel",
+  "Channel": "Kanal",
+  "Shortest first": "Kortaste först",
+  "Longest first": "Längsta först",
+  "Reverse order": "Omvänd ordning",
+  "Remove watched": "Ta bort sedda",
+  "Already in Watch later": "Finns redan i Titta senare"
 }

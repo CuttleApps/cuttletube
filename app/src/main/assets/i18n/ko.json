@@ -729,5 +729,16 @@
   "The last hour": "지난 1시간",
   "Everything": "전체",
   "Removed from history": "기록에서 삭제됨",
-  "This removes videos from the history on this phone.": "이 휴대전화의 기록에서 동영상을 삭제합니다."
+  "This removes videos from the history on this phone.": "이 휴대전화의 기록에서 동영상을 삭제합니다.",
+  "Select all": "모두 선택",
+  "Select": "선택",
+  "Sort": "정렬",
+  "Sorted": "정렬됨",
+  "Title": "제목",
+  "Channel": "채널",
+  "Shortest first": "짧은 순",
+  "Longest first": "긴 순",
+  "Reverse order": "순서 뒤집기",
+  "Remove watched": "시청한 동영상 삭제",
+  "Already in Watch later": "이미 나중에 볼 동영상에 있음"
 }

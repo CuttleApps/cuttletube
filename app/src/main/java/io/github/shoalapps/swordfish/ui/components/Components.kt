@@ -47,6 +47,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Download
@@ -56,6 +57,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -331,7 +333,7 @@ fun rememberChannelAvatar(channelUrl: String?): String? {
 
 /** The ⋮ menu on every video. [onRemove] adds [removeLabel], [onNotInterested] is for suggestions. */
 @Composable
-fun VideoMenu(item: VideoItem, onChannel: ((String) -> Unit)?, onRemove: (() -> Unit)? = null, tint: Color = Color.Unspecified, onNotInterested: (() -> Unit)? = null, removeLabel: String = "Remove from history") {
+fun VideoMenu(item: VideoItem, onChannel: ((String) -> Unit)?, onRemove: (() -> Unit)? = null, tint: Color = Color.Unspecified, onNotInterested: (() -> Unit)? = null, removeLabel: String = "Remove from history", onSelect: (() -> Unit)? = null) {
     var showPlaylist by remember { mutableStateOf(false) }
     if (showPlaylist) AddToPlaylistDialog(item) { showPlaylist = false }
     val context = LocalContext.current
@@ -344,16 +346,18 @@ fun VideoMenu(item: VideoItem, onChannel: ((String) -> Unit)?, onRemove: (() -> 
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(16.dp)) {
-            if (AppGraph.store.signedIn) {
+            if (onSelect != null) {
                 DropdownMenuItem(
-                    text = { Text("Save to Watch later") },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
-                    onClick = {
-                        open = false
-                        AppGraph.saveToWatchLater(context, item.id)
-                    },
+                    text = { Text("Select") },
+                    leadingIcon = { Icon(Icons.Rounded.CheckCircle, null) },
+                    onClick = { open = false; onSelect() },
                 )
             }
+            DropdownMenuItem(
+                text = { Text("Save to Watch later") },
+                leadingIcon = { Icon(Icons.Rounded.WatchLater, null) },
+                onClick = { open = false; AppGraph.saveToWatchLater(context, item) },
+            )
             DropdownMenuItem(
                 text = { Text("Share") },
                 leadingIcon = { Icon(Icons.Rounded.Share, null) },
@@ -447,6 +451,8 @@ fun VideoCard(
     modifier: Modifier = Modifier,
     inGrid: Boolean = false,
     suggested: Boolean = false,
+    /** Off on the channel's own page, where it would say the same on every video. */
+    showChannel: Boolean = true,
 ) {
     var turnedDown by rememberSaveable(item.id) { mutableStateOf(false) }
     if (turnedDown) {
@@ -490,6 +496,7 @@ fun VideoCard(
                 ) { title ->
                     Text(
                         text = title,
+                        localise = false,
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 20.sp),
                         fontWeight = FontWeight.Medium,
                         maxLines = 2,
@@ -497,7 +504,7 @@ fun VideoCard(
                     )
                 }
                 Text(
-                    text = remember(item, words) { words.subtitle(item) },
+                    text = remember(item, words, showChannel) { words.subtitle(item, showChannel) },
                     localise = false,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -520,6 +527,8 @@ fun VideoRow(
     large: Boolean = false,
     onRemove: (() -> Unit)? = null,
     suggested: Boolean = false,
+    showChannel: Boolean = true,
+    picking: Picking? = null,
 ) {
     var turnedDown by rememberSaveable(item.id) { mutableStateOf(false) }
     if (turnedDown) {
@@ -535,7 +544,7 @@ fun VideoRow(
         modifier
             .fillMaxWidth()
             .pressScale(source)
-            .clickable(interactionSource = source, indication = ripple()) {
+            .pickable(item.id, picking, source) {
                 bounds?.let { LaunchOrigin.set(item.id, it) }
                 onClick()
             }
@@ -550,12 +559,13 @@ fun VideoRow(
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
             Text(
                 text = branding?.title ?: item.title,
+                localise = false,
                 style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = remember(item, words) { words.subtitle(item) },
+                text = remember(item, words, showChannel) { words.subtitle(item, showChannel) },
                 localise = false,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -564,7 +574,8 @@ fun VideoRow(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
-        VideoMenu(item, null, onRemove, onNotInterested = notInterested)
+        if (picking?.active == true) PickedMark(item.id in picking.ids)
+        else VideoMenu(item, null, onRemove, onNotInterested = notInterested, onSelect = picking?.let { { it.toggle(item.id) } })
     }
 }
 
@@ -587,6 +598,7 @@ fun ShelfCard(item: VideoItem, onClick: () -> Unit) {
         Thumbnail(item, branding, Modifier.fillMaxWidth().onGloballyPositioned { bounds = it.boundsInRoot() }, corner = 10.dp)
         Text(
             branding?.title ?: item.title,
+            localise = false,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -594,6 +606,7 @@ fun ShelfCard(item: VideoItem, onClick: () -> Unit) {
         )
         Text(
             item.channelName,
+            localise = false,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

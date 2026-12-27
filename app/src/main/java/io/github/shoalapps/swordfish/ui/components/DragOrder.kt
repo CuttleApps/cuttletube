@@ -1,6 +1,5 @@
 package io.github.shoalapps.swordfish.ui.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
@@ -126,6 +125,7 @@ fun LazyItemScope.DragRow(
     video: VideoItem,
     onClick: () -> Unit,
     onMove: (Int) -> Boolean,
+    picking: Picking? = null,
     trailing: @Composable () -> Unit,
 ) {
     val held = order.dragged == video.id
@@ -142,7 +142,7 @@ fun LazyItemScope.DragRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 76.dp)
-                .clickable(onClick = onClick)
+                .pickable(video.id, picking, onClick = onClick)
                 .semantics {
                     customActions = listOf(CustomAccessibilityAction(up) { onMove(-1) }, CustomAccessibilityAction(down) { onMove(1) })
                 },
@@ -174,7 +174,7 @@ fun LazyItemScope.DragRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            trailing()
+            if (picking?.active == true) PickedMark(video.id in picking.ids) else trailing()
         }
     }
 }

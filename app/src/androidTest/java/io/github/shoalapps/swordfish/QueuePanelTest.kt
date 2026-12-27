@@ -91,6 +91,27 @@ class QueuePanelTest {
         compose.waitUntil(10_000) { listed() == listOf("1", "0", "2") }
     }
 
+    @Test fun aPlaylistCanBeTidied() {
+        val id = store.createPlaylist("Rivers")!!
+        repeat(3) { store.addToPlaylist(id, video("$it")) }
+        store.clearHistory()
+        store.addHistory(video("1"))
+        fun listed() = store.playlists.value.single().items.map { it.id }
+        compose.setContent { MaterialTheme { LocalPlaylistScreen(id, {}, {}) } }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Sort").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Sort").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Reverse order").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Reverse order").performClick()
+        compose.waitUntil(10_000) { listed() == listOf("2", "1", "0") }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Undo").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(10_000) { listed() == listOf("0", "1", "2") }
+
+        compose.onNodeWithText("Remove watched").performScrollTo().performClick()
+        compose.waitUntil(10_000) { listed() == listOf("0", "2") }
+        store.clearHistory()
+    }
+
     @Test fun theQueueCanBecomeAPlaylist() {
         show(3)
         compose.onNodeWithText("Save as playlist").performClick()

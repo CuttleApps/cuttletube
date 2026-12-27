@@ -795,5 +795,16 @@
   "The last hour": "Het afgelopen uur",
   "Everything": "Alles",
   "Removed from history": "Verwijderd uit geschiedenis",
-  "This removes videos from the history on this phone.": "Hiermee worden video's uit de geschiedenis op deze telefoon verwijderd."
+  "This removes videos from the history on this phone.": "Hiermee worden video's uit de geschiedenis op deze telefoon verwijderd.",
+  "Select all": "Alles selecteren",
+  "Select": "Selecteren",
+  "Sort": "Sorteren",
+  "Sorted": "Gesorteerd",
+  "Title": "Titel",
+  "Channel": "Kanaal",
+  "Shortest first": "Kortste eerst",
+  "Longest first": "Langste eerst",
+  "Reverse order": "Volgorde omkeren",
+  "Remove watched": "Bekeken video's verwijderen",
+  "Already in Watch later": "Staat al in Later bekijken"
 }

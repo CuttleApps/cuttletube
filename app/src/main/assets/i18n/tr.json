@@ -770,5 +770,16 @@
   "The last hour": "Son bir saat",
   "Everything": "Her şey",
   "Removed from history": "Geçmişten kaldırıldı",
-  "This removes videos from the history on this phone.": "Bu işlem, videoları bu telefondaki geçmişten kaldırır."
+  "This removes videos from the history on this phone.": "Bu işlem, videoları bu telefondaki geçmişten kaldırır.",
+  "Select all": "Tümünü seç",
+  "Select": "Seç",
+  "Sort": "Sırala",
+  "Sorted": "Sıralandı",
+  "Title": "Başlık",
+  "Channel": "Kanal",
+  "Shortest first": "Önce en kısa",
+  "Longest first": "Önce en uzun",
+  "Reverse order": "Sırayı ters çevir",
+  "Remove watched": "İzlenenleri kaldır",
+  "Already in Watch later": "Zaten Daha sonra izle listesinde"
 }

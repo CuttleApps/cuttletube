@@ -844,5 +844,16 @@
   "The last hour": "The last hour",
   "Everything": "Everything",
   "Removed from history": "Removed from history",
-  "This removes videos from the history on this phone.": "This removes videos from the history on this phone."
+  "This removes videos from the history on this phone.": "This removes videos from the history on this phone.",
+  "Select all": "Select all",
+  "Select": "Select",
+  "Sort": "Sort",
+  "Sorted": "Sorted",
+  "Title": "Title",
+  "Channel": "Channel",
+  "Shortest first": "Shortest first",
+  "Longest first": "Longest first",
+  "Reverse order": "Reverse order",
+  "Remove watched": "Remove watched",
+  "Already in Watch later": "Already in Watch later"
 }

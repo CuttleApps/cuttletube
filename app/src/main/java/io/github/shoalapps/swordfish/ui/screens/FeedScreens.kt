@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import io.github.shoalapps.swordfish.data.only
 import io.github.shoalapps.swordfish.data.byDay
+import io.github.shoalapps.swordfish.data.Store
 import io.github.shoalapps.swordfish.data.SubsFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.clickable
@@ -845,6 +846,7 @@ fun SubscriptionsScreen(
                                 Avatar(s.avatar, 56.dp)
                                 Text(
                                     s.name,
+                                    localise = false,
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -993,9 +995,9 @@ fun YouScreen(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         CookieAvatar(account?.avatar, 80.dp)
                         Column(Modifier.padding(start = 16.dp).weight(1f)) {
-                            Text(account?.name ?: "Signed in", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            Text(account?.name ?: "Signed in", localise = account == null, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                             account?.handle?.let {
-                                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(it, localise = false, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton(onClick = onSwitchChannel, contentPadding = PaddingValues(0.dp)) {
                                 Text("Switch channel")
@@ -1072,7 +1074,7 @@ fun YouScreen(
                 ListItem(
                     headlineContent = { Text(playlist.name, localise = false) },
                     supportingContent = { Text("${playlist.items.size} videos") },
-                    leadingContent = { Icon(Icons.Rounded.VideoLibrary, null) },
+                    leadingContent = { Icon(if (playlist.id == Store.WATCH_LATER) Icons.Rounded.WatchLater else Icons.Rounded.VideoLibrary, null) },
                     modifier = Modifier.clickable { onLocalPlaylist(playlist.id) },
                 )
             }

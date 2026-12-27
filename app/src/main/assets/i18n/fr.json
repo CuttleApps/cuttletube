@@ -788,5 +788,16 @@
   "The last hour": "La dernière heure",
   "Everything": "Tout",
   "Removed from history": "Retiré de l'historique",
-  "This removes videos from the history on this phone.": "Cela supprime des vidéos de l'historique de ce téléphone."
+  "This removes videos from the history on this phone.": "Cela supprime des vidéos de l'historique de ce téléphone.",
+  "Select all": "Tout sélectionner",
+  "Select": "Sélectionner",
+  "Sort": "Trier",
+  "Sorted": "Playlist triée",
+  "Title": "Titre",
+  "Channel": "Chaîne",
+  "Shortest first": "Les plus courtes d'abord",
+  "Longest first": "Les plus longues d'abord",
+  "Reverse order": "Inverser l'ordre",
+  "Remove watched": "Retirer les vidéos vues",
+  "Already in Watch later": "Déjà dans À regarder plus tard"
 }

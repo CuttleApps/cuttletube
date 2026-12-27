@@ -251,11 +251,16 @@ object AppGraph {
         }
     }
 
-    /** Adds a video to Watch later and says whether it worked. */
-    fun saveToWatchLater(context: android.content.Context, videoId: String) {
+    /** Adds a video to Watch later, on YouTube when signed in and on this phone otherwise, and says whether it worked. */
+    fun saveToWatchLater(context: android.content.Context, video: io.github.shoalapps.swordfish.data.VideoItem) {
         val app = context.applicationContext
+        if (!store.signedIn) {
+            val added = store.saveToWatchLater(video, AppLanguage.translate("Watch later"))
+            io.github.shoalapps.swordfish.ui.components.toast(app, if (added) "Saved to Watch later" else "Already in Watch later")
+            return
+        }
         scope.launch {
-            val ok = runCatching { account.saveToWatchLater(videoId) }.isSuccess
+            val ok = runCatching { account.saveToWatchLater(video.id) }.isSuccess
             kotlinx.coroutines.withContext(Dispatchers.Main) {
                 android.widget.Toast.makeText(app, if (ok) "Watch later saved; account changes sync when online" else "Couldn't save to Watch later", android.widget.Toast.LENGTH_SHORT).show()
             }
