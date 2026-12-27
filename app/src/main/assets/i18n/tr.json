@@ -785,5 +785,11 @@
   "Already in Watch later": "Zaten Daha sonra izle listesinde",
   "Newest first": "Önce en yeni",
   "Largest first": "Önce en büyük",
-  "All subscriptions": "Tüm abonelikler"
+  "All subscriptions": "Tüm abonelikler",
+  "Quiet hours": "Sessiz saatler",
+  "New videos wait until the morning, or whenever you choose": "Yeni videolar sabaha ya da seçtiğiniz saate kadar bekler",
+  "Quiet from": "Sessizlik başlangıcı",
+  "Quiet until": "Sessizlik bitişi",
+  "Search this playlist": "Bu oynatma listesinde ara",
+  "Search downloads": "İndirilenlerde ara"
 }

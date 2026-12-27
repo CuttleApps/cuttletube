@@ -39,6 +39,8 @@ object SubscriptionNotifications {
 class SubscriptionWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         if (!NetworkPolicy.backgroundAllowed()) return Result.success()
+        // Nothing is marked as seen, so the first check afterwards tells you what came out meanwhile.
+        if (QuietHours.now(AppGraph.store.settings.value)) return Result.success()
         val nm = NotificationManagerCompat.from(applicationContext)
         if (!nm.areNotificationsEnabled() || Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return Result.success()

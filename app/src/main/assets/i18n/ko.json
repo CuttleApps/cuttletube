@@ -744,5 +744,11 @@
   "Already in Watch later": "이미 나중에 볼 동영상에 있음",
   "Newest first": "최신순",
   "Largest first": "큰 용량순",
-  "All subscriptions": "모든 구독"
+  "All subscriptions": "모든 구독",
+  "Quiet hours": "방해 금지 시간",
+  "New videos wait until the morning, or whenever you choose": "새 동영상 알림은 아침 또는 선택한 시간까지 기다립니다",
+  "Quiet from": "시작 시간",
+  "Quiet until": "종료 시간",
+  "Search this playlist": "이 재생목록에서 검색",
+  "Search downloads": "다운로드 검색"
 }

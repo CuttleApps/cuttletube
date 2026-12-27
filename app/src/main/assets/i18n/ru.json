@@ -776,5 +776,11 @@
   "Already in Watch later": "Уже в списке «Смотреть позже»",
   "Newest first": "Сначала новые",
   "Largest first": "Сначала большие",
-  "All subscriptions": "Все подписки"
+  "All subscriptions": "Все подписки",
+  "Quiet hours": "Тихие часы",
+  "New videos wait until the morning, or whenever you choose": "Новые видео подождут до утра или до выбранного вами часа",
+  "Quiet from": "Тишина с",
+  "Quiet until": "Тишина до",
+  "Search this playlist": "Поиск в этом плейлисте",
+  "Search downloads": "Поиск в загрузках"
 }

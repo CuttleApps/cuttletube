@@ -22,6 +22,7 @@ import io.github.shoalapps.common.ui.LocalisedText as Text
 import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.data.DownloadSort
 import io.github.shoalapps.swordfish.data.VideoItem
+import io.github.shoalapps.swordfish.data.searchVideos
 import io.github.shoalapps.swordfish.ui.components.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -37,7 +38,11 @@ fun DownloadsScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
     var sort by rememberSaveable { mutableStateOf(DownloadSort.NEWEST) }
     val picking = rememberPicking()
     val sizes = remember(downloads) { downloads.filter { it.complete }.associate { it.video.id to offline.size(it.video.id) } }
-    val shown = remember(downloads, sizes, sort) { sort.apply(downloads, sizes) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown = remember(downloads, sizes, sort, query) {
+        val matches = searchVideos(downloads.map { it.video }, query).mapTo(HashSet()) { it.id }
+        sort.apply(downloads, sizes).filter { it.video.id in matches }
+    }
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -69,6 +74,10 @@ fun DownloadsScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
                     }
                 }
             }
+            if (downloads.size >= WORTH_SEARCHING || query.isNotEmpty()) item(key = "search") {
+                VideoSearchField(query, "Search downloads") { query = it; picking.clear() }
+            }
+            if (shown.isEmpty() && query.isNotBlank()) item(key = "no-matches") { NoMatches() }
             items(removed, key = { "removed-" + it.entry.video.id }) { RemovedRow(it, Modifier.animateItem()) }
             items(shown, key = { it.video.id }) { entry ->
                 DownloadRow(entry, sizes[entry.video.id], progress[entry.video.id], Modifier.animateItem(), picking) { onVideo(entry.video) }

@@ -752,5 +752,11 @@
   "Already in Watch later": "すでに「後で見る」にあります",
   "Newest first": "新しい順",
   "Largest first": "サイズの大きい順",
-  "All subscriptions": "すべての登録チャンネル"
+  "All subscriptions": "すべての登録チャンネル",
+  "Quiet hours": "通知を控える時間帯",
+  "New videos wait until the morning, or whenever you choose": "新しい動画の通知は朝、または選んだ時刻まで待ちます",
+  "Quiet from": "開始時刻",
+  "Quiet until": "終了時刻",
+  "Search this playlist": "この再生リストを検索",
+  "Search downloads": "ダウンロードを検索"
 }

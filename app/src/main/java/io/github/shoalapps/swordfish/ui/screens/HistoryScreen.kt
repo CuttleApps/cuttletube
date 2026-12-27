@@ -10,9 +10,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,7 +29,7 @@ import io.github.shoalapps.common.ui.LocalisedText as Text
 import io.github.shoalapps.swordfish.data.HistoryRange
 import io.github.shoalapps.swordfish.data.VideoItem
 import io.github.shoalapps.swordfish.data.byDayWatched
-import io.github.shoalapps.swordfish.data.searchHistory
+import io.github.shoalapps.swordfish.data.searchVideos
 import io.github.shoalapps.swordfish.ui.components.*
 import kotlinx.coroutines.launch
 
@@ -44,7 +42,7 @@ fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
     val cookie by AppGraph.store.cookie.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
     var clear by remember { mutableStateOf(false) }
-    val matches = remember(history, query) { searchHistory(history, query) }
+    val matches = remember(history, query) { searchVideos(history, query) }
     val days = remember(matches, times) { matches.byDayWatched(times, System.currentTimeMillis()) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -105,20 +103,10 @@ fun HistoryScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
                 item(key = "empty") { EmptyState(Icons.Rounded.History, "No history yet", "Videos you watch will appear here.") }
             } else {
                 item(key = "search") {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it; picking.clear() },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        singleLine = true,
-                        placeholder = { Text("Search history") },
-                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Clear") }
-                        },
-                    )
+                    VideoSearchField(query, "Search history") { query = it; picking.clear() }
                 }
                 if (matches.isEmpty()) {
-                    item(key = "no-matches") { EmptyState(Icons.Rounded.Search, "No matches", "Try a different title or channel name.") }
+                    item(key = "no-matches") { NoMatches() }
                 }
                 days.forEach { (day, videos) ->
                     if (day != null) item(key = "day-${day.name}") {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -126,6 +127,8 @@ fun LazyItemScope.DragRow(
     onClick: () -> Unit,
     onMove: (Int) -> Boolean,
     picking: Picking? = null,
+    /** False while only some of the list shows, when there is no telling where a row would land. */
+    movable: Boolean = true,
     trailing: @Composable () -> Unit,
 ) {
     val held = order.dragged == video.id
@@ -144,11 +147,12 @@ fun LazyItemScope.DragRow(
                 .heightIn(min = 76.dp)
                 .pickable(video.id, picking, onClick = onClick)
                 .semantics {
-                    customActions = listOf(CustomAccessibilityAction(up) { onMove(-1) }, CustomAccessibilityAction(down) { onMove(1) })
+                    if (movable) customActions = listOf(CustomAccessibilityAction(up) { onMove(-1) }, CustomAccessibilityAction(down) { onMove(1) })
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
+            if (!movable) Spacer(Modifier.width(16.dp))
+            else Box(
                 Modifier
                     .testTag("dragHandle")
                     .pointerInput(order, video.id) {

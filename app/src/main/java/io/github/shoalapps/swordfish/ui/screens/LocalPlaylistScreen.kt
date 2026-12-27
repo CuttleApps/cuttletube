@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -20,6 +21,7 @@ import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import io.github.shoalapps.common.ui.LocalisedText as Text
 import io.github.shoalapps.swordfish.data.PlaylistSort
 import io.github.shoalapps.swordfish.data.VideoItem
+import io.github.shoalapps.swordfish.data.searchVideos
 import io.github.shoalapps.swordfish.data.watchedIds
 import io.github.shoalapps.swordfish.ui.components.*
 import kotlinx.coroutines.launch
@@ -38,6 +40,9 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
     val removedText = AppLanguage.text("Removed from playlist")
     val undoText = AppLanguage.text("Undo")
     val picking = rememberPicking()
+    var query by rememberSaveable { mutableStateOf("") }
+    val searching = query.isNotBlank()
+    val matches = searchVideos(order.items, query)
     fun remove(ids: Set<String>) {
         val removed = playlist?.items.orEmpty().withIndex().filter { it.value.id in ids }
         AppGraph.store.removeFromPlaylist(id, ids)
@@ -92,7 +97,7 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalBottomPadding.current)) },
         topBar = {
-            if (picking.active && playlist != null) PickingBar(picking, playlist.items, "Remove from playlist", onRemove = ::remove)
+            if (picking.active && playlist != null) PickingBar(picking, matches, "Remove from playlist", onRemove = ::remove)
             else TopAppBar(
                 title = { Text(playlist?.name ?: "Playlist", localise = playlist == null) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
@@ -130,12 +135,17 @@ fun LocalPlaylistScreen(id: String, onBack: () -> Unit, onPlay: (List<VideoItem>
                 if (playlist.items.isEmpty()) item {
                     Text("Use Add to playlist on a video to save it here.", modifier = Modifier.padding(16.dp))
                 }
-                items(order.items, key = { it.id }) { video ->
+                if (playlist.items.size >= WORTH_SEARCHING || query.isNotEmpty()) item(key = "search") {
+                    VideoSearchField(query, "Search this playlist") { query = it; picking.clear() }
+                }
+                if (matches.isEmpty() && searching) item(key = "no-matches") { NoMatches() }
+                items(matches, key = { it.id }) { video ->
                     DragRow(
                         order, video,
                         onClick = { play(playlist.items.dropWhile { it.id != video.id }) },
                         onMove = { AppGraph.store.moveInPlaylist(id, video.id, it) },
                         picking = picking,
+                        movable = !searching,
                     ) {
                         VideoMenu(video, null, removeLabel = "Remove from playlist", onRemove = { remove(setOf(video.id)) }, onSelect = { picking.toggle(video.id) })
                     }

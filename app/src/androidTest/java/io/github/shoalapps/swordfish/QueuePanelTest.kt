@@ -8,9 +8,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -110,6 +113,22 @@ class QueuePanelTest {
         compose.onNodeWithText("Remove watched").performScrollTo().performClick()
         compose.waitUntil(10_000) { listed() == listOf("0", "2") }
         store.clearHistory()
+    }
+
+    @Test fun aLongPlaylistCanBeSearched() {
+        val id = store.createPlaylist("Rivers")!!
+        repeat(9) { store.addToPlaylist(id, video("$it")) }
+        compose.setContent { MaterialTheme { LocalPlaylistScreen(id, {}, {}) } }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("videoSearch").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("videoSearch").performTextReplacement("video 7")
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Video 0").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Video 7").assertExists()
+        assertEquals("no dragging among some of the rows", 0,
+            compose.onAllNodesWithTag("dragHandle", useUnmergedTree = true).fetchSemanticsNodes().size)
+        compose.onNodeWithTag("videoSearch").performTextReplacement("zzz")
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("No matches").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Clear").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Video 0").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test fun theQueueCanBecomeAPlaylist() {
