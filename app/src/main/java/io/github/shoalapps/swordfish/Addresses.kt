@@ -15,5 +15,5 @@ object Addresses {
     const val APPS = "$WEBSITE#apps"
     const val PRIVACY = "${WEBSITE}privacy.html"
     const val LEGAL = "${WEBSITE}legal.html"
-    const val INSTALLER = "https://github.com/${BuildConfig.OWNER}/shoal/releases/latest/download/Shoal.apk"
+    const val INSTALLER = "https://github.com/${BuildConfig.OWNER}/shoal/releases/latest/download/CuttleApps.apk"
 }
