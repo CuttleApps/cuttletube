@@ -35,6 +35,13 @@ class SheetSwipeTest {
         assertEquals(1f, up.target(0.05f, 270))
     }
 
+    @Test fun holdingStillFirstDoesNotMakeASwipeSlow() {
+        val down = SheetSwipe().apply { start(1f, 0); move(10f, 520); move(16f, 560); move(12f, 600); move(2f, 640) }
+        assertEquals(0f, down.target(0.95f, 750))
+        val up = SheetSwipe().apply { start(0f, 0); move(-10f, 520); move(-16f, 560); move(-12f, 600); move(-2f, 640) }
+        assertEquals(1f, up.target(0.05f, 750))
+    }
+
     @Test fun flickingBackChangesYourMind() {
         val s = swipe(1f, 300f, 600)
         repeat(5) { s.move(-12f, 610L + it * 10) }

@@ -1122,6 +1122,9 @@ class PlayerViewModel : ViewModel() {
 
     fun collapse() = showSheet(0f)
 
+    /** Where a swipe left the player, so it's still there after Shorts or picture in picture hid it. */
+    fun restSheet(target: Float) { sheetTarget = target }
+
     fun close() {
         saveWatchPosition()
         resumeNotice = null
