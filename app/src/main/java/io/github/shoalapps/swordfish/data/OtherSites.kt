@@ -15,8 +15,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Video sites other than YouTube. Their videos play in the player each site offers for other apps and pages. */
-enum class OtherSite(val label: String) {
-    DAILYMOTION("Dailymotion"), VIMEO("Vimeo"), BILIBILI("Bilibili")
+enum class OtherSite(val label: String, /** Off while the site's player stays black in the app. */ val offered: Boolean) {
+    DAILYMOTION("Dailymotion", false), VIMEO("Vimeo", true), BILIBILI("Bilibili", false)
 }
 
 /** A video on another site. [key] is the second part of an unlisted Vimeo link, which its owner shares with it. */

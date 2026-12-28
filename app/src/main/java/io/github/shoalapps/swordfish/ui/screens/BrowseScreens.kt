@@ -398,7 +398,12 @@ fun SearchScreen(
                                     shape = RoundedCornerShape(8.dp),
                                 )
                             }
-                            items(listOf("" to "All", "videos" to "Videos", "channels" to "Channels", SearchViewModel.DAILYMOTION to OtherSite.DAILYMOTION.label)) { (key, label) ->
+                            items(
+                                listOfNotNull(
+                                    "" to "All", "videos" to "Videos", "channels" to "Channels",
+                                    (SearchViewModel.DAILYMOTION to OtherSite.DAILYMOTION.label).takeIf { OtherSite.DAILYMOTION.offered },
+                                ),
+                            ) { (key, label) ->
                                 androidx.compose.material3.FilterChip(
                                     selected = vm.filter == key,
                                     onClick = { vm.chooseFilter(key) },

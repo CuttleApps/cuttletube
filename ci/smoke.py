@@ -397,25 +397,9 @@ def main():
     back()
     back()
 
-    # 10a. The same words on Dailymotion, and each other site's own player. Whether those answer a test
-    # machine isn't up to the app, so their pictures are for looking at and nothing is required of them.
-    adb(f"shell am start -a android.intent.action.VIEW -d materialtube://search -n {PKG}/.MainActivity")
-    time.sleep(3)
-    adb("shell input text otters")
-    adb("shell input keyevent 66")
-    time.sleep(8)
-    if not tap("Dailymotion", exact=True, wait=8):
-        # On a narrow screen it starts beyond the edge of the row.
-        row = next((y for t, _, _, y in dump() if t == "Videos"), None)
-        if row:
-            adb(f"shell input swipe {int(W * 0.8)} {row} {int(W * 0.2)} {row} 300")
-            time.sleep(1)
-        require(tap("Dailymotion", exact=True, wait=8), "Search had no Dailymotion button")
-    shot("dailymotion_search")
-    back()
-    back()
-    for site, link in [("Dailymotion", "https://www.dailymotion.com/video/x8u4owg"), ("Vimeo", "https://vimeo.com/76979871"),
-                       ("Bilibili", "https://www.bilibili.com/video/BV1xx411c7mD")]:
+    # 10a. A video from another site, in that site's own player. Whether it answers a test machine
+    # isn't up to the app, so its picture is for looking at and nothing is required of it.
+    for site, link in [("Vimeo", "https://vimeo.com/76979871")]:
         since = adb("shell date +%s.000").strip()
         adb(f"shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT {link} -n {PKG}/.MainActivity")
         time.sleep(15)
