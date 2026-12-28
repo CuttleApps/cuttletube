@@ -112,6 +112,19 @@ private val qualityOptions = listOf(2160, 1440, 1080, 720, 480, 360, 240, 144)
 /** A pending "pick one of these" dialog. */
 private data class Choice(val title: String, val options: List<Pair<String, String>>, val selected: String, val onPick: (String) -> Unit)
 
+/** An hour of the day to choose, written the way this phone writes the time. [other] is already taken. */
+@Composable
+private fun HourLink(title: String, hour: Int, other: Int, shapes: ListItemShapes, ask: (Choice) -> Unit, onPick: (Int) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    fun name(h: Int): String {
+        val at = java.util.Calendar.getInstance().apply { set(2026, 0, 1, h, 0) }
+        return android.text.format.DateFormat.getTimeFormat(context).format(at.time)
+    }
+    Link(title, name(hour), shapes) {
+        ask(Choice(title, (0..23).filter { it != other }.map { name(it) to "$it" }, "$hour") { onPick(it.toInt()) })
+    }
+}
+
 // ---------------- Main settings ----------------
 
 @Composable
@@ -278,6 +291,11 @@ fun SettingsScreen(
             row { sh -> Link("Daily notification limit", "${s.notificationDailyLimit} notifications per day", sh) {
                 choice = Choice("Daily notification limit", listOf(0, 1, 3, 5, 10, 20, 50).map { (if (it == 0) "Off" else "$it per day") to it.toString() }, s.notificationDailyLimit.toString()) { v -> update { it.copy(notificationDailyLimit = v.toInt()) } }
             } }
+            row { sh -> Toggle("Quiet hours", "New videos wait until the morning, or whenever you choose", s.quietHours, sh) { v -> update { it.copy(quietHours = v) } } }
+            if (s.quietHours) {
+                row { sh -> HourLink("Quiet from", s.quietFrom, s.quietUntil, sh, { choice = it }) { v -> update { it.copy(quietFrom = v) } } }
+                row { sh -> HourLink("Quiet until", s.quietUntil, s.quietFrom, sh, { choice = it }) { v -> update { it.copy(quietUntil = v) } } }
+            }
             row { sh -> Row2("Bell options", "All: new uploads. Personalised: the latest new upload per channel per check. None: no alerts. Checks run about every 30 minutes when Android allows; Data Saver pauses checks on metered networks.", sh) {} }
         }
 

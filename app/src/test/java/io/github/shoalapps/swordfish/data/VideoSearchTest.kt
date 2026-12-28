@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class HistorySearchTest {
+class VideoSearchTest {
     private fun video(id: String, title: String, channel: String) =
         VideoItem(url = "https://youtu.be/$id", id = id, title = title, channelName = channel)
 
@@ -14,7 +14,7 @@ class HistorySearchTest {
         video("c", "Night on the river", "Sky Watch"),
     )
 
-    private fun ids(query: String) = searchHistory(history, query).map { it.id }
+    private fun ids(query: String) = searchVideos(history, query).map { it.id }
 
     @Test fun blankQueryKeepsEverythingInOrder() {
         assertEquals(listOf("a", "b", "c"), ids(""))
@@ -33,6 +33,6 @@ class HistorySearchTest {
     }
 
     @Test fun emptyHistoryHasNoMatches() {
-        assertTrue(searchHistory(emptyList(), "otters").isEmpty())
+        assertTrue(searchVideos(emptyList(), "otters").isEmpty())
     }
 }

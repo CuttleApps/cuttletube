@@ -803,5 +803,13 @@
   "Already in Watch later": "Déjà dans À regarder plus tard",
   "Newest first": "Les plus récentes d'abord",
   "Largest first": "Les plus lourdes d'abord",
-  "All subscriptions": "Tous les abonnements"
+  "All subscriptions": "Tous les abonnements",
+  "Quiet hours": "Heures calmes",
+  "New videos wait until the morning, or whenever you choose": "Les nouvelles vidéos attendent le matin, ou l'heure de votre choix",
+  "Quiet from": "Calme à partir de",
+  "Quiet until": "Calme jusqu'à",
+  "Search this playlist": "Rechercher dans cette playlist",
+  "Search downloads": "Rechercher dans les téléchargements",
+  "Up next in {0}": "À suivre dans {0}",
+  "Play now": "Lire maintenant"
 }

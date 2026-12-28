@@ -814,5 +814,13 @@
   "Already in Watch later": "Schon in „Später ansehen“",
   "Newest first": "Neueste zuerst",
   "Largest first": "Größte zuerst",
-  "All subscriptions": "Alle Abos"
+  "All subscriptions": "Alle Abos",
+  "Quiet hours": "Ruhezeiten",
+  "New videos wait until the morning, or whenever you choose": "Neue Videos warten bis zum Morgen oder bis zur gewählten Uhrzeit",
+  "Quiet from": "Ruhe ab",
+  "Quiet until": "Ruhe bis",
+  "Search this playlist": "In dieser Playlist suchen",
+  "Search downloads": "Downloads durchsuchen",
+  "Up next in {0}": "Nächstes Video in {0}",
+  "Play now": "Jetzt abspielen"
 }

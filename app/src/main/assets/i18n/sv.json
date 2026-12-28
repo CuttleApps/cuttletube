@@ -797,5 +797,13 @@
   "Already in Watch later": "Finns redan i Titta senare",
   "Newest first": "Nyast först",
   "Largest first": "Störst först",
-  "All subscriptions": "Alla prenumerationer"
+  "All subscriptions": "Alla prenumerationer",
+  "Quiet hours": "Tysta timmar",
+  "New videos wait until the morning, or whenever you choose": "Nya videor väntar till morgonen, eller till den tid du väljer",
+  "Quiet from": "Tyst från",
+  "Quiet until": "Tyst till",
+  "Search this playlist": "Sök i spellistan",
+  "Search downloads": "Sök bland nedladdningar",
+  "Up next in {0}": "Nästa video om {0}",
+  "Play now": "Spela nu"
 }

@@ -810,5 +810,13 @@
   "Already in Watch later": "Staat al in Later bekijken",
   "Newest first": "Nieuwste eerst",
   "Largest first": "Grootste eerst",
-  "All subscriptions": "Alle abonnementen"
+  "All subscriptions": "Alle abonnementen",
+  "Quiet hours": "Stille uren",
+  "New videos wait until the morning, or whenever you choose": "Nieuwe video's wachten tot de ochtend, of tot de tijd die je kiest",
+  "Quiet from": "Stil vanaf",
+  "Quiet until": "Stil tot",
+  "Search this playlist": "Zoeken in deze playlist",
+  "Search downloads": "Zoeken in downloads",
+  "Up next in {0}": "Volgende video over {0}",
+  "Play now": "Nu afspelen"
 }

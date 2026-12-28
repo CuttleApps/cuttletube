@@ -46,6 +46,10 @@ data class Settings(
     // New subscriptions inherit this bell setting. Existing bells stay unchanged.
     val defaultNotifications: NotificationMode = NotificationMode.ALL,
     val notificationDailyLimit: Int = 10,
+    /** Holds upload notifications back between these hours of the day; see [QuietHours]. */
+    val quietHours: Boolean = false,
+    val quietFrom: Int = 22,
+    val quietUntil: Int = 7,
 
     // Playback
     val backgroundPlay: Boolean = true,
