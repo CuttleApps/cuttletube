@@ -1,5 +1,13 @@
 [
   {
+    "title": "Vimeo in CuttleTube's own player",
+    "body": "Most Vimeo videos that anyone may watch now play in the same player as YouTube, with its swipes, speed, captions, queue and history. Copy-protected ones, and those kept to certain sites, still open in Vimeo's player."
+  },
+  {
+    "title": "Paste a link into search",
+    "body": "A YouTube or Vimeo link in the search bar opens the video, channel or playlist straight away."
+  },
+  {
     "title": "Swipes on the player",
     "body": "A short swipe on the player now works even if your finger rests first. A small player stays small when you come back from Shorts, and the message about resuming a video no longer covers it."
   },

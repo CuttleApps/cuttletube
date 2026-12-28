@@ -17,8 +17,11 @@ import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.data.RydVotes
 import io.github.shoalapps.swordfish.data.SbSegment
 import io.github.shoalapps.swordfish.data.WatchPositions
+import io.github.shoalapps.swordfish.data.SiteLink
 import io.github.shoalapps.swordfish.data.SkipMode
+import io.github.shoalapps.swordfish.data.VimeoOnly
 import io.github.shoalapps.swordfish.data.has
+import io.github.shoalapps.swordfish.data.onYouTube
 import io.github.shoalapps.swordfish.data.hides
 import io.github.shoalapps.swordfish.data.VideoItem
 import io.github.shoalapps.swordfish.data.toVideo
@@ -99,6 +102,9 @@ class PlayerViewModel : ViewModel() {
         private set
     var chapterIndex by mutableIntStateOf(-1)
         private set
+    /** A video from another site that only that site's own player can show. The app opens it there and clears this. */
+    var forSitePlayer by mutableStateOf<VideoItem?>(null)
+
     /** Pictures for the seek bar; null when YouTube has none, as for live and saved videos. */
     var seekFrames by mutableStateOf<SeekFrames?>(null)
         private set
@@ -263,6 +269,7 @@ class PlayerViewModel : ViewModel() {
     private val listener = object : Player.Listener {
         override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
             if (!usingLocal && playing?.hls == null) return
+            if (!usingLocal && !isLive) limitQuality(tracks)
             val choices = mutableListOf<AudioChoice>()
             tracks.groups.forEachIndexed { groupIndex, group ->
                 if (group.type != androidx.media3.common.C.TRACK_TYPE_AUDIO) return@forEachIndexed
@@ -599,6 +606,7 @@ class PlayerViewModel : ViewModel() {
 
     fun openUrl(url: String, startSec: Long = 0) {
         val id = videoIdOf(url)
+        val elsewhere = SiteLink.of(url)
         if (id == info?.id) {
             showSheet(1f)
             if (startSec > 0) seekTo(startSec * 1000)
@@ -611,12 +619,12 @@ class PlayerViewModel : ViewModel() {
         }
         open(
             VideoItem(
-                url = "https://www.youtube.com/watch?v=$id",
+                url = elsewhere?.page ?: "https://www.youtube.com/watch?v=$id",
                 id = id,
                 title = "",
                 channelName = "",
-                thumbnail = "https://i.ytimg.com/vi/$id/hqdefault.jpg",
-                isShort = url.contains("/shorts/"),
+                thumbnail = if (elsewhere == null) "https://i.ytimg.com/vi/$id/hqdefault.jpg" else null,
+                isShort = elsewhere == null && url.contains("/shorts/"),
             ),
             expandSheet = true,
             startMs = startSec.coerceAtLeast(0) * 1000,
@@ -691,6 +699,7 @@ class PlayerViewModel : ViewModel() {
             load(url, keepRecovered = true)
             return
         }
+        if (handOver()) return
         io.github.shoalapps.swordfish.Telemetry.report(e)
         // Try again carries on from here.
         pendingStartMs = player.currentPosition.coerceAtLeast(0)
@@ -770,10 +779,21 @@ class PlayerViewModel : ViewModel() {
         nextReadyFor = id
         val next = store.queue.value.firstOrNull()
             ?: related.firstOrNull { !store.turnedDown.value.has(it) }?.takeIf { store.settings.value.autoplayNext && sheetVisible } ?: return
-        if (AppGraph.offline.local(next.id) == null) AppGraph.scope.launch { AppGraph.repo.prefetch(listOf(next.id)) }
+        if (next.onYouTube && AppGraph.offline.local(next.id) == null) AppGraph.scope.launch { AppGraph.repo.prefetch(listOf(next.id)) }
+    }
+
+    /** Turns to the site's own player when this one can't show the video. Videos waiting in the queue come first. */
+    private fun handOver(why: Throwable? = null): Boolean {
+        val video = current?.takeIf { SiteLink.of(it.url) != null } ?: return false
+        if (NetworkInfo.offline() || queuedPlayback && store.queue.value.isNotEmpty()) return false
+        val known = why as? VimeoOnly
+        forSitePlayer = video.copy(title = known?.title.orEmpty().ifBlank { video.title }, channelName = known?.by.orEmpty().ifBlank { video.channelName })
+        return true
     }
 
     private fun load(url: String, keepRecovered: Boolean = false) {
+        val elsewhere = SiteLink.of(url)
+        forSitePlayer = null
         loadJob?.cancel()
         waitingSinceMs = 0
         endHandled = false
@@ -827,7 +847,7 @@ class PlayerViewModel : ViewModel() {
             var skipFailed = false
             // These don't depend on the stream, so start them straight away.
             val s = store.settings.value
-            if (!io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) {
+            if (elsewhere == null && !io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) {
                 if (s.sponsorBlock) launch { segments = AppGraph.sponsorBlock.segments(videoId, s.sbSkip + s.sbAsk); planSkips() }
                 if (s.ryd) launch { votes = AppGraph.ryd.votes(videoId) }
                 comments.load()
@@ -862,13 +882,14 @@ class PlayerViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                if (elsewhere != null && handOver(e)) return@launch
                 // A video that YouTube explicitly marks unavailable is a playback outcome.
-                if (!NetworkInfo.isUnavailableVideo(e)) io.github.shoalapps.swordfish.Telemetry.report(e)
+                if (e !is VimeoOnly && !NetworkInfo.isUnavailableVideo(e)) io.github.shoalapps.swordfish.Telemetry.report(e)
                 if (NetworkInfo.offline() && !NetworkInfo.isBotCheck(e)) waitForConnection()
                 else error = NetworkInfo.friendlyError(e)
                 onlyYouTubeCanPlay = io.github.shoalapps.swordfish.data.KidsClient.shouldTry(e) || NetworkInfo.isBotCheck(e)
                 // There is still something to watch next, even if this one won't play.
-                launch(kotlinx.coroutines.Dispatchers.IO) {
+                if (elsewhere == null) launch(kotlinx.coroutines.Dispatchers.IO) {
                     io.github.shoalapps.swordfish.data.KidsClient.details(AppGraph.http, videoId)
                     val found = io.github.shoalapps.swordfish.data.FeedFilter.apply(io.github.shoalapps.swordfish.data.KidsClient.related[videoId].orEmpty())
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { if (current?.id == videoId && related.isEmpty()) related = found }
@@ -975,10 +996,27 @@ class PlayerViewModel : ViewModel() {
         player.playWhenReady = wantedPlay
     }
 
+    /** Keeps a stream that holds every quality to the one chosen, or the lowest it has. */
+    private fun limitQuality(tracks: androidx.media3.common.Tracks) {
+        val group = tracks.groups.firstOrNull { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO } ?: return
+        val heights = (0 until group.length).filter { group.isTrackSupported(it) }
+            .associateWith { i -> group.getTrackFormat(i).let { StreamPicker.qualityOf(it.width, it.height) } }.filterValues { it > 0 }
+        val lowest = heights.values.minOrNull() ?: return
+        qualities = heights.values.distinct().sortedDescending()
+        val only = androidx.media3.common.TrackSelectionOverride(
+            group.mediaTrackGroup, heights.filterValues { it <= maxOf(quality, lowest) }.keys.sorted(),
+        )
+        val now = player.trackSelectionParameters
+        if (now.overrides[group.mediaTrackGroup] == only) return
+        player.trackSelectionParameters = now.buildUpon()
+            .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO).addOverride(only).build()
+    }
+
     /** Changes quality for this video only; the defaults live in Settings. */
     fun changeQuality(q: Int) {
         listening = false
         quality = if (io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) q.coerceAtMost(720) else q
+        if (playing?.hls != null) return limitQuality(player.currentTracks)
         info?.let { play(it, player.currentPosition) }
     }
 

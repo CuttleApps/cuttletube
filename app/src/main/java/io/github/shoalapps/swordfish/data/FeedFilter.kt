@@ -38,7 +38,7 @@ object FeedFilter {
 
     /** Clean share link: no tracking parameters, optional timestamp. */
     fun shareUrl(id: String, url: String, atSeconds: Long = 0): String {
-        if (!AppGraph.store.settings.value.sanitizeShareLinks) return url
+        if (!AppGraph.store.settings.value.sanitizeShareLinks || SiteLink.of(url) != null) return url
         return if (atSeconds > 0) "https://youtu.be/$id?t=$atSeconds" else "https://youtu.be/$id"
     }
 }

@@ -17,6 +17,7 @@ import io.github.shoalapps.swordfish.data.YouTubeRepo
 import io.github.shoalapps.swordfish.data.YouTubeAccount
 import io.github.shoalapps.swordfish.data.Sub
 import io.github.shoalapps.swordfish.data.channelIdOf
+import io.github.shoalapps.swordfish.data.onYouTube
 import kotlinx.coroutines.CoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -255,7 +256,8 @@ object AppGraph {
     /** Adds a video to Watch later, on YouTube when signed in and on this phone otherwise, and says whether it worked. */
     fun saveToWatchLater(context: android.content.Context, video: io.github.shoalapps.swordfish.data.VideoItem) {
         val app = context.applicationContext
-        if (!store.signedIn) {
+        // YouTube can't keep a video from another site.
+        if (!store.signedIn || !video.onYouTube) {
             val added = store.saveToWatchLater(video, AppLanguage.translate("Watch later"))
             io.github.shoalapps.swordfish.ui.components.toast(app, if (added) "Saved to Watch later" else "Already in Watch later")
             return

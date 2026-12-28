@@ -243,6 +243,21 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
         if (vm.sheetVisible) vm.collapse()
         nav.navigate("public-playlist/$id")
     }
+    val openLink: (String) -> Unit = { url ->
+        val site = io.github.shoalapps.swordfish.data.SiteLink.of(url)
+        when {
+            Links.isChannel(url) -> openChannel(url)
+            Links.playlistId(url) != null -> Links.playlistId(url)?.let(openPlaylist)
+            site != null && site.site != io.github.shoalapps.swordfish.data.OtherSite.VIMEO -> nav.navigate(siteVideoRoute(site))
+            else -> vm.openUrl(url, Links.startSeconds(url))
+        }
+    }
+    LaunchedEffect(vm.forSitePlayer) {
+        val video = vm.forSitePlayer ?: return@LaunchedEffect
+        vm.forSitePlayer = null
+        vm.close()
+        io.github.shoalapps.swordfish.data.SiteLink.of(video.url)?.let { nav.navigate(siteVideoRoute(it, video.title, video.channelName)) }
+    }
     val openShorts: (VideoItem, List<VideoItem>) -> Unit = { short, then ->
         io.github.shoalapps.swordfish.ui.screens.ShortsLaunch.then = then
         io.github.shoalapps.swordfish.ui.screens.ShortsLaunch.start = short
@@ -365,6 +380,7 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                         SearchScreen(
                             onBack = { nav.popBackStack() }, onVideo = openVideo, onChannel = openChannel,
                             onSiteVideo = { nav.navigate(siteVideoRoute(it.link, it.title, it.by)) },
+                            onLink = openLink,
                         )
                     }
                     composable(

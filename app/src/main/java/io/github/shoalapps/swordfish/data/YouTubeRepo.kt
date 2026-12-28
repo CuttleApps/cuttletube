@@ -70,6 +70,7 @@ class YouTubeRepo : ChannelSource {
      */
     suspend fun stream(url: String, insist: Boolean = false): StreamInfo {
         val id = videoIdOf(url)
+        val elsewhere = SiteLink.of(url)
         synchronized(streamCache) {
             streamCache[id]?.let { (at, info) -> if (System.currentTimeMillis() - at < 2 * 3600_000L) return info }
         }
@@ -78,7 +79,7 @@ class YouTubeRepo : ChannelSource {
         val lookup = synchronized(lookups) {
             lookups.getOrPut(key) {
                 io.github.shoalapps.swordfish.AppGraph.scope.async {
-                    try { lookUp(id, insist) } finally { synchronized(lookups) { lookups.remove(key) } }
+                    try { if (elsewhere != null) lookUpElsewhere(elsewhere) else lookUp(id, insist) } finally { synchronized(lookups) { lookups.remove(key) } }
                 }
             }
         }
@@ -86,6 +87,13 @@ class YouTubeRepo : ChannelSource {
     }
 
     private val lookups = HashMap<Pair<String, Boolean>, kotlinx.coroutines.Deferred<StreamInfo>>()
+
+    private suspend fun lookUpElsewhere(link: SiteLink): StreamInfo {
+        if (link.site != OtherSite.VIMEO) throw VimeoOnly()
+        return Vimeo.stream(io.github.shoalapps.swordfish.AppGraph.http, link).also {
+            synchronized(streamCache) { streamCache[link.videoId] = System.currentTimeMillis() to it }
+        }
+    }
 
     private suspend fun lookUp(id: String, insist: Boolean): StreamInfo = withContext(Dispatchers.IO) {
         val info = try {

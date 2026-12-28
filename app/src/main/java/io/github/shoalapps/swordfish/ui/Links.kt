@@ -2,6 +2,7 @@ package io.github.shoalapps.swordfish.ui
 
 import android.content.Context
 import java.net.URI
+import io.github.shoalapps.swordfish.data.SiteLink
 import io.github.shoalapps.swordfish.data.playlistIdOf
 import io.github.shoalapps.swordfish.ui.components.openExternal
 
@@ -38,6 +39,14 @@ object Links {
     /** The id in a link to a playlist's own page. A video playing from a playlist is still a video link. */
     fun playlistId(url: String): String? =
         if (youtubeUri(url)?.path?.trimEnd('/') == "/playlist") playlistIdOf(url) else null
+
+    /** The link in a search, when a link is all it is: a video, channel or playlist the app can open. */
+    fun pasted(text: String): String? {
+        val typed = text.trim()
+        if (typed.isEmpty() || typed.any(Char::isWhitespace) || '.' !in typed) return null
+        val url = if (typed.startsWith("https://", true) || typed.startsWith("http://", true)) typed else "https://$typed"
+        return url.takeIf { isVideo(it) || isChannel(it) || playlistId(it) != null || SiteLink.of(it)?.site?.offered == true }
+    }
 
     private val timeParam = Regex("""[?&#](?:t|start)=([0-9hms]+)""")
 

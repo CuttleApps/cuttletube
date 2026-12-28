@@ -847,5 +847,6 @@
   "Added to your followed playlists": "Added to your followed playlists",
   "Open in browser": "Open in browser",
   "This video couldn't be opened. Check your connection, then try again.": "This video couldn't be opened. Check your connection, then try again.",
-  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube."
+  "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.",
+  "Open this link": "Open this link"
 }

@@ -399,7 +399,7 @@ def main():
 
     # 10a. A video from another site, in that site's own player. Whether it answers a test machine
     # isn't up to the app, so its picture is for looking at and nothing is required of it.
-    for site, link in [("Vimeo", "https://vimeo.com/76979871")]:
+    for site, link in [("Vimeo", "https://vimeo.com/76979871")]:  # Copy-protected, so it needs that player.
         since = adb("shell date +%s.000").strip()
         adb(f"shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT {link} -n {PKG}/.MainActivity")
         time.sleep(15)
@@ -409,6 +409,22 @@ def main():
         # What the player's own page said, for when it stays blank.
         note(adb(f"logcat -d -t {since} | grep -a 'chromium' | cut -c1-300 | tail -8"))
         back()
+
+    # An open Vimeo video, pasted into search, in the app's own player.
+    adb(f"shell am start -a android.intent.action.VIEW -d materialtube://search -n {PKG}/.MainActivity")
+    time.sleep(3)
+    adb("shell input text vimeo.com/336812686")
+    time.sleep(2)
+    shot("link_in_search")
+    require(tap("Open this link", exact=True, wait=15), "A link typed into search didn't offer to open")
+    shot("vimeo_own_player")
+    # Whether Vimeo answers a test machine isn't up to the app, so nothing is required of the video.
+    ours = "Watch later" in check_text("Vimeo in our player", "Direct Links To Video Files", "Watch later")
+    note(f"[check] Vimeo in our player: {ours}, {colours(0.06, 0.25)} shades")
+    note(adb("shell dumpsys media_session | grep -a 'state=PlaybackState' | head -3"))
+    back()
+    tap("Close", exact=True, wait=2)
+    back()
 
     # 10b. A channel opened from a link, its tabs, and one of its playlists
     adb(f"shell am start -a android.intent.action.VIEW -d https://www.youtube.com/@Google -n {PKG}/.MainActivity")

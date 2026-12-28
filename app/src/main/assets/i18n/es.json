@@ -802,5 +802,6 @@
   "Added to your followed playlists": "Añadida a tus listas seguidas",
   "Open in browser": "Abrir en el navegador",
   "This video couldn't be opened. Check your connection, then try again.": "No se pudo abrir este vídeo. Comprueba la conexión e inténtalo de nuevo.",
-  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "Es el reproductor del propio sitio, así que puede mostrar anuncios. Las descargas, Escuchar y la cola solo funcionan con YouTube."
+  "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Este vídeo necesita el reproductor del propio sitio, que puede mostrar anuncios. Las descargas, Escuchar y la cola no funcionan con él.",
+  "Open this link": "Abrir este enlace"
 }

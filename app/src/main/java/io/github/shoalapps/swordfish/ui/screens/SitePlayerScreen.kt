@@ -97,7 +97,7 @@ fun SitePlayerScreen(link: SiteLink, title: String, by: String, onBack: () -> Un
                 if (title.isNotBlank()) Text(title, localise = false, style = MaterialTheme.typography.titleLarge)
                 if (by.isNotBlank()) Text(by, localise = false, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 Text(
-                    "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.",
+                    "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 16.dp),
