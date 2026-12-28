@@ -152,6 +152,9 @@ class PlayerSwipeMatrixTest {
     private fun scene(): String {
         val focus = device.executeShellCommand("dumpsys window").lines().filter { "mCurrentFocus" in it || "mObscuringWindow" in it }.joinToString { it.trim() }
         val words = runCatching { device.findObjects(By.textContains("")).mapNotNull { it.text }.filter { it.isNotBlank() }.take(12) }.getOrNull()
+        if (touches == 0) device.executeShellCommand("dumpsys input").lines()
+            .dropWhile { "Input Dispatcher State" !in it }.filter { "name=" in it || "touchable" in it || "rop" in it || "TouchState" in it || "injected" in it.lowercase() }
+            .take(120).forEach { Log.i("SwipeMatrix", "input: ${it.trim().take(420)}") }
         return "touches $touches, error ${onMain { vm.error }}, $focus, on screen $words"
     }
 

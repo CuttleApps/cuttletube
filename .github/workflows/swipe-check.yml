@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [fixed, fixed-again, build-148]
+        code: [one, two, three]
     steps:
       - uses: actions/checkout@v7
       - if: matrix.code == 'build-148'
@@ -40,8 +40,8 @@ jobs:
             adb shell wm density 450
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton
             adb logcat -G 8M
-            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest,io.github.shoalapps.swordfish.MiniPlayerSwipeTest || touch failed
-            adb logcat -d -s SwipeMatrix TestRunner AndroidRuntime
+            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest#thePlayerStaysUnderTheFinger || touch failed
+            adb logcat -d -s SwipeMatrix TestRunner AndroidRuntime InputDispatcher InputReader WindowManager ActivityTaskManager
             adb exec-out screencap -p > end.png
             test ! -e failed
       - if: failure()
