@@ -1,26 +1,26 @@
 [
   {
-    "title": "Just listen",
+    "title": "Listen without the picture",
     "body": "Tap Listen under a video to play only its sound, which uses far less data. It stays that way for the next videos until you tap Watch or close the player."
   },
   {
-    "title": "Tap on to seek further",
+    "title": "Keep tapping to seek further",
     "body": "After a double tap on the video, keep tapping the same side to go further, ten seconds or your own step at a time."
   },
   {
-    "title": "Ask before skipping",
+    "title": "A Skip button for sponsors",
     "body": "Each kind of SponsorBlock segment can now be skipped, left alone, or given a Skip button so you decide. Find them in Settings, under SponsorBlock."
   },
   {
-    "title": "As sharp as your screen",
+    "title": "Video quality that matches your screen",
     "body": "Video quality in Settings has a new choice: Best for this screen. It plays videos and Shorts as sharply as your phone or TV can show them. Videos still step down when the connection can't keep up."
   },
   {
-    "title": "A gentler good night",
+    "title": "The sleep timer fades out",
     "body": "The sleep timer now fades the sound over its last half minute instead of stopping all at once."
   },
   {
-    "title": "Up next, if you like",
+    "title": "A countdown before the next video",
     "body": "With Autoplay on, the next video is announced for five seconds when one ends. Tap Play now to skip the wait, or Cancel to stay where you are. It now works in full screen too."
   },
   {
@@ -28,59 +28,59 @@
     "body": "Notifications about new videos can wait until morning. Turn on Quiet hours in Settings, under Notifications, and choose when they start and end. Whatever came out meanwhile is announced afterwards."
   },
   {
-    "title": "Find it in a long list",
+    "title": "Search in playlists and downloads",
     "body": "Playlists on this phone and the Downloads page have a search box once they hold eight videos or more. Type part of a title or a channel's name."
   },
   {
-    "title": "A page for your downloads",
+    "title": "A Downloads page",
     "body": "Show all, under Downloads in the You tab, now opens a page of its own. See what takes the most room, how much is left, and remove several at once. Dates such as 7d ago are also written out, in your language."
   },
   {
-    "title": "All your channels in one list",
+    "title": "A list of all your subscriptions",
     "body": "The new button at the top of Subscriptions lists every channel you follow, by name. Search it, change a channel's bell, or unsubscribe. A channel you leave stays there until you close the page, in case it was a mistake."
   },
   {
-    "title": "Several videos at once",
+    "title": "Select several videos",
     "body": "In History and playlists, hold a video down and tap others to pick them. Then add them all to the queue or a playlist, download them, or remove them in one go. Titles in lists are also never translated by mistake any more, and channel pages no longer repeat the channel's name under every video."
   },
   {
-    "title": "Tidier playlists",
+    "title": "Sort playlists and see their length",
     "body": "Your playlists now show how long they take to watch. You can sort them by title, channel or length, and take out everything you've already watched. Both can be undone."
   },
   {
-    "title": "Watch later, no account needed",
+    "title": "Watch later without an account",
     "body": "Save to Watch later now works without signing in. The list is kept on your phone, under Playlists in the You tab."
   },
   {
-    "title": "History, day by day",
+    "title": "History sorted by day",
     "body": "History is now sorted under the day you watched each video, and you can clear just the last hour or just today. Removing a video by mistake can be undone. The keyboard also no longer pops up over your search results."
   },
   {
-    "title": "Views and dates, said properly",
+    "title": "View counts and dates in your language",
     "body": "In languages other than English, the line under every video mixed English with misplaced words. View counts and dates now read the way your language writes them, and titles and channel names are left alone."
   },
   {
-    "title": "Catch up in order",
+    "title": "Subscriptions sorted by day",
     "body": "Subscriptions are now sorted under Today, Yesterday, This week and so on. The new button at the top shows only today's videos, the ones you haven't watched, the ones you started, or what's live."
   },
   {
-    "title": "Easier on the eyes",
+    "title": "Shorts text is easier to read",
     "body": "Titles and buttons on Shorts stay readable over pale videos. In search, the keyboard stays away once your results are up, even after you change the filters."
   },
   {
-    "title": "Join in on Shorts",
+    "title": "Comment on Shorts",
     "body": "Comments on Shorts now go all the way down, open their replies, and let you write your own when you're signed in. Tap a time in one to jump there. Long lists of replies, here and under other videos, no longer stop at the first few."
   },
   {
-    "title": "Say what you're looking for",
+    "title": "Search by voice",
     "body": "The search bar has a microphone. Your phone's own voice app does the listening, so CuttleTube never asks for the microphone. Your past searches also stay exactly as you typed them, whichever language the app is in."
   },
   {
-    "title": "Fewer words left in English",
+    "title": "More of the app is translated",
     "body": "Around 80 phrases in Settings, playlists, downloads and offline messages always appeared in English. They're now translated in 13 languages, and waiting account actions have proper names."
   },
   {
-    "title": "Playlists, your way round",
+    "title": "Drag to reorder playlists",
     "body": "Drag videos in your own playlists into any order by their handles, just like the queue. The three dots now remove a video, with an Undo, and can download it or play it next."
   },
   {
@@ -88,11 +88,11 @@
     "body": "Opening Shorts just as your connection drops could close the app. It now stays open and tells you what's wrong."
   },
   {
-    "title": "A queue you can shape",
+    "title": "A better queue",
     "body": "The queue now shows each video's picture and how long it all takes. Drag a video by its handle to move it, shuffle the lot, or save the queue as a playlist. Removed something by mistake? Undo puts it back where it was."
   },
   {
-    "title": "New videos, at a glance",
+    "title": "Pictures in new video notifications",
     "body": "A notification about a new video now shows its picture and the channel's, with buttons to add it to your queue or download it without opening the app. Videos you filter out of your feeds, such as Shorts when they're off, no longer notify you."
   },
   {
@@ -100,31 +100,31 @@
     "body": "Tap the three dots on a suggested video or Short and choose Not interested. It makes way at once, with an Undo, and its channel is suggested less each time you do it. This stays on your phone. The same menu can now download a video, too."
   },
   {
-    "title": "Tidier Shorts and channels",
+    "title": "Clearer Shorts buttons and channel pages",
     "body": "The buttons on Shorts stay readable on any video. On a channel's page, tap its description to read all of it."
   },
   {
-    "title": "Find any setting",
+    "title": "Search in Settings",
     "body": "Settings has a search box, which works in your language too. Captions and their size are now under Playback."
   },
   {
-    "title": "Your time, your choice",
+    "title": "Time watched and break reminders",
     "body": "Time watched, in the You tab, shows your week. If you like, it can also suggest a break after a long sitting."
   },
   {
-    "title": "Hear it better",
+    "title": "Skip silences and boost quiet videos",
     "body": "Sound, in the player's options, can skip the silences in a talk and make quiet videos louder."
   },
   {
-    "title": "Captions that stay on",
+    "title": "Captions stay on",
     "body": "Turn captions on once and the next videos have them too, in the language you picked. Choose from four text sizes."
   },
   {
-    "title": "Fill the whole screen",
+    "title": "Zoom to fill the screen",
     "body": "In full screen, spread two fingers to zoom away the black bars, and pinch to see the whole picture again. It remembers which you like."
   },
   {
-    "title": "The player follows your finger",
+    "title": "Player swipes work better",
     "body": "A short swipe now shrinks or opens the player even if your finger slows before it lifts. Thank you to the person who tested it again."
   },
   {
@@ -132,35 +132,35 @@
     "body": "In Playback speed, turn on Always for a channel, and all its videos start at that speed. Talks fast, music as it was meant."
   },
   {
-    "title": "Clearer in your language",
+    "title": "Better translations",
     "body": "About 150 labels are rewritten in 13 languages, from Spanish to Korean. Elsewhere, broken translations show in English for now."
   },
   {
-    "title": "Take a playlist with you",
+    "title": "Download whole playlists",
     "body": "Download all saves a whole playlist for offline, as videos or only the sound. You can stop it halfway."
   },
   {
-    "title": "Carries on after a tunnel",
+    "title": "Videos carry on after a lost connection",
     "body": "If your connection drops, the player says so, then plays on from the same spot once you're back online."
   },
   {
-    "title": "Search inside a channel",
+    "title": "Search in a channel",
     "body": "Tap the magnifying glass on a channel's page to look through only its videos, however old."
   },
   {
-    "title": "Flick the player away",
+    "title": "Shrink the player with a short swipe",
     "body": "A short flick now shrinks the player or opens it again, without dragging it across the screen."
   },
   {
-    "title": "Mark the moment",
+    "title": "Save moments in videos",
     "body": "Tap Moments under a video to save the point you're at, with a note if you like. The You tab lists them all; tap one to jump straight there, or share a video's moments as text with links."
   },
   {
-    "title": "Back up everything",
+    "title": "Back up and restore",
     "body": "Settings, then Data: save your settings, subscriptions, groups, playlists and history to one file, and bring them back here or on a new phone. Your sign-in is never in the file."
   },
   {
-    "title": "The whole channel",
+    "title": "More tabs on channel pages",
     "body": "Channel pages now have Shorts, Live and Playlists beside Videos. Open a Short there and you can swipe on through that channel's others."
   },
   {
@@ -168,15 +168,15 @@
     "body": "Play a channel's playlist from the start, shuffle it, or save a copy to this phone. Links to playlists and channels from other apps open here too."
   },
   {
-    "title": "Straight into a group",
+    "title": "Add a channel to a group from its page",
     "body": "On the page of a channel you're subscribed to, tap Add to group to choose its groups."
   },
   {
-    "title": "Groups for your subscriptions",
+    "title": "Subscription groups",
     "body": "On the Subscriptions page, tap New group, name it and tick its channels. Each group has its own feed, one tap away. Groups stay on this phone and don't change who you're subscribed to."
   },
   {
-    "title": "Read along, or find the moment",
+    "title": "Transcripts",
     "body": "Videos with captions have a Transcript button. It follows along as the video plays; search it for a word, then tap a line to jump there."
   },
   {
@@ -188,7 +188,7 @@
     "body": "Narrow a search by upload date and length, or put the most popular first. Tap Filters above the results."
   },
   {
-    "title": "See where you're going",
+    "title": "Previews on the seek bar",
     "body": "Drag along the seek bar and a small picture of that moment appears above your finger, with its time and chapter. The buttons step aside so you can see it."
   },
   {
@@ -196,11 +196,11 @@
     "body": "The first download could fail before it began when your mobile network shares its address with many other people. There's now a second way to get what it needs. And when a download does fail, it tells you the real reason."
   },
   {
-    "title": "Downloads you can tidy",
+    "title": "Tidy up your downloads",
     "body": "The You tab shows how much room your saved videos take, one by one and all together, with the newest first. Removed one by mistake? Undo brings it back."
   },
   {
-    "title": "Shorts keep moving",
+    "title": "Shorts turn on a short swipe",
     "body": "A short swipe now turns to the next Short; before, a slower one could spring back. It works from anywhere on the screen, including the message over a Short that won't play, and that message says so when your connection is the problem."
   },
   {
