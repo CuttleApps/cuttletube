@@ -57,6 +57,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import io.github.shoalapps.common.ui.LocalisedText as Text
+import io.github.shoalapps.swordfish.Addresses
 import io.github.shoalapps.swordfish.data.SiteLink
 import io.github.shoalapps.swordfish.ui.components.ErrorState
 import io.github.shoalapps.swordfish.ui.components.LocalBottomPadding
@@ -90,7 +91,7 @@ fun SitePlayerScreen(link: SiteLink, title: String, by: String, onBack: () -> Un
         ) {
             if (failed) ErrorState("This video couldn't be opened. Check your connection, then try again.", { failed = false })
             else Box(Modifier.fillMaxWidth().background(Color.Black), contentAlignment = Alignment.Center) {
-                SitePlayer(link.player, { failed = true }, Modifier.heightIn(max = tallest).aspectRatio(16f / 9f).testTag("sitePlayer"))
+                SitePlayer(link, { failed = true }, Modifier.heightIn(max = tallest).aspectRatio(16f / 9f).testTag("sitePlayer"))
             }
             Column(Modifier.padding(16.dp)) {
                 if (title.isNotBlank()) Text(title, localise = false, style = MaterialTheme.typography.titleLarge)
@@ -108,7 +109,7 @@ fun SitePlayerScreen(link: SiteLink, title: String, by: String, onBack: () -> Un
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun SitePlayer(url: String, onFailed: () -> Unit, modifier: Modifier) {
+private fun SitePlayer(link: SiteLink, onFailed: () -> Unit, modifier: Modifier) {
     val activity = LocalContext.current as? Activity
     var fullScreen by remember { mutableStateOf<FullScreenView?>(null) }
     var web by remember { mutableStateOf<WebView?>(null) }
@@ -139,16 +140,15 @@ private fun SitePlayer(url: String, onFailed: () -> Unit, modifier: Modifier) {
                 settings.allowFileAccess = false
                 settings.allowContentAccess = false
                 webViewClient = object : WebViewClient() {
-                    /** The player stays on its own page. A link tapped in it opens in the browser. */
+                    /** The player stays in its frame. A link tapped in it opens in the browser. */
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                         if (!request.isForMainFrame) return false
-                        if (request.isRedirect || request.url.host == android.net.Uri.parse(url).host) return false
                         if (request.hasGesture() && request.url.scheme == "https") openExternal(view.context, request.url.toString())
                         return true
                     }
 
                     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                        if (request.isForMainFrame) onFailed()
+                        if (request.url.toString() == link.player) onFailed()
                     }
                 }
                 webChromeClient = object : WebChromeClient() {
@@ -158,7 +158,7 @@ private fun SitePlayer(url: String, onFailed: () -> Unit, modifier: Modifier) {
 
                     override fun onHideCustomView() { fullScreen = null }
                 }
-                loadUrl(url)
+                loadDataWithBaseURL(Addresses.WEBSITE, link.embed, "text/html", "utf-8", null)
                 web = this
             }
         },

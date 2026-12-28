@@ -26,6 +26,7 @@ class OtherSitesTest {
         assertEquals(link, SiteLink.of(link.page))
         assertEquals(link, SiteLink.of("https://player.vimeo.com/video/76979871?h=8272103f6e"))
         assertTrue(link.player.endsWith("&h=8272103f6e"))
+        assertTrue(link.embed.contains("src=\"https://player.vimeo.com/video/76979871?dnt=1&amp;h=8272103f6e\""))
     }
 
     @Test fun otherAddressesAreLeftAlone() {

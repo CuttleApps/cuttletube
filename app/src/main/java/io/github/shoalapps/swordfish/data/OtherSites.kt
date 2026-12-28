@@ -33,6 +33,17 @@ data class SiteLink(val site: OtherSite, val id: String, val key: String? = null
         OtherSite.BILIBILI -> "https://player.bilibili.com/player.html?isOutside=true&bvid=$id&autoplay=0"
     }
 
+    /**
+     * The page that holds [player], the way each site asks for it: in a frame, on a page that says which site it is
+     * from. Dailymotion plays nothing without that.
+     */
+    val embed: String get() = """
+        <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style></head>
+        <body><iframe src="${player.replace("&", "&amp;")}" referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></body></html>
+    """.trimIndent()
+
     companion object {
         private val dailymotionId = Regex("[A-Za-z0-9]{5,24}")
         private val vimeoId = Regex("[0-9]{5,12}")

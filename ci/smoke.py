@@ -416,11 +416,14 @@ def main():
     back()
     for site, link in [("Dailymotion", "https://www.dailymotion.com/video/x8u4owg"), ("Vimeo", "https://vimeo.com/76979871"),
                        ("Bilibili", "https://www.bilibili.com/video/BV1xx411c7mD")]:
+        since = adb("shell date +%s.000").strip()
         adb(f"shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT {link} -n {PKG}/.MainActivity")
         time.sleep(15)
         shot(f"site_{site.lower()}")
         check_text(site, site)
         note(f"[check] {site}: {colours(0.12, 0.33)} shades where the player is")
+        # What the player's own page said, for when it stays blank.
+        note(adb(f"logcat -d -t {since} | grep -a 'chromium' | cut -c1-300 | tail -8"))
         back()
 
     # 10b. A channel opened from a link, its tabs, and one of its playlists
