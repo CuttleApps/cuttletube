@@ -63,6 +63,13 @@ class OfflinePolicyTest {
         assertTrue(settings.downloadWifiOnly)
     }
 
+    @Test fun theBestQualityIsWhatTheScreenCanShow() {
+        assertEquals(listOf(720, 1080, 1080, 1440, 2160, 2160), listOf(720, 1080, 950, 1440, 2160, 4320).map(NetworkPolicy::bestFor))
+        val best = Settings(qualityWifi = NetworkPolicy.BEST, qualityMobile = NetworkPolicy.BEST)
+        assertEquals(1440, NetworkPolicy.quality(best, metered = false, saving = false, best = 1440))
+        assertEquals(720, NetworkPolicy.quality(best, metered = true, saving = true, best = 1440))
+    }
+
     @Test fun notificationParamsUseChannelAndRequestedMode() {
         val channel = "UC" + "a".repeat(22)
         for ((mode, index) in listOf(NotificationMode.ALL to 2, NotificationMode.PERSONALISED to 1, NotificationMode.NONE to 3)) {

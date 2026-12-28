@@ -86,7 +86,7 @@ fun Downloads(onVideo: (VideoItem) -> Unit, onAll: () -> Unit) {
             }
         }
         if (downloads.isNotEmpty()) TextButton(onClick = onAll, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text("Show all ${downloads.size}")
+            Text(if (rows.size > SHORT_LIST) "Show all ${downloads.size}" else "Manage downloads")
         }
     }
 }

@@ -27,6 +27,9 @@ fun withTimestamp(link: String, atSeconds: Long): String {
 /** When the sleep timer goes off after adding [minutes] more. */
 fun extendSleep(sleepAtMs: Long, nowMs: Long, minutes: Int = 10): Long = maxOf(sleepAtMs, nowMs) + minutes * 60_000L
 
+/** How loud to play with this long left on the sleep timer: it fades over the last half minute. */
+fun sleepVolume(msLeft: Long): Float = (msLeft / 30_000f).coerceIn(0f, 1f)
+
 /** Seconds left on the sleep timer, rounded up so it only reads 0:00 once it's done. */
 fun secondsLeft(sleepAtMs: Long, nowMs: Long): Long = (sleepAtMs - nowMs + 999).coerceAtLeast(0) / 1000
 

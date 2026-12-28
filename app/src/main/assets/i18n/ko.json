@@ -752,5 +752,7 @@
   "Search this playlist": "이 재생목록에서 검색",
   "Search downloads": "다운로드 검색",
   "Up next in {0}": "다음 동영상까지 {0}",
-  "Play now": "지금 재생"
+  "Play now": "지금 재생",
+  "Best for this screen ({0}p)": "이 화면에 가장 적합({0}p)",
+  "Manage downloads": "다운로드 관리"
 }

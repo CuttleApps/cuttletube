@@ -66,4 +66,8 @@ class PlayerToolsTest {
         assertEquals(10_000L, gone.at(15_000).loopFrom(20_000))
         assertEquals(10_000L, section.seekedTo(2_000).loopFrom(20_000))
     }
+
+    @Test fun theSleepTimerFadesOut() {
+        assertEquals(listOf(1f, 1f, 0.5f, 0f, 0f), listOf(600_000L, 30_000L, 15_000L, 0L, -50L).map(::sleepVolume))
+    }
 }

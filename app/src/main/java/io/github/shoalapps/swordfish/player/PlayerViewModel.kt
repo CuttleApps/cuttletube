@@ -409,8 +409,8 @@ class PlayerViewModel : ViewModel() {
                 if (upNext != null) cancelUpNext()
                 player.pause()
                 sleepMinutes = 0
-            }
-        }
+            } else player.volume = sleepVolume(sleepAtMs - now)
+        } else if (player.volume != 1f) player.volume = 1f // The timer went off, or was cancelled as it faded.
         // While wanting to play, not just playing: loading stops at a segment, so the player may be
         // waiting there for the skip.
         if (!player.playWhenReady) return

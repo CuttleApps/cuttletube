@@ -760,5 +760,7 @@
   "Search this playlist": "この再生リストを検索",
   "Search downloads": "ダウンロードを検索",
   "Up next in {0}": "次の動画まで {0}",
-  "Play now": "今すぐ再生"
+  "Play now": "今すぐ再生",
+  "Best for this screen ({0}p)": "この画面に最適（{0}p）",
+  "Manage downloads": "ダウンロードを管理"
 }

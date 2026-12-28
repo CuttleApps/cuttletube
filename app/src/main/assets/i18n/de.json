@@ -822,5 +822,7 @@
   "Search this playlist": "In dieser Playlist suchen",
   "Search downloads": "Downloads durchsuchen",
   "Up next in {0}": "Nächstes Video in {0}",
-  "Play now": "Jetzt abspielen"
+  "Play now": "Jetzt abspielen",
+  "Best for this screen ({0}p)": "Am besten für diesen Bildschirm ({0}p)",
+  "Manage downloads": "Downloads verwalten"
 }

@@ -793,5 +793,7 @@
   "Search this playlist": "Bu oynatma listesinde ara",
   "Search downloads": "İndirilenlerde ara",
   "Up next in {0}": "Sıradaki video: {0}",
-  "Play now": "Şimdi oynat"
+  "Play now": "Şimdi oynat",
+  "Best for this screen ({0}p)": "Bu ekran için en iyisi ({0}p)",
+  "Manage downloads": "İndirilenleri yönet"
 }

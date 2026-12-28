@@ -90,6 +90,7 @@ import androidx.graphics.shapes.Morph
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import io.github.shoalapps.swordfish.AppGraph
+import io.github.shoalapps.swordfish.data.NetworkPolicy
 import io.github.shoalapps.swordfish.data.SbCategories
 import io.github.shoalapps.swordfish.data.Settings
 import io.github.shoalapps.swordfish.ui.components.LocalBottomPadding
@@ -253,12 +254,12 @@ fun SettingsScreen(
 
         group("Video quality", search = search) {
             row { sh ->
-                Link("On unmetered networks", "${s.qualityWifi}p", sh) {
+                Link("On unmetered networks", qualityName(s.qualityWifi), sh) {
                     choice = Choice("Quality on unmetered networks", qualityChoices(), s.qualityWifi.toString()) { v -> update { it.copy(qualityWifi = v.toInt()) } }
                 }
             }
             row { sh ->
-                Link("On metered networks", "${s.qualityMobile}p", sh) {
+                Link("On metered networks", qualityName(s.qualityMobile), sh) {
                     choice = Choice("Quality on metered networks", qualityChoices(), s.qualityMobile.toString()) { v -> update { it.copy(qualityMobile = v.toInt()) } }
                 }
             }
@@ -389,7 +390,10 @@ fun SettingsScreen(
     )
 }
 
-private fun qualityChoices() = qualityOptions.map { (if (it == 1080) "${it}p (default)" else "${it}p") to it.toString() }
+private fun qualityName(quality: Int) =
+    if (quality == NetworkPolicy.BEST) "Best for this screen (${NetworkPolicy.bestForScreen()}p)" else "${quality}p"
+
+private fun qualityChoices() = listOf(qualityName(NetworkPolicy.BEST) to "${NetworkPolicy.BEST}") + qualityOptions.map { (if (it == 1080) "${it}p (default)" else "${it}p") to it.toString() }
 
 // ---------------- Developer settings (Morphe-style) ----------------
 

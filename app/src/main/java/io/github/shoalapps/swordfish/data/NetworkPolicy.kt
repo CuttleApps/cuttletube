@@ -24,8 +24,21 @@ object NetworkPolicy {
     }
 
     fun quality(settings: Settings = AppGraph.store.settings.value): Int =
-        quality(settings, metered(), savingData())
+        quality(settings, metered(), savingData(), bestForScreen())
 
-    fun quality(settings: Settings, metered: Boolean, saving: Boolean): Int =
-        (if (metered) settings.qualityMobile else settings.qualityWifi).let { if (saving) it.coerceAtMost(720) else it }
+    fun quality(settings: Settings, metered: Boolean, saving: Boolean, best: Int = 1080): Int =
+        (if (metered) settings.qualityMobile else settings.qualityWifi)
+            .let { if (it == BEST) best else it }
+            .let { if (saving) it.coerceAtMost(720) else it }
+
+    /** Chosen in place of a number: whatever this screen can show, and no more. */
+    const val BEST = 0
+
+    fun bestForScreen(): Int = AppGraph.app.resources.displayMetrics.let { bestFor(minOf(it.widthPixels, it.heightPixels)) }
+
+    /**
+     * The quality that fills a screen this many pixels across its short side. A little is forgiven,
+     * because a phone held sideways can report its screen without the bars.
+     */
+    fun bestFor(shortSide: Int): Int = listOf(480, 720, 1080, 1440, 2160).firstOrNull { it >= shortSide * 0.88f } ?: 2160
 }

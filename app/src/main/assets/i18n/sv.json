@@ -805,5 +805,7 @@
   "Search this playlist": "Sök i spellistan",
   "Search downloads": "Sök bland nedladdningar",
   "Up next in {0}": "Nästa video om {0}",
-  "Play now": "Spela nu"
+  "Play now": "Spela nu",
+  "Best for this screen ({0}p)": "Bäst för den här skärmen ({0}p)",
+  "Manage downloads": "Hantera nedladdningar"
 }

@@ -784,5 +784,7 @@
   "Search this playlist": "Поиск в этом плейлисте",
   "Search downloads": "Поиск в загрузках",
   "Up next in {0}": "Следующее видео через {0}",
-  "Play now": "Включить сейчас"
+  "Play now": "Включить сейчас",
+  "Best for this screen ({0}p)": "Лучшее для этого экрана ({0}p)",
+  "Manage downloads": "Управление загрузками"
 }

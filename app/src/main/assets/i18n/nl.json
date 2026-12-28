@@ -818,5 +818,7 @@
   "Search this playlist": "Zoeken in deze playlist",
   "Search downloads": "Zoeken in downloads",
   "Up next in {0}": "Volgende video over {0}",
-  "Play now": "Nu afspelen"
+  "Play now": "Nu afspelen",
+  "Best for this screen ({0}p)": "Het beste voor dit scherm ({0}p)",
+  "Manage downloads": "Downloads beheren"
 }

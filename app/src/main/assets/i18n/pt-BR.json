@@ -764,5 +764,7 @@
   "Search this playlist": "Pesquisar nesta playlist",
   "Search downloads": "Pesquisar downloads",
   "Up next in {0}": "A seguir em {0}",
-  "Play now": "Assistir agora"
+  "Play now": "Assistir agora",
+  "Best for this screen ({0}p)": "A melhor para esta tela ({0}p)",
+  "Manage downloads": "Gerenciar downloads"
 }

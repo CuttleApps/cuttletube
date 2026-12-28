@@ -821,5 +821,7 @@
   "Search this playlist": "Buscar en esta lista",
   "Search downloads": "Buscar en descargas",
   "Up next in {0}": "A continuación en {0}",
-  "Play now": "Reproducir ahora"
+  "Play now": "Reproducir ahora",
+  "Best for this screen ({0}p)": "La mejor para esta pantalla ({0}p)",
+  "Manage downloads": "Gestionar descargas"
 }
