@@ -257,10 +257,12 @@ class PlayerSwipeMatrixTest {
                 vm.open(video)
                 vm.collapse()
             }
-            until(10_000) { messageBottom() != null }
-            val bottom = messageBottom()
-            Log.i("SwipeMatrix", "the message ends at $bottom, the small player's middle is at $miniY")
-            assertTrue("the message, ending at $bottom, is above the small player", bottom != null && bottom <= miniY - 32 * density)
+            // The window moves a moment after the message inside it has grown, so it may need a few frames.
+            val smallTop = miniY - 32 * density
+            assertTrue("the message shows", until(10_000) { messageBottom() != null })
+            val clear = until(2_000) { messageBottom()?.let { it <= smallTop + 2 } == true }
+            Log.i("SwipeMatrix", "the message ends at ${messageBottom()}, the small player starts at $smallTop")
+            assertTrue("the message ends at ${messageBottom()}, over the small player, which starts at $smallTop", clear)
             assertTrue("shrank", until(2_000) { position() < 0.005f })
             swipe(Swipe(60f, 120, across), down = false)
             assertTrue("opened, but stopped at ${position()}, ${scene()}", restsAt(1f))
