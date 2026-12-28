@@ -14,6 +14,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import io.github.shoalapps.swordfish.data.Settings
@@ -74,6 +75,7 @@ class PlayerSwipeMatrixTest {
     private val vm get() = PlayerHolder.viewModel
     private val video = VideoItem("https://www.youtube.com/watch?v=swipeswipe1", "swipeswipe1", "Swipe", "Test", durationSec = 120)
     private lateinit var scenario: ActivityScenario<MainActivity>
+    private val usualIdleTimeout = Configurator.getInstance().waitForIdleTimeout
     private var density = 1f
     private var width = 0
     private var openY = 0f
@@ -101,6 +103,8 @@ class PlayerSwipeMatrixTest {
     }
 
     @Before fun playAVideo() {
+        // A playing video is never idle, and UiAutomator would wait ten seconds for it each time.
+        Configurator.getInstance().waitForIdleTimeout = 0
         val context = instrumentation.targetContext
         AppGraph.store.updateSettings { Settings() }
         val file = File(context.cacheDir, "swipe.mp4")
@@ -142,6 +146,7 @@ class PlayerSwipeMatrixTest {
     }
 
     @After fun close() {
+        Configurator.getInstance().waitForIdleTimeout = usualIdleTimeout
         if (::scenario.isInitialized) {
             onMain { vm.close() }
             scenario.close()
@@ -207,11 +212,12 @@ class PlayerSwipeMatrixTest {
     /** A cheap phone draws late, so the app is kept busy for most of every frame. */
     @Test fun everyKindOfSwipeOnASlowPhone() {
         val main = Handler(Looper.getMainLooper())
+        var on = true
         val busy = object : Runnable {
-            override fun run() { Thread.sleep(35); main.postDelayed(this, 12) }
+            override fun run() { if (on) { Thread.sleep(35); main.postDelayed(this, 12) } }
         }
         main.post(busy)
-        try { tryAll() } finally { main.removeCallbacks(busy) }
+        try { tryAll() } finally { onMain { on = false } }
     }
 
     @Test fun thePlayerStaysUnderTheFinger() {
@@ -242,9 +248,9 @@ class PlayerSwipeMatrixTest {
             assertTrue("the player opened", restsAt(1f))
             swipe(Swipe(60f, 120, across), down = true)
             assertTrue("shrank, but stopped at ${position()}", restsAt(0f))
-            // Measured as well as swiped, so a failure says by how much they overlap.
             val message = device.findObject(By.text("Start over"))?.visibleBounds
-            Log.i("SwipeMatrix", "message $message, the small player is around $miniY")
+            Log.i("SwipeMatrix", "message $message, the small player's middle is at $miniY")
+            assertTrue("the message $message is above the small player", message != null && message.bottom <= miniY - 32 * density)
             assertTrue("the message is still there", onMain { vm.resumeNotice != null })
             swipe(Swipe(60f, 120, across), down = false)
             assertTrue("opened, but stopped at ${position()}, ${scene()}", restsAt(1f))
