@@ -89,7 +89,7 @@ fun StreamInfo.toVideo() = VideoItem(
     id = id,
     title = name ?: "",
     channelName = uploaderName ?: "",
-    channelUrl = uploaderUrl,
+    channelUrl = uploaderUrl?.takeIf { it.isNotBlank() },
     channelAvatar = uploaderAvatars.smallUrl(),
     thumbnail = thumbnails.bestUrl() ?: if (SiteLink.of(url) == null) "https://i.ytimg.com/vi/$id/hqdefault.jpg" else null,
     durationSec = duration,

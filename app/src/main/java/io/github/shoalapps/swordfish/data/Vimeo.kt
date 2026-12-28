@@ -58,6 +58,8 @@ object Vimeo {
 
         return StreamInfo(ServiceList.YouTube.serviceId, link.page, link.page, StreamType.VIDEO_STREAM, link.videoId, title, 0).apply {
             uploaderName = by
+            // Blank unless told otherwise, which would look like a channel to open and follow.
+            uploaderUrl = null
             uploaderAvatars = images(video.obj("owner").text("img_2x") ?: video.obj("owner").text("img"), 60)
             thumbnails = images(video.text("thumbnail_url"), 720)
             duration = (video["duration"] as? JsonPrimitive)?.longOrNull ?: 0
