@@ -246,7 +246,19 @@ class PlayerSwipeMatrixTest {
                 vm.open(video)
                 vm.collapse()
             }
-            val message = device.wait(Until.findObject(By.text("Start over")), 10_000)?.visibleBounds
+            // DEBUG
+            repeat(14) { i ->
+                SystemClock.sleep(350)
+                Log.i("SwipeMatrix", "message look $i notice ${onMain { vm.resumeNotice }} at ${onMain { vm.player.currentPosition }} place ${position()} found ${device.findObject(By.text("Start over"))?.visibleBounds} windows ${instrumentation.uiAutomation.windows.map { it.title to it.type }}")
+                if (across == 0.2f && i % 3 == 1) {
+                    val shot = instrumentation.uiAutomation.takeScreenshot()
+                    val small = android.graphics.Bitmap.createScaledBitmap(shot.copy(android.graphics.Bitmap.Config.ARGB_8888, false), 324, 722, true)
+                    val out = java.io.ByteArrayOutputStream()
+                    small.compress(android.graphics.Bitmap.CompressFormat.JPEG, 45, out)
+                    android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP).chunked(3000).forEachIndexed { n, part -> Log.i("SwipeMatrix", "shot$i:$n:$part") }
+                }
+            }
+            val message = device.wait(Until.findObject(By.text("Start over")), 500)?.visibleBounds
             Log.i("SwipeMatrix", "message $message, the small player's middle is at $miniY")
             assertTrue("the message $message is above the small player", message != null && message.bottom <= miniY - 32 * density)
             assertTrue("shrank", restsAt(0f))
