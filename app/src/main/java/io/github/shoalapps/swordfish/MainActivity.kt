@@ -158,7 +158,11 @@ class MainActivity : ComponentActivity() {
 
     /** Links to videos on other sites, shared to the app. */
     private fun openSiteVideo(url: String) {
-        SiteLink.of(url)?.let { if (it.site.offered) pendingRoute.value = siteVideoRoute(it); return }
+        SiteLink.of(url)?.let {
+            if (it.site == OtherSite.VIMEO) playerVm.openUrl(url, io.github.shoalapps.swordfish.ui.Links.startSeconds(url))
+            else if (it.site.offered) pendingRoute.value = siteVideoRoute(it)
+            return
+        }
         if (OtherSite.BILIBILI.offered && SiteLink.isShortened(url)) lifecycleScope.launch {
             AppGraph.otherSites.expand(url)?.let { pendingRoute.value = siteVideoRoute(it) }
         }

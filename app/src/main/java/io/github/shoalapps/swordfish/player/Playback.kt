@@ -159,6 +159,9 @@ object StreamPicker {
         resolutionHeight.find(resolution.orEmpty())?.groupValues?.get(1)?.toInt()
             ?: if (width > 0 && height > 0) minOf(width, height) else height.coerceAtLeast(0)
 
+    /** The same for a picture wider than usual, such as a film: 1920×800 is 1080p. */
+    fun qualityOf(width: Int, height: Int): Int = maxOf(minOf(width, height), maxOf(width, height) * 9 / 16)
+
     fun audioId(stream: AudioStream): String = stream.audioTrackId?.takeIf { it.isNotBlank() }
         ?: "${stream.audioLocale?.toLanguageTag().orEmpty()}:${stream.audioTrackType ?: AudioTrackType.ORIGINAL}"
 
@@ -180,6 +183,11 @@ object StreamPicker {
     fun pick(info: StreamInfo, maxHeight: Int, audioTrackId: String? = null): Playable {
         val isLive = info.streamType == StreamType.LIVE_STREAM || info.streamType == StreamType.AUDIO_LIVE_STREAM
         if (isLive && !info.hlsUrl.isNullOrBlank()) {
+            return Playable(null, null, info.hlsUrl, emptyList())
+        }
+
+        // Vimeo sends one address with every quality in it, which the player chooses from.
+        if (!info.hlsUrl.isNullOrBlank() && info.videoOnlyStreams.isEmpty() && info.videoStreams.isEmpty()) {
             return Playable(null, null, info.hlsUrl, emptyList())
         }
 

@@ -14,7 +14,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** Video sites other than YouTube. Their videos play in the player each site offers for other apps and pages. */
+/** Video sites other than YouTube. Their videos play in the player each site offers for other apps and pages, except for [Vimeo]'s open ones. */
 enum class OtherSite(val label: String, /** Off while the site's player stays black in the app. */ val offered: Boolean) {
     DAILYMOTION("Dailymotion", false), VIMEO("Vimeo", true), BILIBILI("Bilibili", false)
 }
@@ -26,6 +26,9 @@ data class SiteLink(val site: OtherSite, val id: String, val key: String? = null
         OtherSite.VIMEO -> "https://vimeo.com/$id" + key?.let { "/$it" }.orEmpty()
         OtherSite.BILIBILI -> "https://www.bilibili.com/video/$id"
     }
+
+    /** What the app's own lists and player call this video. Never the shape of a YouTube id. */
+    val videoId: String get() = "${site.name.lowercase()}-$id"
 
     val player: String get() = when (site) {
         OtherSite.DAILYMOTION -> "https://geo.dailymotion.com/player.html?video=$id"

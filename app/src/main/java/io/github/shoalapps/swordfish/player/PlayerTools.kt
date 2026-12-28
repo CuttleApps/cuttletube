@@ -18,6 +18,7 @@ fun formatSpeed(speed: Float): String =
 fun withTimestamp(link: String, atSeconds: Long): String {
     if (atSeconds <= 0) return link
     val base = link.substringBefore('#')
+    if (io.github.shoalapps.swordfish.data.SiteLink.of(link)?.site == io.github.shoalapps.swordfish.data.OtherSite.VIMEO) return "$base#t=${atSeconds}s"
     val fragment = link.removePrefix(base)
     val path = base.substringBefore('?')
     val query = base.substringAfter('?', "").split('&').filter { it.isNotEmpty() && !it.startsWith("t=") }

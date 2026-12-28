@@ -108,6 +108,7 @@ import io.github.shoalapps.swordfish.data.Branding
 import io.github.shoalapps.swordfish.data.ChannelItem
 import io.github.shoalapps.swordfish.data.Sub
 import io.github.shoalapps.swordfish.data.VideoItem
+import io.github.shoalapps.swordfish.data.onYouTube
 import io.github.shoalapps.swordfish.data.formatDuration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -221,7 +222,7 @@ fun rememberBranding(item: VideoItem): Branding? {
         key1 = item.id,
         key2 = enabled,
     ) {
-        value = if (enabled) AppGraph.deArrow.branding(item.id) else null
+        value = if (enabled && item.onYouTube) AppGraph.deArrow.branding(item.id) else null
     }
     return state
 }
@@ -374,7 +375,7 @@ fun VideoMenu(item: VideoItem, onChannel: ((String) -> Unit)?, onRemove: (() -> 
                 onClick = { open = false; toast(context, if (AppGraph.store.addToQueue(item)) "Added to queue" else "Already playing or queued") },
             )
             val saved by AppGraph.offline.videos.collectAsState()
-            if (!item.isLive && saved.none { it.video.id == item.id && it.kept }) {
+            if (!item.isLive && item.onYouTube && saved.none { it.video.id == item.id && it.kept }) {
                 DropdownMenuItem(
                     text = { Text("Download") },
                     leadingIcon = { Icon(Icons.Rounded.Download, null) },

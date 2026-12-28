@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.rounded.NorthWest
@@ -155,7 +156,7 @@ class SearchViewModel : ViewModel() {
         loading = false; loadingMore = false; next = null
         suggestJob?.cancel()
         suggestions = emptyList()
-        if (q.isBlank()) return
+        if (q.isBlank() || io.github.shoalapps.swordfish.ui.Links.pasted(q) != null) return
         if (io.github.shoalapps.swordfish.player.NetworkInfo.offline()) { suggestions = emptyList(); return }
         suggestJob = viewModelScope.launch {
             delay(200)
@@ -259,6 +260,8 @@ fun SearchScreen(
     onVideo: (VideoItem) -> Unit,
     onChannel: (String) -> Unit,
     onSiteVideo: (SiteVideo) -> Unit = {},
+    /** A link pasted here opens, and isn't searched for. */
+    onLink: (String) -> Unit = {},
     vm: SearchViewModel = viewModel(),
 ) {
     val focus = remember { FocusRequester() }
@@ -275,6 +278,12 @@ fun SearchScreen(
     fun replace(q: String) { text.setTextAndPlaceCursorAtEnd(q); vm.onQuery(q) }
     fun search(q: String) {
         if (q.isBlank()) return
+        io.github.shoalapps.swordfish.ui.Links.pasted(q)?.let {
+            focusManager.clearFocus()
+            keyboard?.hide()
+            onLink(it)
+            return
+        }
         barTouched = false
         searches++
         if (text.text.toString() != q) text.setTextAndPlaceCursorAtEnd(q)
@@ -326,6 +335,15 @@ fun SearchScreen(
             if (typing) {
                 val history by AppGraph.store.searches.collectAsState()
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(LocalBottomPadding.current)) {
+                    if (io.github.shoalapps.swordfish.ui.Links.pasted(vm.query) != null) item(key = "link") {
+                        ListItem(
+                            headlineContent = { Text("Open this link") },
+                            supportingContent = { Text(vm.query.trim(), localise = false, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            leadingContent = { Icon(Icons.Rounded.Link, null) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable { search(vm.query) },
+                        )
+                    }
                     // Recent searches show first, like the official app.
                     val recent = if (vm.query.isBlank()) history else history.filter { it.contains(vm.query.trim(), true) }.take(3)
                     items(recent, key = { "h:$it" }) { s ->

@@ -807,5 +807,6 @@
   "Added to your followed playlists": "Toegevoegd aan je gevolgde playlists",
   "Open in browser": "Openen in browser",
   "This video couldn't be opened. Check your connection, then try again.": "Deze video kon niet worden geopend. Controleer je verbinding en probeer het opnieuw.",
-  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "Dit is de speler van de site zelf, dus er kunnen advertenties in staan. Downloads, Luisteren en de wachtrij werken alleen met YouTube."
+  "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Deze video heeft de speler van de site zelf nodig, die advertenties kan tonen. Downloads, Luisteren en de wachtrij werken daar niet mee.",
+  "Open this link": "Deze link openen"
 }

@@ -12,7 +12,7 @@ object Recommender {
      * further back, so each refresh brings something different. [used] have already been asked.
      */
     fun seeds(history: List<VideoItem>, seed: Int, used: Set<String> = emptySet(), count: Int = SEEDS): List<VideoItem> {
-        val left = history.filter { !it.isLive && it.id !in used }.distinctBy { it.id }.take(60)
+        val left = history.filter { !it.isLive && it.onYouTube && it.id !in used }.distinctBy { it.id }.take(60)
         val random = Random(seed)
         val latest = left.take(count * 2).shuffled(random).take((count + 1) / 2)
         val older = left.filterNot { it in latest }.shuffled(random).take(count - latest.size)

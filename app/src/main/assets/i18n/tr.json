@@ -774,5 +774,6 @@
   "Added to your followed playlists": "Takip ettiğin oynatma listelerine eklendi",
   "Open in browser": "Tarayıcıda aç",
   "This video couldn't be opened. Check your connection, then try again.": "Bu video açılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "Bu, sitenin kendi oynatıcısıdır, bu yüzden reklam gösterebilir. İndirmeler, Dinle ve sıra yalnızca YouTube ile çalışır."
+  "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Bu video, reklam gösterebilen sitenin kendi oynatıcısını gerektiriyor. İndirmeler, Dinle ve sıra bununla çalışmaz.",
+  "Open this link": "Bu bağlantıyı aç"
 }

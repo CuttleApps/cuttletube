@@ -760,5 +760,6 @@
   "Added to your followed playlists": "팔로우한 재생목록에 추가됨",
   "Open in browser": "브라우저에서 열기",
   "This video couldn't be opened. Check your connection, then try again.": "이 동영상을 열 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
-  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "사이트 자체 플레이어이므로 광고가 표시될 수 있습니다. 다운로드, 듣기, 대기열은 YouTube에서만 사용할 수 있습니다."
+  "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "이 동영상은 사이트 자체 플레이어가 필요하며 광고가 표시될 수 있습니다. 다운로드, 듣기, 재생목록 대기열은 사용할 수 없습니다.",
+  "Open this link": "이 링크 열기"
 }

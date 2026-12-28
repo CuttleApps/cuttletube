@@ -2,6 +2,7 @@ package io.github.shoalapps.swordfish.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -45,5 +46,13 @@ class LinksTest {
         assertEquals("PLbpi6ZahtOH6Ar", Links.playlistId("https://youtube.com/playlist?list=PLbpi6ZahtOH6Ar&si=x"))
         assertEquals(null, Links.playlistId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLbpi6ZahtOH6Ar"))
         assertEquals(null, Links.playlistId("https://example.com/playlist?list=PLbpi6ZahtOH6Ar"))
+    }
+
+    @Test fun aPastedLinkOpensAndWordsAreSearchedFor() {
+        listOf(
+            "https://vimeo.com/22439234", "https://youtu.be/dQw4w9WgXcQ?t=30", "https://www.youtube.com/@Google", "https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf",
+        ).forEach { assertEquals(it, it, Links.pasted(" $it\n")) }
+        assertEquals("https://vimeo.com/22439234", Links.pasted("vimeo.com/22439234"))
+        listOf("otters", "vimeo.com", "node.js", "watch vimeo.com/22439234", "https://example.com/22439234", "").forEach { assertNull(it, Links.pasted(it)) }
     }
 }

@@ -772,5 +772,6 @@
   "Added to your followed playlists": "Добавлено в отслеживаемые плейлисты",
   "Open in browser": "Открыть в браузере",
   "This video couldn't be opened. Check your connection, then try again.": "Не удалось открыть это видео. Проверьте подключение и попробуйте ещё раз.",
-  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "Это плеер самого сайта, поэтому в нём может быть реклама. Скачивание, режим «Слушать» и очередь работают только с YouTube."
+  "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Этому видео нужен собственный проигрыватель сайта, который может показывать рекламу. Загрузки, режим «Слушать» и очередь с ним не работают.",
+  "Open this link": "Открыть эту ссылку"
 }

@@ -127,7 +127,8 @@ class LocalPlaylistCodec {
                     add(buildJsonObject {
                         put("name", playlist.name)
                         putJsonArray("items") {
-                            playlist.items.forEach { item ->
+                            // The file lists YouTube videos by their ids, so videos from other sites stay behind.
+                            playlist.items.filter { it.onYouTube }.forEach { item ->
                                 require(OfflineVideos.validId(item.id) && item.title.length <= MAX_TITLE && item.channelName.length <= MAX_CHANNEL) {
                                     "A video has an invalid ID or text that is too long to export."
                                 }

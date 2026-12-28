@@ -23,13 +23,14 @@ import io.github.shoalapps.swordfish.data.DownloadErrors
 import androidx.compose.ui.unit.dp
 import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.data.VideoItem
+import io.github.shoalapps.swordfish.data.onYouTube
 
 @Composable
 fun DownloadButton(video: VideoItem) {
     val downloads by AppGraph.offline.videos.collectAsState()
     val progress by AppGraph.offline.progress.collectAsState()
     val entry = downloads.firstOrNull { it.video.id == video.id }
-    if (!video.isLive) FilledTonalButton(onClick = { AppGraph.offline.keep(video, audioOnly = entry?.error != null && entry.audioOnly) }) {
+    if (!video.isLive && video.onYouTube) FilledTonalButton(onClick = { AppGraph.offline.keep(video, audioOnly = entry?.error != null && entry.audioOnly) }) {
         Text(when {
             entry?.audioOnly == true && entry.complete -> "Download video"
             entry?.kept == true && entry.complete -> "Downloaded"
@@ -45,7 +46,7 @@ fun DownloadButton(video: VideoItem) {
 fun SaveAudioButton(video: VideoItem) {
     val downloads by AppGraph.offline.videos.collectAsState()
     val entry = downloads.firstOrNull { it.video.id == video.id }
-    if (!video.isLive && entry?.audioOnly != true && entry?.kept != true) OutlinedButton(onClick = { AppGraph.offline.keep(video, audioOnly = true) }) { Text("Save audio") }
+    if (!video.isLive && video.onYouTube && entry?.audioOnly != true && entry?.kept != true) OutlinedButton(onClick = { AppGraph.offline.keep(video, audioOnly = true) }) { Text("Save audio") }
 }
 
 /** How many downloads show before "Show all". */

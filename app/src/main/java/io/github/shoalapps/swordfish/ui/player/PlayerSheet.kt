@@ -160,6 +160,7 @@ import io.github.shoalapps.swordfish.data.SbSegment
 import io.github.shoalapps.swordfish.data.Sub
 import io.github.shoalapps.swordfish.data.formatCount
 import io.github.shoalapps.swordfish.data.formatDuration
+import io.github.shoalapps.swordfish.data.onYouTube
 import io.github.shoalapps.swordfish.player.CommentThread
 import io.github.shoalapps.swordfish.player.MAX_SPEED
 import io.github.shoalapps.swordfish.player.MIN_SPEED
@@ -1541,7 +1542,8 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .clickable { showDescription = true }
+                        // Other sites don't pass on a description.
+                        .clickable(enabled = item.onYouTube) { showDescription = true }
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                 ) {
                     Text(
@@ -1557,8 +1559,9 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                         info?.let { i -> runCatching { i.uploadDate?.offsetDateTime()?.toEpochSecond() }.getOrNull()?.let(::timeAgo) }?.let(words::ago)
                             ?: words.uploaded(item),
                     ).joinToString("  ")
+                    val site = io.github.shoalapps.swordfish.data.SiteLink.of(item.url)?.site
                     Text(
-                        "$meta  ...more".trim(),
+                        site?.label ?: "$meta  ...more".trim(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),
@@ -1610,11 +1613,11 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    item { LikePill(vm) }
-                    item { io.github.shoalapps.swordfish.ui.components.DownloadButton(item) }
+                    if (item.onYouTube) item { LikePill(vm) }
+                    if (item.onYouTube) item { io.github.shoalapps.swordfish.ui.components.DownloadButton(item) }
                     item { ActionChip(Icons.Rounded.Share, "Share") { shareVideo(context, io.github.shoalapps.swordfish.data.FeedFilter.shareUrl(item.id, item.url)) } }
                     item { ActionChip(Icons.Rounded.WatchLater, "Watch later") { AppGraph.saveToWatchLater(context, item) } }
-                    item { io.github.shoalapps.swordfish.ui.components.SaveAudioButton(item) }
+                    if (item.onYouTube) item { io.github.shoalapps.swordfish.ui.components.SaveAudioButton(item) }
                     item { ActionChip(Icons.AutoMirrored.Rounded.PlaylistAdd, "Queue") { showQueue = true } }
                     if (vm.canListen) item { ActionChip(Icons.Rounded.Headphones, if (vm.listening) "Watch" else "Listen") { vm.toggleListening() } }
                     if (!item.isLive) item { ActionChip(Icons.Rounded.BookmarkBorder, "Moments") { showMoments = true } }
@@ -1623,7 +1626,7 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                 }
               }
             }
-            if (!settings.hideComments) item(key = "comments") {
+            if (!settings.hideComments && item.onYouTube) item(key = "comments") {
                 CommentsTeaser(vm.comments) { showComments = true }
             }
         }

@@ -790,5 +790,6 @@
   "Added to your followed playlists": "Tillagd bland spellistor du följer",
   "Open in browser": "Öppna i webbläsaren",
   "This video couldn't be opened. Check your connection, then try again.": "Videon kunde inte öppnas. Kontrollera anslutningen och försök igen.",
-  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "Det här är webbplatsens egen spelare, så den kan visa annonser. Nedladdningar, Lyssna och kön fungerar bara med YouTube."
+  "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Den här videon behöver webbplatsens egen spelare, som kan visa annonser. Nedladdningar, Lyssna och kön fungerar inte med den.",
+  "Open this link": "Öppna den här länken"
 }

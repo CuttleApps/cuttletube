@@ -43,7 +43,10 @@ sealed interface Entry {
 
 private val idRegex = Regex("""(?:v=|youtu\.be/|shorts/|live/|embed/)([\w-]{11})""")
 
-fun videoIdOf(url: String): String = idRegex.find(url)?.groupValues?.get(1) ?: url
+fun videoIdOf(url: String): String = SiteLink.of(url)?.videoId ?: idRegex.find(url)?.groupValues?.get(1) ?: url
+
+/** False for a video from another site, which YouTube and the services about its videos know nothing of. */
+val VideoItem.onYouTube: Boolean get() = SiteLink.of(url) == null
 
 fun List<Image>.bestUrl(): String? =
     maxByOrNull { maxOf(it.height, 0).toLong() * maxOf(it.width, 1) }?.url ?: firstOrNull()?.url
@@ -86,9 +89,9 @@ fun StreamInfo.toVideo() = VideoItem(
     id = id,
     title = name ?: "",
     channelName = uploaderName ?: "",
-    channelUrl = uploaderUrl,
+    channelUrl = uploaderUrl?.takeIf { it.isNotBlank() },
     channelAvatar = uploaderAvatars.smallUrl(),
-    thumbnail = thumbnails.bestUrl() ?: "https://i.ytimg.com/vi/$id/hqdefault.jpg",
+    thumbnail = thumbnails.bestUrl() ?: if (SiteLink.of(url) == null) "https://i.ytimg.com/vi/$id/hqdefault.jpg" else null,
     durationSec = duration,
     views = viewCount,
     uploaded = textualUploadDate,
