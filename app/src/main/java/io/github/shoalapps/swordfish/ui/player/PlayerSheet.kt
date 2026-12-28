@@ -333,7 +333,9 @@ fun PlayerSheet(
             // Swiping up on an open video goes full screen, like the official app.
             if (swipe.fillsScreen(now)) vm.fullscreen = true
             scope.launch {
-                vm.expand.animateTo(swipe.target(vm.expand.value, now), spatial, initialVelocity = -swipe.speed(now) * density.density / travel)
+                val target = swipe.target(vm.expand.value, now)
+                vm.restSheet(target)
+                vm.expand.animateTo(target, spatial, initialVelocity = -swipe.speed(now) * density.density / travel)
             }
         }
 
@@ -548,7 +550,9 @@ private fun WideSheet(vm: PlayerViewModel, bottomBarVisible: Boolean, onChannel:
                             .background(Color.Black)
                             .sheetDrag(swipe, { vm.expand.value }, follow) { now ->
                                 scope.launch {
-                                    vm.expand.animateTo(swipe.target(vm.expand.value, now), spatial, initialVelocity = -swipe.speed(now) * density.density / travel)
+                                    val target = swipe.target(vm.expand.value, now)
+                                    vm.restSheet(target)
+                                    vm.expand.animateTo(target, spatial, initialVelocity = -swipe.speed(now) * density.density / travel)
                                 }
                             }
                             .clickable(enabled = p < 0.05f) { vm.showSheet(1f) },

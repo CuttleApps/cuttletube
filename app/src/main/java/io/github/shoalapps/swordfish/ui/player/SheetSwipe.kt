@@ -8,13 +8,11 @@ import kotlin.math.abs
  */
 class SheetSwipe {
     private var startedAt = 0f
-    private var startTime = 0L
     private var moved = 0f
     private val recent = ArrayDeque<Pair<Long, Float>>()
 
     fun start(position: Float, now: Long) {
         startedAt = position
-        startTime = now
         moved = 0f
         recent.clear()
         recent.addLast(now to 0f)
@@ -23,7 +21,8 @@ class SheetSwipe {
     fun move(delta: Float, now: Long) {
         moved += delta
         recent.addLast(now to moved)
-        while (recent.size > 2 && now - recent.first().first > WINDOW_MS) recent.removeFirst()
+        // Keeps the last place from before the stretch looked at, to measure from.
+        while (recent.size > 2 && now - recent[1].first > QUICK_MS) recent.removeFirst()
     }
 
     /** In dp a second. A finger that stopped before letting go has none. */
@@ -33,15 +32,20 @@ class SheetSwipe {
         return (kept.last().second - kept.first().second) * 1000f / (now - kept.first().first).coerceAtLeast(1L)
     }
 
+    /** How far the finger went lately, so holding it still before a swipe doesn't make the swipe slow. */
+    private fun lately(now: Long): Float =
+        moved - (recent.lastOrNull { now - it.first >= QUICK_MS } ?: recent.first()).second
+
     /**
      * A flick goes the way it was thrown, and so does any short, quick swipe, because a finger often slows
      * down just before it lifts. A slower swipe carries on once it has clearly set off.
      */
     fun target(position: Float, now: Long): Float {
         val speed = speed(now)
+        val lately = lately(now)
         return when {
             abs(speed) > FLICK -> if (speed > 0) 0f else 1f
-            now - startTime < QUICK_MS && abs(moved) > QUICK_DISTANCE -> if (moved > 0) 0f else 1f
+            abs(lately) > QUICK_DISTANCE -> if (lately > 0) 0f else 1f
             abs(moved) > SET_OFF -> if (moved > 0) 0f else 1f
             else -> if (position > 0.5f) 1f else 0f
         }
