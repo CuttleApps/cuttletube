@@ -1,110 +1,97 @@
-<p align="center"><a href="https://shoalapps.github.io/"><img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/assets/readme/angelfish.svg" alt="CuttleTube, one of the Cuttle Apps" width="100%"></a></p>
+<a href="https://shoalapps.github.io/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/assets/readme/angelfish-dark.svg">
+  <img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/assets/readme/angelfish.svg" alt="CuttleTube" width="100%">
+</picture></a>
 
-*Formerly Angelfish, and Swordfish before that.*
+CuttleTube is a YouTube app for Android with no ads. You don't need a Google account. It's one of the
+[Cuttle Apps](https://shoalapps.github.io), and it used to be called Angelfish, and Swordfish before that.
 
-A Material 3 Expressive client for watching YouTube videos on Android, part of the **Cuttle Apps** project:
-open-source apps that take on your wallpaper colours with Material You.
+<p>
+  <img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/shots/angelfish-home.webp" alt="The learning feed" width="32%">
+  <img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/shots/angelfish-player.webp" alt="A video with chapters, sponsor segments and a dislike count" width="32%">
+  <img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/shots/angelfish-sponsorblock.webp" alt="SponsorBlock settings" width="32%">
+</p>
 
-- Jetpack Compose UI with dynamic colour, light/dark themes and spring animations
-- NewPipeExtractor backend: no Google account, no ads
-- Media3 ExoPlayer with background play and picture-in-picture
-- SponsorBlock, DeArrow and Return YouTube Dislike built in
-- A playback queue, and named playlists kept on your phone, with no account needed, which you can export and import
-- Save a video or just its audio for offline. Automatic downloads are off by default, come only from your subscriptions, and wait until you've stopped watching
-- A searchable watch history kept on your phone, hidden channels, and subscription import and export (NewPipe and Google Takeout)
-- Repeat a section, fine playback speeds and a sleep timer
-- Buffering follows your measured connection speed, fetching only as much as it needs
-- TV mode for big screens, remotes and Bluetooth/USB controllers (see below)
+## Install
 
-## TV mode
+Download an APK from the [latest release](../../releases/latest). `CuttleTube-arm64-v8a.apk` suits nearly every phone from the last few
+years, and `CuttleTube-armeabi-v7a.apk` suits older ones. `CuttleTube.apk` works on everything but is much bigger. You need Android 8 or newer.
 
-Settings → TV mode (or the app's tile on Android TV) opens YouTube's own TV interface full screen,
-with [VacuumTube](https://github.com/shy1132/VacuumTube)'s modules added: ad blocking, SponsorBlock,
-DeArrow, Return YouTube Dislike, controller support, speed and volume controls and its settings
-page. It works with a TV remote, a keyboard, touch, or any Bluetooth/USB controller.
+You can also get it through [Obtainium](https://obtainium.imranr.dev), which picks the right file for your phone:
 
-VacuumTube is an Electron app; its modules are vendored in [`tv/vacuumtube`](tv/vacuumtube) under
-their MIT licence and bundled for Android's WebView by [`tv/build.mjs`](tv/build.mjs), with small
-stand-ins for the Electron parts (`tv/shims`). Android's WebView has no Gamepad API, so the app reads
-controllers itself and hands them to the page as a standard gamepad (`tv/gamepad.js`). Casting to
-TV mode isn't available, since it needs network sockets a WebView can't open.
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.shoalapps.swordfish%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FShoalApps%2Fangelfish%22%2C%22author%22%3A%22Cuttle%20Apps%22%2C%22name%22%3A%22CuttleTube%22%2C%22additionalSettings%22%3A%22%7B%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22build%20%5C%5C%5C%5Cd%2B%24%5C%22%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ECuttleTube-.%2B%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22build-%28%5C%5C%5C%5Cd%2B%29%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%220.1.%241%5C%22%7D%22%7D"><img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/assets/readme/obtainium.png" alt="Get CuttleTube on Obtainium" height="48"></a>
 
-## Getting the APK
+The app checks for a new version once a day. [Cuttle Apps](https://github.com/ShoalApps/shoal) can install updates for you.
 
-Every push to `main` builds a new APK with GitHub Actions.
-Open the **Releases** page on your phone and install `CuttleTube.apk` from the newest build.
+## What it does
 
-`CuttleTube.apk` installs on anything. The others are much smaller and hold only one processor type: `CuttleTube-arm64-v8a.apk`
-suits nearly every phone from the last few years, `CuttleTube-armeabi-v7a.apk` older ones, and `CuttleTube-x86_64.apk` most
-computers running Android, such as with Waydroid.
+- SponsorBlock, DeArrow and Return YouTube Dislike
+- Background play and picture-in-picture, a sleep timer, fine speed control and repeating a section
+- Subscriptions, playlists, a queue and history without an account. Signing in is optional
+- Downloads of videos, sound or whole playlists, using yt-dlp and FFmpeg on the phone
+- Subscription import and export for NewPipe and Google Takeout
+- Audio tracks and captions, where YouTube offers them
+- Notifications for new videos, with quiet hours and a daily limit
+- Two-pane layouts for tablets and Chromebooks
 
-A build is only released once it has been run on an Android emulator; screenshots and logs land on the `ci-shots` branch.
+It can't play everything YouTube does. It doesn't unlock paid videos or play ones with DRM.
 
-## Staying up to date
+### Data use
 
-- The app checks GitHub once a day and offers new releases; Android asks before installing.
-- Dependabot proposes library updates weekly; each is built and tested and only merged if it passes.
-- Every day a workflow follows the NewPipeExtractor version the NewPipe app ships, so YouTube fixes
-  arrive without anyone building anything by hand.
-- Another follows VacuumTube's releases for TV mode (`tv/update-vacuumtube.sh` does the same by hand).
+Videos start at 720p on mobile data. With Android's Data Saver on, downloads over mobile data pause and thumbnails aren't loaded.
+Automatic downloads are off to begin with. If you turn them on, they only come from your subscriptions and wait for Wi-Fi and
+until you've stopped watching.
 
-## Tests
+### TV mode
 
-- `./gradlew testDebugUnitTest`: unit tests for formatting, captions, links, stream picking,
-  error messages and YouTube response parsing. Runs on the computer in a few seconds.
-- `./gradlew connectedDebugAndroidTest`: UI tests that drive the real app on a phone or emulator:
-  navigation, settings, links and shortcuts, the mini player, rotation, and (with a working
-  connection) feeds, playback, search, comments and Shorts.
+Settings → TV mode opens YouTube's own TV layout with ad blocking, SponsorBlock and controller support from
+[VacuumTube](https://github.com/shy1132/VacuumTube). On Android TV, open it from the app's tile. It works with a remote, keyboard, touch or controller. You can't cast to it.
 
-CI runs the unit tests on every push, and the UI tests that don't need YouTube itself on an emulator,
-since YouTube blocks GitHub's servers. Run the full set on a home connection before a release.
+VacuumTube is an Electron app. Its modules are in [`tv/vacuumtube`](tv/vacuumtube) under the MIT licence, and
+[`tv/build.mjs`](tv/build.mjs) bundles them for Android's WebView with stand-ins for the Electron parts in `tv/shims`. WebView has no
+Gamepad API, so the app reads controllers itself and passes them on through `tv/gamepad.js`.
 
-## Roadmap
+### Nintendo Switch
 
-- v1: browse, search, channels, subscriptions, player, SponsorBlock, DeArrow
-- v2: offline video downloads and audio-only saves with yt-dlp
-- v3: extras
+There's an early homebrew version for the original Switch with Atmosphère. See the [Switch instructions](switch/README.md).
 
-## Licence
+## Working on it
 
-CuttleTube is free software under the **GNU General Public License v3.0 or later**
-(the same licence as NewPipeExtractor, which it is built on). You may use, study, share
-and change it, as long as anything you distribute that is based on it stays under the
-same licence with its source available. See [LICENSE](LICENSE).
+- `./gradlew testDebugUnitTest` runs the unit tests on your computer.
+- `./gradlew connectedDebugAndroidTest` drives the app on a phone or emulator. YouTube blocks GitHub's servers, so run the
+  tests that need it on a home connection.
 
-TV mode includes VacuumTube, MIT License, Copyright (c) 2025-2026 shy; see
-[tv/vacuumtube/LICENSE](tv/vacuumtube/LICENSE).
+Every push to `main` builds a release, which is run on an emulator before it's published. Screenshots and logs go to the
+`ci-shots` branch. Put changes people would notice in `app/src/main/assets/whats-new.json`. If that file hasn't changed, the release
+lists the commits instead.
+
+Workflows follow new versions of NewPipeExtractor, VacuumTube and the other libraries, and test each one before it's used.
+
+## Languages
+
+The app follows Android's language, or you can pick one in Settings. Most translations were done by machine and some
+are incomplete, so missing phrases show in British English. Corrections are welcome: see [tools/README.md](tools/README.md).
+
+## AI disclosure
+
+This app was mostly made by AI. Claude, from Anthropic, wrote most of the code, the tests, the release notes and
+this README, and drew the icon. By 28 December 2026 it was credited on 71 of the 81 changes in this repository, not
+counting automatic updates. Many of the translations are by machine too. The video code relies on NewPipeExtractor, which other people wrote.
+
+[calamityCocoa](https://github.com/calamityCocoa) decides what the app should do. Each release is tested
+automatically on an emulator first, but nobody has read every line of the code, and some features haven't been
+tried on a real phone. If something looks wrong, please [open an issue](../../issues).
+The app has no AI features and doesn't send anything to an AI company.
+
+## Privacy, licence and support
+
+There are no ads and no tracking. Error reports are off unless you agree to send them. The
+[privacy policy](https://shoalapps.github.io/privacy.html) lists everything the app connects to.
+
+CuttleTube is free software under the GNU General Public License, version 3 or later. It's built
+on NewPipeExtractor, which has the same licence. See [LICENSE](LICENSE), and [tv/vacuumtube/LICENSE](tv/vacuumtube/LICENSE) for
+VacuumTube (MIT, Copyright (c) 2025-2026 shy).
 
 CuttleTube is not affiliated with, endorsed by or sponsored by Google or YouTube.
 
-## Privacy and legal
-
-No ads, no tracking, nothing sent to us unless you agree to anonymous error reports. Watch positions (including video titles, channels and thumbnail URLs) are stored only on your device, never uploaded, and can be disabled or cleared in Settings. See the [privacy policy](https://shoalapps.github.io/privacy.html) and [legal notices](https://shoalapps.github.io/legal.html).
-
-## Support
-
-Cuttle Apps is free, open source and has no ads. If you'd like to help it keep going, you can [support Cuttle Apps on Liberapay](https://liberapay.com/ShoalApps).
-
-## Release notes
-
-For user-facing changes, update `app/src/main/assets/whats-new.json` with a short title and a specific description for each change since the last published build. The release workflow publishes the same notes on GitHub and bundles them in the APK. If the file is unchanged since the previous release, the workflow uses the intervening commit summaries. Notes work offline, appear once per installed version and can be reopened from Settings.
-
-## Nintendo Switch preview
-
-The original Nintendo Switch has a native Atmosphère homebrew preview. See the [Switch build and installation instructions](switch/README.md).
-
-## Offline videos and data use
-
-CuttleTube uses on-device yt-dlp with FFmpeg. Automatic downloads are off by default. When turned on in Settings, they take the current video and up to 50 videos from your subscriptions, with no notification, waiting while you watch, on unmetered Wi-Fi unless you allow mobile data. Saved videos are kept separately from automatic copies and can be played or removed in You. Only completed files are used offline; network playback switches to the complete file at the same position when it becomes available. Live streams are excluded.
-
-Mobile playback defaults to 720p in both the main player and Shorts. Android Data Saver pauses metered downloads and background prefetching, disables new thumbnail requests and optional community lookups, and caps native playback at 720p.
-
-New subscriptions default to All notifications. The bell offers All, Personalised (one latest upload per channel per check) and None, with a configurable daily cap. Checks run approximately every 30 minutes, subject to Android scheduling, connectivity and notification permission. The first check establishes a baseline without alerting old uploads. Signed-in bell changes sync to YouTube, with a message if sync fails.
-
-## App language
-
-The apps follow Android's system language by default, with an App language picker in Settings and right-to-left layout support. Translations are bundled and work offline. Coverage varies: many phrases are automatically translated, community catalogues may be partial, and missing strings fall back to British English. See `tools/README.md` and `app/src/main/assets/i18n/coverage.json` for maintenance and actual coverage.
-
-## Audio tracks and thumbnails
-
-The player lists audio languages and audio descriptions exposed by NewPipeExtractor for the current video. Switching a progressive track preserves position, quality and pause state; HLS and downloaded files use the audio tracks exposed by Media3. Downloaded files only offer tracks that were actually saved. Captions, chapters, speed, quality, looping, background playback and picture-in-picture remain available where supported. This does not promise full YouTube parity, premium service access, DRM playback, or tracks the upstream service does not expose. Small standard YouTube thumbnails request a 720p image and fall back to the original URL on failure.
+If you'd like to give something, there's a [Liberapay page](https://liberapay.com/ShoalApps). It doesn't unlock anything.
