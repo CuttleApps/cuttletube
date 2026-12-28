@@ -1,7 +1,6 @@
 package io.github.shoalapps.swordfish
 
 import android.Manifest
-import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -240,28 +239,20 @@ class PlayerSwipeMatrixTest {
     /** "Resumed at" is a window of its own, and used to take every touch on the small player under it. */
     @Test fun theResumeMessageDoesNotBlockTheSmallPlayer() {
         for (across in listOf(0.2f, 0.5f, 0.8f)) {
-            // The message lasts four seconds, which a slow emulator can use up before the player has shrunk.
-            val message = (1..5).firstNotNullOfOrNull { resumeAndShrink(across) }
+            // Shrunk at once rather than by a swipe, because the message only lasts four seconds.
+            onMain {
+                vm.close()
+                AppGraph.store.recordWatchPosition(video, 60_000, 120_000)
+                vm.open(video)
+                vm.collapse()
+            }
+            val message = device.wait(Until.findObject(By.text("Start over")), 10_000)?.visibleBounds
             Log.i("SwipeMatrix", "message $message, the small player's middle is at $miniY")
-            assertTrue("the message showed over the small player's page", message != null)
-            assertTrue("the message $message is above the small player", message!!.bottom <= miniY - 32 * density)
+            assertTrue("the message $message is above the small player", message != null && message.bottom <= miniY - 32 * density)
+            assertTrue("shrank", restsAt(0f))
             swipe(Swipe(60f, 120, across), down = false)
             assertTrue("opened, but stopped at ${position()}, ${scene()}", restsAt(1f))
         }
-    }
-
-    /** Opens the video again partway, shrinks it, and says where the message is, or null if it has gone. */
-    private fun resumeAndShrink(across: Float): Rect? {
-        onMain {
-            vm.close()
-            AppGraph.store.recordWatchPosition(video, 60_000, 120_000)
-            vm.open(video)
-        }
-        assertTrue("it resumed", until(10_000) { onMain { vm.isPlaying && vm.player.currentPosition >= 59_000 } })
-        assertTrue("the player opened", restsAt(1f))
-        swipe(Swipe(60f, 120, across), down = true)
-        assertTrue("shrank, but stopped at ${position()}", restsAt(0f))
-        return device.findObject(By.text("Start over"))?.let { runCatching { it.visibleBounds }.getOrNull() }
     }
 
     /** Shorts hides the mini player. It must come back the way it was left. */
