@@ -795,5 +795,12 @@
   "Up next in {0}": "Sıradaki video: {0}",
   "Play now": "Şimdi oynat",
   "Best for this screen ({0}p)": "Bu ekran için en iyisi ({0}p)",
-  "Manage downloads": "İndirilenleri yönet"
+  "Manage downloads": "İndirilenleri yönet",
+  "Ask": "Sor",
+  "Skip": "Atla",
+  "Skip {0}": "Atla: {0}",
+  "Listen": "Dinle",
+  "Watch": "İzle",
+  "Sound only": "Yalnızca ses",
+  "Retry all {0}": "Tümünü yeniden dene ({0})"
 }

@@ -824,5 +824,12 @@
   "Up next in {0}": "Nächstes Video in {0}",
   "Play now": "Jetzt abspielen",
   "Best for this screen ({0}p)": "Am besten für diesen Bildschirm ({0}p)",
-  "Manage downloads": "Downloads verwalten"
+  "Manage downloads": "Downloads verwalten",
+  "Ask": "Fragen",
+  "Skip": "Überspringen",
+  "Skip {0}": "Überspringen: {0}",
+  "Listen": "Anhören",
+  "Watch": "Ansehen",
+  "Sound only": "Nur Ton",
+  "Retry all {0}": "Alle {0} erneut versuchen"
 }

@@ -807,5 +807,12 @@
   "Up next in {0}": "Nästa video om {0}",
   "Play now": "Spela nu",
   "Best for this screen ({0}p)": "Bäst för den här skärmen ({0}p)",
-  "Manage downloads": "Hantera nedladdningar"
+  "Manage downloads": "Hantera nedladdningar",
+  "Ask": "Fråga",
+  "Skip": "Hoppa över",
+  "Skip {0}": "Hoppa över: {0}",
+  "Listen": "Lyssna",
+  "Watch": "Titta",
+  "Sound only": "Bara ljud",
+  "Retry all {0}": "Försök igen med alla {0}"
 }

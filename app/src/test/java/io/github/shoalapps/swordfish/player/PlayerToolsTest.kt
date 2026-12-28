@@ -70,4 +70,16 @@ class PlayerToolsTest {
     @Test fun theSleepTimerFadesOut() {
         assertEquals(listOf(1f, 1f, 0.5f, 0f, 0f), listOf(600_000L, 30_000L, 15_000L, 0L, -50L).map(::sleepVolume))
     }
+
+    @Test fun tappingOnSeeksFurther() {
+        val seek = TapSeek(windowMs = 900)
+        assertEquals("an ordinary tap", 0, seek.tap(left = false, nowMs = 0))
+        assertEquals(1, seek.doubleTap(left = false, nowMs = 1_000))
+        assertEquals("a third tap", 1, seek.tap(left = false, nowMs = 1_600))
+        assertEquals("two more, quickly", 2, seek.doubleTap(left = false, nowMs = 2_000))
+        assertEquals(4, seek.steps)
+        assertEquals("the other side starts again", 1, seek.doubleTap(left = true, nowMs = 2_300))
+        assertEquals(1, seek.steps)
+        assertEquals("too late", 0, seek.tap(left = true, nowMs = 5_000))
+    }
 }

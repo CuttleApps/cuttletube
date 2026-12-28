@@ -1,5 +1,17 @@
 [
   {
+    "title": "Just listen",
+    "body": "Tap Listen under a video to play only its sound, which uses far less data. It stays that way for the next videos until you tap Watch or close the player."
+  },
+  {
+    "title": "Tap on to seek further",
+    "body": "After a double tap on the video, keep tapping the same side to go further, ten seconds or your own step at a time."
+  },
+  {
+    "title": "Ask before skipping",
+    "body": "Each kind of SponsorBlock segment can now be skipped, left alone, or given a Skip button so you decide. Find them in Settings, under SponsorBlock."
+  },
+  {
     "title": "As sharp as your screen",
     "body": "Video quality in Settings has a new choice: Best for this screen. It plays videos and Shorts as sharply as your phone or TV can show them. Videos still step down when the connection can't keep up."
   },

@@ -869,5 +869,12 @@
   "Up next in {0}": "Up next in {0}",
   "Play now": "Play now",
   "Best for this screen ({0}p)": "Best for this screen ({0}p)",
-  "Manage downloads": "Manage downloads"
+  "Manage downloads": "Manage downloads",
+  "Ask": "Ask",
+  "Skip": "Skip",
+  "Skip {0}": "Skip {0}",
+  "Listen": "Listen",
+  "Watch": "Watch",
+  "Sound only": "Sound only",
+  "Retry all {0}": "Retry all {0}"
 }

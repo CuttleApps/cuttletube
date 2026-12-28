@@ -754,5 +754,12 @@
   "Up next in {0}": "다음 동영상까지 {0}",
   "Play now": "지금 재생",
   "Best for this screen ({0}p)": "이 화면에 가장 적합({0}p)",
-  "Manage downloads": "다운로드 관리"
+  "Manage downloads": "다운로드 관리",
+  "Ask": "물어보기",
+  "Skip": "건너뛰기",
+  "Skip {0}": "건너뛰기: {0}",
+  "Listen": "듣기",
+  "Watch": "보기",
+  "Sound only": "소리만",
+  "Retry all {0}": "{0}개 모두 다시 시도"
 }

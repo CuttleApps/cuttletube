@@ -823,5 +823,12 @@
   "Up next in {0}": "A continuación en {0}",
   "Play now": "Reproducir ahora",
   "Best for this screen ({0}p)": "La mejor para esta pantalla ({0}p)",
-  "Manage downloads": "Gestionar descargas"
+  "Manage downloads": "Gestionar descargas",
+  "Ask": "Preguntar",
+  "Skip": "Saltar",
+  "Skip {0}": "Saltar: {0}",
+  "Listen": "Escuchar",
+  "Watch": "Ver",
+  "Sound only": "Solo sonido",
+  "Retry all {0}": "Reintentar todas ({0})"
 }

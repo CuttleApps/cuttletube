@@ -17,6 +17,7 @@ import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.data.RydVotes
 import io.github.shoalapps.swordfish.data.SbSegment
 import io.github.shoalapps.swordfish.data.WatchPositions
+import io.github.shoalapps.swordfish.data.SkipMode
 import io.github.shoalapps.swordfish.data.has
 import io.github.shoalapps.swordfish.data.hides
 import io.github.shoalapps.swordfish.data.VideoItem
@@ -133,6 +134,9 @@ class PlayerViewModel : ViewModel() {
 
     // SponsorBlock "Skipped" pill
     var skipped by mutableStateOf<SbSegment?>(null)
+        private set
+    /** The segment playing now that you asked to be asked about. */
+    var askSkip by mutableStateOf<SbSegment?>(null)
         private set
     private val skippedIds = mutableSetOf<String>()
     /** Those skipped for you, rather than gone back into: a repeated section skips them again. */
@@ -411,6 +415,8 @@ class PlayerViewModel : ViewModel() {
                 sleepMinutes = 0
             } else player.volume = sleepVolume(sleepAtMs - now)
         } else if (player.volume != 1f) player.volume = 1f // The timer went off, or was cancelled as it faded.
+        val at = positionMs / 1000.0
+        askSkip = segments.firstOrNull { at >= it.startSec && at < it.endSec - 0.4 && store.settings.value.skipMode(it.category) == SkipMode.ASK }
         // While wanting to play, not just playing: loading stops at a segment, so the player may be
         // waiting there for the skip.
         if (!player.playWhenReady) return
@@ -418,10 +424,22 @@ class PlayerViewModel : ViewModel() {
         repeat.loopFrom(positionMs)?.let { restartSection(it); return }
         val pos = positionMs / 1000.0
         val seg = segments.firstOrNull {
-            it.uuid !in skippedIds && pos >= it.startSec && pos < it.endSec - 0.4
+            it.uuid !in skippedIds && pos >= it.startSec && pos < it.endSec - 0.4 && skipsAlone(it)
         } ?: return
-        skippedIds += seg.uuid
         autoSkippedIds += seg.uuid
+        skipPast(seg)
+    }
+
+    private fun skipsAlone(segment: SbSegment) = store.settings.value.skipMode(segment.category) == SkipMode.SKIP
+
+    /** Skips the segment there's a button for. */
+    fun skipAsked() {
+        askSkip?.let(::skipPast)
+        askSkip = null
+    }
+
+    private fun skipPast(seg: SbSegment) {
+        skippedIds += seg.uuid
         // A skip that would leave the repeated section goes back to its start instead.
         repeat.loopFrom((seg.endSec * 1000).toLong())?.let { restartSection(it); return }
         val dur = player.duration
@@ -761,7 +779,7 @@ class PlayerViewModel : ViewModel() {
         endHandled = false
         if (!keepRecovered) recovered = false
         info = null; error = null; onlyYouTubeCanPlay = false; segments = emptyList(); votes = null; rating = Rating.NONE
-        related = emptyList(); skipped = null; skippedIds.clear(); autoSkippedIds.clear(); firstFrame = false
+        related = emptyList(); skipped = null; askSkip = null; skippedIds.clear(); autoSkippedIds.clear(); firstFrame = false
         // A silent reload of the same video keeps the section.
         if (!keepRecovered) repeat = SectionRepeat()
         stallJob?.cancel(); stalls.clear()
@@ -810,7 +828,7 @@ class PlayerViewModel : ViewModel() {
             // These don't depend on the stream, so start them straight away.
             val s = store.settings.value
             if (!io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) {
-                if (s.sponsorBlock) launch { segments = AppGraph.sponsorBlock.segments(videoId, s.sbSkip); planSkips() }
+                if (s.sponsorBlock) launch { segments = AppGraph.sponsorBlock.segments(videoId, s.sbSkip + s.sbAsk); planSkips() }
                 if (s.ryd) launch { votes = AppGraph.ryd.votes(videoId) }
                 comments.load()
             }
@@ -880,7 +898,7 @@ class PlayerViewModel : ViewModel() {
         }
 
     private fun play(i: StreamInfo, startMs: Long) {
-        val choice = StreamPicker.pick(i, quality, audioTrackId)
+        val choice = StreamPicker.pick(i, quality, audioTrackId).let { if (listening && it.audio != null) it.copy(video = null) else it }
         if (choice.audio != null) audioTrackId = StreamPicker.audioId(choice.audio)
         qualities = choice.qualities
         val source = StreamPicker.buildSource(choice, i)
@@ -929,7 +947,7 @@ class PlayerViewModel : ViewModel() {
     private fun planSkips() {
         val choice = playing
         val pos = player.currentPosition
-        val next = segments.filter { it.uuid !in skippedIds && it.endSec * 1000 > pos + 500 }.minByOrNull { it.startSec }
+        val next = segments.filter { it.uuid !in skippedIds && it.endSec * 1000 > pos + 500 && skipsAlone(it) }.minByOrNull { it.startSec }
         if (choice == null || choice.hls != null || next == null) { SkipAware.clear(); return }
         val streams = listOfNotNull<org.schabi.newpipe.extractor.stream.Stream>(choice.video, choice.audio)
         val total = info?.duration?.times(1000) ?: durationMs
@@ -938,8 +956,27 @@ class PlayerViewModel : ViewModel() {
         SkipAware.plan((next.startSec * 1000).toLong(), if (toEnd) -1 else (next.endSec * 1000).toLong(), total, if (toEnd) emptyList() else streams, next.uuid + "@" + (choice.video?.content?.hashCode() ?: 0))
     }
 
+    /** Only the sound is fetched and played, for this video and those after it until the player closes. */
+    var listening by mutableStateOf(false)
+        private set
+
+    /** Live streams, saved videos and those with sound and picture in one have no sound to fetch by itself. */
+    val canListen: Boolean get() = !usingLocal && !isLive && audioTracks.any { !it.id.startsWith("media3:") }
+
+    fun toggleListening() {
+        listening = !listening
+        val i = info ?: return
+        if (usingLocal || loading) return
+        val wantedPlay = player.playWhenReady
+        // The picture stays covered by the thumbnail until there's a new one.
+        if (listening) firstFrame = false
+        play(i, player.currentPosition)
+        player.playWhenReady = wantedPlay
+    }
+
     /** Changes quality for this video only; the defaults live in Settings. */
     fun changeQuality(q: Int) {
+        listening = false
         quality = if (io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) q.coerceAtMost(720) else q
         info?.let { play(it, player.currentPosition) }
     }
@@ -1097,6 +1134,7 @@ class PlayerViewModel : ViewModel() {
         current = null
         waitingSinceMs = 0
         repeat = SectionRepeat()
+        listening = false
         breakAfter = null
         store.queueCurrent(null)
         AppGraph.offline.watching(null)

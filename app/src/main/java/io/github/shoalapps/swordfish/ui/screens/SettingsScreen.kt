@@ -93,6 +93,7 @@ import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.data.NetworkPolicy
 import io.github.shoalapps.swordfish.data.SbCategories
 import io.github.shoalapps.swordfish.data.Settings
+import io.github.shoalapps.swordfish.data.SkipMode
 import io.github.shoalapps.swordfish.ui.components.LocalBottomPadding
 import io.github.shoalapps.common.expressive.MorphShape
 import io.github.shoalapps.common.expressive.PolygonShape
@@ -325,9 +326,10 @@ fun SettingsScreen(
             if (s.sponsorBlock) {
                 SbCategories.all.forEach { cat ->
                     row { sh ->
-                        Toggle(cat.label, null, cat.key in s.sbSkip, sh, leading = {
-                            Box(Modifier.size(14.dp).clip(CircleShape).background(cat.color))
-                        }) { on -> update { it.copy(sbSkip = if (on) it.sbSkip + cat.key else it.sbSkip - cat.key) } }
+                        val modes = SkipMode.entries
+                        Segmented(cat.label, modes.map { it.label }, modes.indexOf(s.skipMode(cat.key)), sh, dot = cat.color) { i ->
+                            update { it.withSkipMode(cat.key, modes[i]) }
+                        }
                     }
                 }
             }
@@ -826,9 +828,12 @@ private fun Tile(shapes: ListItemShapes, words: String? = null, content: @Compos
     Findable(words) { io.github.shoalapps.common.expressive.SettingsTile(shapes, content) }
 
 @Composable
-private fun Segmented(title: String, labels: List<String>, selected: Int, shapes: ListItemShapes, onSelect: (Int) -> Unit) {
+private fun Segmented(title: String, labels: List<String>, selected: Int, shapes: ListItemShapes, dot: Color? = null, onSelect: (Int) -> Unit) {
     Tile(shapes, (labels + title).joinToString("\n")) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 8.dp))
+        Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (dot != null) Box(Modifier.padding(end = 10.dp).size(14.dp).clip(CircleShape).background(dot))
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+        }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             labels.forEachIndexed { i, label ->
                 SegmentedButton(

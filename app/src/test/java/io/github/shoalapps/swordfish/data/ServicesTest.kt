@@ -5,6 +5,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ServicesTest {
+    @Test fun eachKindOfSegmentHasOneMode() {
+        val asked = Settings().withSkipMode("sponsor", SkipMode.ASK)
+        assertEquals(SkipMode.ASK, asked.skipMode("sponsor"))
+        assertEquals(false, "sponsor" in asked.sbSkip)
+        assertEquals(Settings(), asked.withSkipMode("sponsor", SkipMode.SKIP))
+        assertEquals(SkipMode.OFF, asked.withSkipMode("sponsor", SkipMode.OFF).skipMode("sponsor"))
+    }
+
     @Test fun sponsorBlockSegmentsDecode() {
         val body = """[{"category":"sponsor","actionType":"skip","segment":[12.5,40.0],"UUID":"abc","videoDuration":600,"votes":3}]"""
         val seg = json.decodeFromString<List<SbSegment>>(body).single()

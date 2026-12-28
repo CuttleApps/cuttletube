@@ -820,5 +820,12 @@
   "Up next in {0}": "Volgende video over {0}",
   "Play now": "Nu afspelen",
   "Best for this screen ({0}p)": "Het beste voor dit scherm ({0}p)",
-  "Manage downloads": "Downloads beheren"
+  "Manage downloads": "Downloads beheren",
+  "Ask": "Vragen",
+  "Skip": "Overslaan",
+  "Skip {0}": "Overslaan: {0}",
+  "Listen": "Luisteren",
+  "Watch": "Kijken",
+  "Sound only": "Alleen geluid",
+  "Retry all {0}": "Alle {0} opnieuw proberen"
 }

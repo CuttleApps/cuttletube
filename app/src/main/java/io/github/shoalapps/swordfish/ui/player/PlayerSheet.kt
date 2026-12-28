@@ -65,6 +65,7 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.automirrored.rounded.Subject
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -811,11 +812,22 @@ fun PlayerControls(
             visible = false
         }
     }
+    val tapSeek = remember { io.github.shoalapps.swordfish.player.TapSeek() }
     LaunchedEffect(seekHint) {
         if (seekHint != null) { delay(700); seekHint = null }
     }
     val settings by AppGraph.store.settings.collectAsState()
-    val seekSec = settings.doubleTapSeconds
+    // Used by a gesture that outlives this composition, so it reads the setting itself.
+    fun seekTap(left: Boolean, double: Boolean): Boolean {
+        val now = android.os.SystemClock.uptimeMillis()
+        val steps = if (double) tapSeek.doubleTap(left, now) else tapSeek.tap(left, now)
+        if (steps == 0) return false
+        val each = AppGraph.store.settings.value.doubleTapSeconds
+        vm.seekBy((if (left) -1000L else 1000L) * each * steps)
+        val gone = each * tapSeek.steps
+        seekHint = if (left) "« ${gone}s" else "${gone}s »"
+        return true
+    }
     val context = LocalContext.current
     val activity = context as? Activity
     val audio = remember { context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager }
@@ -839,11 +851,8 @@ fun PlayerControls(
         modifier
             .fillMaxSize()
             .pointerInputTaps(
-                onTap = { visible = !visible; poke++ },
-                onDoubleTap = { left ->
-                    vm.seekBy(if (left) -seekSec * 1000L else seekSec * 1000L)
-                    seekHint = if (left) "« ${seekSec}s" else "${seekSec}s »"
-                },
+                onTap = { left -> if (!seekTap(left, false)) { visible = !visible; poke++ } },
+                onDoubleTap = { left -> seekTap(left, true) },
                 onHold = { held -> holding = vm.holdFast(held) },
             )
             .then(
@@ -1002,6 +1011,13 @@ fun PlayerControls(
             }
         }
 
+        // The same place asks about a segment you'd rather decide on yourself.
+        vm.askSkip?.takeIf { vm.skipped == null }?.let { seg ->
+            FilledTonalButton(onClick = vm::skipAsked, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 48.dp)) {
+                Text("Skip ${segmentName(seg)}")
+            }
+        }
+
         // SponsorBlock "Skipped" pill
         AnimatedVisibility(
             vm.skipped != null,
@@ -1009,10 +1025,7 @@ fun PlayerControls(
             exit = slideOutHorizontally { it } + fadeOut(),
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 48.dp),
         ) {
-            val seg = vm.skipped
-            val label = seg?.let { SbCategories.of(it.category)?.label } ?: "Segment"
-            // Only English reads better in small letters here; German nouns, for one, keep their capital.
-            val skippedName = io.github.shoalapps.swordfish.AppLanguage.text(label).let { if (it == label) it.lowercase() else it }
+            val skippedName = segmentName(vm.skipped)
             Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                 Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -1030,10 +1043,17 @@ fun PlayerControls(
     if (showOptions) PlayerOptionsSheet(vm) { showOptions = false }
 }
 
+@Composable
+private fun segmentName(segment: SbSegment?): String {
+    val label = segment?.let { SbCategories.of(it.category)?.label } ?: "Segment"
+    // Only English reads better in small letters here; German nouns, for one, keep their capital.
+    return io.github.shoalapps.swordfish.AppLanguage.text(label).let { if (it == label) it.lowercase() else it }
+}
+
 /** Leftover fraction of a volume step between drag events. */
 private var audioAcc = 0f
 
-private fun Modifier.pointerInputTaps(onTap: () -> Unit, onDoubleTap: (left: Boolean) -> Unit, onHold: (Boolean) -> Unit): Modifier =
+private fun Modifier.pointerInputTaps(onTap: (left: Boolean) -> Unit, onDoubleTap: (left: Boolean) -> Unit, onHold: (Boolean) -> Unit): Modifier =
     this.then(
         Modifier.pointerInput(Unit) {
             var held = false
@@ -1044,7 +1064,7 @@ private fun Modifier.pointerInputTaps(onTap: () -> Unit, onDoubleTap: (left: Boo
                     }
                 },
                 onLongPress = { held = true; onHold(true) },
-                onTap = { onTap() },
+                onTap = { offset -> onTap(offset.x < size.width / 2f) },
                 onDoubleTap = { offset -> onDoubleTap(offset.x < size.width / 2f) },
             )
         },
@@ -1189,7 +1209,7 @@ private fun PlayerOptionsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
                 when (current) {
                     "main" -> {
-                        OptionRow(Icons.Rounded.Tune, "Quality", "${vm.quality}p") { page = "quality" }
+                        OptionRow(Icons.Rounded.Tune, "Quality", if (vm.listening) "Sound only" else "${vm.quality}p") { page = "quality" }
                         OptionRow(Icons.Rounded.Speed, "Playback speed", if (vm.speed == 1f) "Normal" else formatSpeed(vm.speed)) { page = "speed" }
                         OptionRow(Icons.Rounded.Tune, "Audio track",
                             vm.audioTracks.firstOrNull { it.id == vm.audioTrackId }?.label ?: "Unavailable") {
@@ -1234,8 +1254,9 @@ private fun PlayerOptionsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                     }
                     "quality" -> {
                         SheetTitle("Quality for current video") { page = "main" }
+                        if (vm.canListen) PickRow("Sound only", vm.listening) { if (!vm.listening) vm.toggleListening(); onDismiss() }
                         vm.qualities.ifEmpty { listOf(vm.quality) }.forEach { q ->
-                            PickRow("${q}p" + if (q >= 2160) " 4K" else if (q >= 1440) " HD" else if (q >= 720) " HD" else "", q == vm.quality) {
+                            PickRow("${q}p" + if (q >= 2160) " 4K" else if (q >= 1440) " HD" else if (q >= 720) " HD" else "", q == vm.quality && !vm.listening) {
                                 vm.changeQuality(q); onDismiss()
                             }
                         }
@@ -1590,6 +1611,7 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                     item { ActionChip(Icons.Rounded.WatchLater, "Watch later") { AppGraph.saveToWatchLater(context, item) } }
                     item { io.github.shoalapps.swordfish.ui.components.SaveAudioButton(item) }
                     item { ActionChip(Icons.AutoMirrored.Rounded.PlaylistAdd, "Queue") { showQueue = true } }
+                    if (vm.canListen) item { ActionChip(Icons.Rounded.Headphones, if (vm.listening) "Watch" else "Listen") { vm.toggleListening() } }
                     if (!item.isLive) item { ActionChip(Icons.Rounded.BookmarkBorder, "Moments") { showMoments = true } }
                     if (vm.captionTracks.isNotEmpty()) item { ActionChip(Icons.AutoMirrored.Rounded.Subject, "Transcript") { showTranscript = true } }
                     item { ActionChip(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to playlist") { showPlaylist = true } }

@@ -62,6 +62,8 @@ data class Settings(
     // SponsorBlock / community
     val sponsorBlock: Boolean = true,
     val sbSkip: Set<String> = setOf("sponsor", "selfpromo", "interaction"),
+    /** Kinds of segment that get a button to skip them, rather than being skipped for you. */
+    val sbAsk: Set<String> = emptySet(),
     val deArrow: Boolean = true,
     val ryd: Boolean = true,
 
@@ -109,6 +111,17 @@ data class Settings(
     /** Check GitHub once a day for a newer release. */
     val autoUpdate: Boolean = true,
 ) {
+    fun skipMode(category: String): SkipMode = when (category) {
+        in sbSkip -> SkipMode.SKIP
+        in sbAsk -> SkipMode.ASK
+        else -> SkipMode.OFF
+    }
+
+    fun withSkipMode(category: String, mode: SkipMode): Settings = copy(
+        sbSkip = if (mode == SkipMode.SKIP) sbSkip + category else sbSkip - category,
+        sbAsk = if (mode == SkipMode.ASK) sbAsk + category else sbAsk - category,
+    )
+
     /** How fast a channel's videos start: at its own speed if it has one. */
     fun speedFor(channelUrl: String?): Float = channelKey(channelUrl)?.let { channelSpeeds[it] } ?: defaultSpeed
 }

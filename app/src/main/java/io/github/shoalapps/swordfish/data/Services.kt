@@ -38,6 +38,9 @@ data class SbSegment(
     val endSec get() = segment.getOrElse(1) { 0.0 }
 }
 
+/** What to do with a kind of segment. */
+enum class SkipMode(val label: String) { OFF("Off"), ASK("Ask"), SKIP("Skip") }
+
 data class SbCategory(val key: String, val label: String, val color: Color)
 
 object SbCategories {

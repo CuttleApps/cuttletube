@@ -766,5 +766,12 @@
   "Up next in {0}": "A seguir em {0}",
   "Play now": "Assistir agora",
   "Best for this screen ({0}p)": "A melhor para esta tela ({0}p)",
-  "Manage downloads": "Gerenciar downloads"
+  "Manage downloads": "Gerenciar downloads",
+  "Ask": "Perguntar",
+  "Skip": "Pular",
+  "Skip {0}": "Pular: {0}",
+  "Listen": "Ouvir",
+  "Watch": "Assistir",
+  "Sound only": "Só o som",
+  "Retry all {0}": "Tentar todos de novo ({0})"
 }

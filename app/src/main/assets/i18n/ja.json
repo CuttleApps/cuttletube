@@ -762,5 +762,12 @@
   "Up next in {0}": "次の動画まで {0}",
   "Play now": "今すぐ再生",
   "Best for this screen ({0}p)": "この画面に最適（{0}p）",
-  "Manage downloads": "ダウンロードを管理"
+  "Manage downloads": "ダウンロードを管理",
+  "Ask": "確認する",
+  "Skip": "スキップ",
+  "Skip {0}": "スキップ: {0}",
+  "Listen": "音声だけ聴く",
+  "Watch": "映像を見る",
+  "Sound only": "音声のみ",
+  "Retry all {0}": "{0} 件すべて再試行"
 }

@@ -810,5 +810,12 @@
   "Up next in {0}": "Prossimo video tra {0}",
   "Play now": "Riproduci ora",
   "Best for this screen ({0}p)": "La migliore per questo schermo ({0}p)",
-  "Manage downloads": "Gestisci i download"
+  "Manage downloads": "Gestisci i download",
+  "Ask": "Chiedi",
+  "Skip": "Salta",
+  "Skip {0}": "Salta: {0}",
+  "Listen": "Ascolta",
+  "Watch": "Guarda",
+  "Sound only": "Solo audio",
+  "Retry all {0}": "Riprova tutti ({0})"
 }

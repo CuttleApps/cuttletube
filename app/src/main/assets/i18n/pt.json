@@ -812,5 +812,12 @@
   "Up next in {0}": "A seguir em {0}",
   "Play now": "Reproduzir agora",
   "Best for this screen ({0}p)": "A melhor para este ecrã ({0}p)",
-  "Manage downloads": "Gerir transferências"
+  "Manage downloads": "Gerir transferências",
+  "Ask": "Perguntar",
+  "Skip": "Ignorar",
+  "Skip {0}": "Ignorar: {0}",
+  "Listen": "Ouvir",
+  "Watch": "Ver",
+  "Sound only": "Só som",
+  "Retry all {0}": "Tentar todas de novo ({0})"
 }
