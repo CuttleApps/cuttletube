@@ -11,13 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [fixed, fixed-again, message-unfixed]
+        code: [fixed, fixed-again, fixed-gestures]
     steps:
       - uses: actions/checkout@v7
-      - if: matrix.code == 'message-unfixed'
-        run: |
-          git fetch -q --depth 1 origin 5e944b8c19c79da087b27db484c163787b690183
-          git checkout FETCH_HEAD -- app/src/main app/src/test
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -38,7 +34,7 @@ jobs:
             sh ci/hide_launcher_freezes.sh
             adb shell wm size 1080x2408
             adb shell wm density 450
-            adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton
+            adb shell cmd overlay enable com.android.internal.systemui.navbar.${{ matrix.code == 'fixed-gestures' && 'gestural' || 'threebutton' }}
             adb logcat -G 8M
             ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest,io.github.shoalapps.swordfish.MiniPlayerSwipeTest,io.github.shoalapps.swordfish.WatchResumeFlowTest || touch failed
             adb logcat -d -s SwipeMatrix TestRunner AndroidRuntime

@@ -1880,11 +1880,14 @@ private fun ResumeSnackbar(vm: PlayerViewModel, wide: Boolean, bottomBarVisible:
     // It is a window of its own and takes every touch on it, so it stays clear of the small player:
     // above it on a phone, and at the other side of the screen from it on a tablet.
     val small by remember { derivedStateOf { vm.expand.value < 0.5f } }
-    val raised = with(LocalDensity.current) { (MiniHeight + 8.dp + if (bottomBarVisible) NavBarHeight else 0.dp).roundToPx() }
+    val density = LocalDensity.current
+    // Measured here, because the insets don't reach inside the message's window.
+    val navBottom = WindowInsets.navigationBars.getBottom(density)
+    val miniPlayer = with(density) { (MiniHeight + 8.dp + if (bottomBarVisible) NavBarHeight else 0.dp).roundToPx() }
     if (notice != null) androidx.compose.ui.window.Popup(
         alignment = if (small && wide) Alignment.BottomStart else Alignment.BottomCenter,
-        offset = if (small && !wide) IntOffset(0, -raised) else IntOffset.Zero,
+        offset = IntOffset(0, -navBottom - if (small && !wide) miniPlayer else 0),
     ) {
-        androidx.compose.material3.SnackbarHost(host, Modifier.padding(16.dp).navigationBarsPadding())
+        androidx.compose.material3.SnackbarHost(host, Modifier.padding(16.dp))
     }
 }

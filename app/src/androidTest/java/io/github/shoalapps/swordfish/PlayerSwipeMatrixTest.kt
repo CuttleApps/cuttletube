@@ -242,6 +242,9 @@ class PlayerSwipeMatrixTest {
             assertTrue("the player opened", restsAt(1f))
             swipe(Swipe(60f, 120, across), down = true)
             assertTrue("shrank, but stopped at ${position()}", restsAt(0f))
+            // Measured as well as swiped, so a failure says by how much they overlap.
+            val message = device.findObject(By.text("Start over"))?.visibleBounds
+            Log.i("SwipeMatrix", "message $message, the small player is around $miniY")
             assertTrue("the message is still there", onMain { vm.resumeNotice != null })
             swipe(Swipe(60f, 120, across), down = false)
             assertTrue("opened, but stopped at ${position()}, ${scene()}", restsAt(1f))
