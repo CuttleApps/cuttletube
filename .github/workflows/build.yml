@@ -166,12 +166,6 @@ jobs:
           name: CuttleTube
           path: dist
 
-      - name: Keep the old file names
-        # Copies of the installer and this app from before each rename ask for these.
-        run: |
-          cp dist/CuttleTube.apk dist/Angelfish.apk
-          cp dist/CuttleTube.apk dist/Swordfish.apk
-
       - name: Publish release
         uses: softprops/action-gh-release@v3
         with:
