@@ -343,6 +343,7 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                             onMoments = { nav.navigate("moments") },
                             onDownloads = { nav.navigate("downloads") },
                             onWatchTime = { nav.navigate("watch-time") },
+                            onFollowedPlaylist = openPlaylist,
                         )
                     }
                     composable("history") {

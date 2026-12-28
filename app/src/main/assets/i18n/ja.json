@@ -756,5 +756,9 @@
   "Listen": "音声だけ聴く",
   "Watch": "映像を見る",
   "Sound only": "音声のみ",
-  "Retry all {0}": "{0} 件すべて再試行"
+  "Retry all {0}": "{0} 件すべて再試行",
+  "Follow playlist": "再生リストをフォロー",
+  "Unfollow playlist": "再生リストのフォローを解除",
+  "Followed playlists": "フォロー中の再生リスト",
+  "Added to your followed playlists": "フォロー中の再生リストに追加しました"
 }

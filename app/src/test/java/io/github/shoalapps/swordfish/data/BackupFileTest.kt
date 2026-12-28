@@ -20,6 +20,7 @@ class BackupFileTest {
         history = listOf(a), positions = listOf(WatchPosition(a, 60_000, 600_000, 5)), searches = listOf("otters"),
         moments = listOf(Moment("m", a, 42_000, "Here", 7)),
         turnedDown = listOf(TurnedDown("ccccccccccc", bread.url, "Bread")),
+        followedPlaylists = listOf(FollowedPlaylist("PLotters123", "Best otters", "Otters")),
     )
 
     @Test fun aFileBringsEverythingBack() {
@@ -58,7 +59,9 @@ class BackupFileTest {
         val read = Backup.decode("""{"app":"CuttleTube","version":1,"settings":{"theme":"purple"},
             "subs":[{"url":"https://evil.example/channel/x","name":"Evil"},{"name":"No address"},{"url":"${otters.url}","name":"Otters","avatar":"https://evil.example/pixel.png"}],
             "history":[7,{"url":"https://evil.example/","id":"aaaaaaaaaaa","title":"A","channelName":"x","thumbnail":"http://evil.example/ytimg.com/a.png"},
-                       {"url":"x","id":"../../etc","title":"B","channelName":"x"}]}""")
+                       {"url":"x","id":"../../etc","title":"B","channelName":"x"}],
+            "followedPlaylists":[{"id":"../settings","title":"Elsewhere"},{"id":"PLotters123","title":"Otters"}]}""")
+        assertEquals(listOf("PLotters123"), read.followedPlaylists.map { it.id })
         assertNull(read.settings)
         assertEquals(listOf(otters), read.subs)
         assertEquals(listOf("https://www.youtube.com/watch?v=aaaaaaaaaaa"), read.history.map { it.url })

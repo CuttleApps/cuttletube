@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -44,6 +46,7 @@ import io.github.shoalapps.common.ui.LocalisedText as Text
 import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.AppLanguage
 import io.github.shoalapps.swordfish.data.ChannelSource
+import io.github.shoalapps.swordfish.data.FollowedPlaylist
 import io.github.shoalapps.swordfish.data.VideoItem
 import io.github.shoalapps.swordfish.player.NetworkInfo
 import io.github.shoalapps.swordfish.ui.components.CenterLoading
@@ -137,6 +140,8 @@ fun PublicPlaylistScreen(
     vm: PublicPlaylistViewModel = viewModel(key = "list$id") { PublicPlaylistViewModel(id) },
 ) {
     val queue by AppGraph.store.queue.collectAsState()
+    val followedPlaylists by AppGraph.store.followedPlaylists.collectAsState()
+    val followed = followedPlaylists.any { it.id == id }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val listState = rememberCachedListState()
@@ -186,6 +191,15 @@ fun PublicPlaylistScreen(
             else TopAppBar(
                 title = { Text(vm.title, localise = false, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                actions = {
+                    // Still offered when the playlist won't load, so one that YouTube removed can be let go.
+                    if (followed || vm.title.isNotBlank()) IconButton(onClick = {
+                        AppGraph.store.setPlaylistFollowed(FollowedPlaylist(id, vm.title, vm.by), !followed)
+                        if (!followed) toast(context, AppLanguage.translate("Added to your followed playlists"))
+                    }) {
+                        Icon(if (followed) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder, if (followed) "Unfollow playlist" else "Follow playlist")
+                    }
+                },
             )
         },
     ) { pad ->

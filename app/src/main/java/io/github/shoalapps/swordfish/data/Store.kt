@@ -341,6 +341,15 @@ class Store(context: Context) {
         changePlaylists { videos.fold(it) { lists, (index, video) -> lists.putBack(id, video, index) } }
     fun moveInPlaylist(id: String, videoId: String, offset: Int) = changePlaylists { it.move(id, videoId, offset) }
 
+    private val _followedPlaylists = MutableStateFlow(load<List<FollowedPlaylist>>("followedPlaylists") ?: emptyList())
+    val followedPlaylists: StateFlow<List<FollowedPlaylist>> = _followedPlaylists
+
+    /** The newest comes first. */
+    fun setPlaylistFollowed(playlist: FollowedPlaylist, followed: Boolean) {
+        _followedPlaylists.update { list -> list.filterNot { it.id == playlist.id }.let { if (followed) listOf(playlist) + it else it } }
+        save("followedPlaylists", _followedPlaylists.value)
+    }
+
     fun importPlaylists(incoming: LocalPlaylistCodec.Decoded): LocalPlaylistCodec.Imported {
         val imported = LocalPlaylistCodec().merge(_playlists.value, incoming) { java.util.UUID.randomUUID().toString() }
         changePlaylists { LocalPlaylists(imported.playlists) }
@@ -537,7 +546,7 @@ class Store(context: Context) {
     fun snapshot() = Backup(
         settings = settings.value, subs = subs.value, groups = subGroups.value, hidden = hiddenChannels.value,
         playlists = playlists.value, history = history.value, historyTimes = historyTimes.value, positions = watchPositions.value, searches = searches.value,
-        moments = moments.value, turnedDown = turnedDown.value,
+        moments = moments.value, turnedDown = turnedDown.value, followedPlaylists = followedPlaylists.value,
     )
 
     fun restore(backup: Backup) {
@@ -553,6 +562,7 @@ class Store(context: Context) {
         changeWatchPositions { WatchPositions(all.positions) }
         _searches.value = all.searches; save("searches", all.searches)
         _moments.value = all.moments; save("moments", all.moments)
+        _followedPlaylists.value = all.followedPlaylists; save("followedPlaylists", all.followedPlaylists)
         _turnedDown.value = all.turnedDown; save("turnedDown", all.turnedDown)
     }
 

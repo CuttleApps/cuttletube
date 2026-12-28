@@ -765,5 +765,9 @@
   "Listen": "Слушать",
   "Watch": "Смотреть",
   "Sound only": "Только звук",
-  "Retry all {0}": "Повторить все ({0})"
+  "Retry all {0}": "Повторить все ({0})",
+  "Follow playlist": "Подписаться на плейлист",
+  "Unfollow playlist": "Отписаться от плейлиста",
+  "Followed playlists": "Отслеживаемые плейлисты",
+  "Added to your followed playlists": "Добавлено в отслеживаемые плейлисты"
 }

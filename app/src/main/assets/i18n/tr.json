@@ -767,5 +767,9 @@
   "Listen": "Dinle",
   "Watch": "İzle",
   "Sound only": "Yalnızca ses",
-  "Retry all {0}": "Tümünü yeniden dene ({0})"
+  "Retry all {0}": "Tümünü yeniden dene ({0})",
+  "Follow playlist": "Oynatma listesini takip et",
+  "Unfollow playlist": "Oynatma listesini takibi bırak",
+  "Followed playlists": "Takip edilen oynatma listeleri",
+  "Added to your followed playlists": "Takip ettiğin oynatma listelerine eklendi"
 }

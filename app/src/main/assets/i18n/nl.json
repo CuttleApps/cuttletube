@@ -800,5 +800,9 @@
   "Listen": "Luisteren",
   "Watch": "Kijken",
   "Sound only": "Alleen geluid",
-  "Retry all {0}": "Alle {0} opnieuw proberen"
+  "Retry all {0}": "Alle {0} opnieuw proberen",
+  "Follow playlist": "Playlist volgen",
+  "Unfollow playlist": "Playlist niet meer volgen",
+  "Followed playlists": "Gevolgde playlists",
+  "Added to your followed playlists": "Toegevoegd aan je gevolgde playlists"
 }

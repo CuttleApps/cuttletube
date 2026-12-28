@@ -840,5 +840,9 @@
   "Listen": "Listen",
   "Watch": "Watch",
   "Sound only": "Sound only",
-  "Retry all {0}": "Retry all {0}"
+  "Retry all {0}": "Retry all {0}",
+  "Follow playlist": "Follow playlist",
+  "Unfollow playlist": "Unfollow playlist",
+  "Followed playlists": "Followed playlists",
+  "Added to your followed playlists": "Added to your followed playlists"
 }

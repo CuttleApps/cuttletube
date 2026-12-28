@@ -753,5 +753,9 @@
   "Listen": "듣기",
   "Watch": "보기",
   "Sound only": "소리만",
-  "Retry all {0}": "{0}개 모두 다시 시도"
+  "Retry all {0}": "{0}개 모두 다시 시도",
+  "Follow playlist": "재생목록 팔로우",
+  "Unfollow playlist": "재생목록 팔로우 취소",
+  "Followed playlists": "팔로우한 재생목록",
+  "Added to your followed playlists": "팔로우한 재생목록에 추가됨"
 }

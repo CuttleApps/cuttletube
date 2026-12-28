@@ -456,5 +456,9 @@
   "Listen": "Słuchaj",
   "Watch": "Oglądaj",
   "Sound only": "Tylko dźwięk",
-  "Retry all {0}": "Ponów wszystkie ({0})"
+  "Retry all {0}": "Ponów wszystkie ({0})",
+  "Follow playlist": "Obserwuj playlistę",
+  "Unfollow playlist": "Przestań obserwować playlistę",
+  "Followed playlists": "Obserwowane playlisty",
+  "Added to your followed playlists": "Dodano do obserwowanych playlist"
 }

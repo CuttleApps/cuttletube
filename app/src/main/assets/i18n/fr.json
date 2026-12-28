@@ -797,5 +797,9 @@
   "Listen": "Écouter",
   "Watch": "Regarder",
   "Sound only": "Son seul",
-  "Retry all {0}": "Tout réessayer ({0})"
+  "Retry all {0}": "Tout réessayer ({0})",
+  "Follow playlist": "Suivre la playlist",
+  "Unfollow playlist": "Ne plus suivre la playlist",
+  "Followed playlists": "Playlists suivies",
+  "Added to your followed playlists": "Ajoutée à vos playlists suivies"
 }

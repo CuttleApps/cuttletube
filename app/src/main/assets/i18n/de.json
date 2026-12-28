@@ -805,5 +805,9 @@
   "Listen": "Anhören",
   "Watch": "Ansehen",
   "Sound only": "Nur Ton",
-  "Retry all {0}": "Alle {0} erneut versuchen"
+  "Retry all {0}": "Alle {0} erneut versuchen",
+  "Follow playlist": "Playlist folgen",
+  "Unfollow playlist": "Playlist nicht mehr folgen",
+  "Followed playlists": "Gefolgte Playlists",
+  "Added to your followed playlists": "Zu deinen gefolgten Playlists hinzugefügt"
 }

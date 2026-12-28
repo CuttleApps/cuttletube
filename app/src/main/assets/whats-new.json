@@ -12,6 +12,10 @@
     "body": "Each kind of SponsorBlock segment can now be skipped, left alone, or given a Skip button so you decide. Find them in Settings, under SponsorBlock."
   },
   {
+    "title": "Follow a YouTube playlist",
+    "body": "Tap the bookmark at the top of a playlist to keep it on the You page. It opens with whatever YouTube has in it now, so new videos are there. It works without an account, and backups include it."
+  },
+  {
     "title": "Video quality that matches your screen",
     "body": "Video quality in Settings has a new choice: Best for this screen. It plays videos and Shorts as sharply as your phone or TV can show them. Videos still step down when the connection can't keep up."
   },

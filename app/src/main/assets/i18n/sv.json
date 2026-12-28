@@ -783,5 +783,9 @@
   "Listen": "Lyssna",
   "Watch": "Titta",
   "Sound only": "Bara ljud",
-  "Retry all {0}": "Försök igen med alla {0}"
+  "Retry all {0}": "Försök igen med alla {0}",
+  "Follow playlist": "Följ spellistan",
+  "Unfollow playlist": "Sluta följa spellistan",
+  "Followed playlists": "Spellistor du följer",
+  "Added to your followed playlists": "Tillagd bland spellistor du följer"
 }
