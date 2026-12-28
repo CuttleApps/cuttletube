@@ -8,8 +8,10 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.View
 import android.view.Window
 import android.view.WindowInsets
+import android.view.inspector.WindowInspector
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -76,6 +78,7 @@ class PlayerSwipeMatrixTest {
     private val video = VideoItem("https://www.youtube.com/watch?v=swipeswipe1", "swipeswipe1", "Swipe", "Test", durationSec = 120)
     private lateinit var scenario: ActivityScenario<MainActivity>
     private val usualIdleTimeout = Configurator.getInstance().waitForIdleTimeout
+    private var decor: View? = null
     private var density = 1f
     private var width = 0
     private var openY = 0f
@@ -120,6 +123,7 @@ class PlayerSwipeMatrixTest {
         assertTrue("the player opened", restsAt(1f))
         scenario.onActivity { activity ->
             val root = activity.window.decorView
+            decor = root
             density = activity.resources.displayMetrics.density
             width = root.width
             val bars = root.rootWindowInsets
@@ -236,8 +240,15 @@ class PlayerSwipeMatrixTest {
         }
     }
 
+    /** Where the message's window ends on the screen. Asked in the app, because UiAutomator can take longer than the message lasts. */
+    private fun messageBottom(): Int? = onMain {
+        WindowInspector.getGlobalWindowViews().firstOrNull { it !== decor && it.height > 0 }
+            ?.let { view -> IntArray(2).also(view::getLocationOnScreen)[1] + view.height }
+    }
+
     /** "Resumed at" is a window of its own, and used to take every touch on the small player under it. */
     @Test fun theResumeMessageDoesNotBlockTheSmallPlayer() {
+        assumeTrue(Build.VERSION.SDK_INT >= 29)
         for (across in listOf(0.2f, 0.5f, 0.8f)) {
             // Shrunk at once rather than by a swipe, because the message only lasts four seconds.
             onMain {
@@ -246,22 +257,11 @@ class PlayerSwipeMatrixTest {
                 vm.open(video)
                 vm.collapse()
             }
-            // DEBUG
-            repeat(14) { i ->
-                SystemClock.sleep(350)
-                Log.i("SwipeMatrix", "message look $i notice ${onMain { vm.resumeNotice }} at ${onMain { vm.player.currentPosition }} place ${position()} found ${device.findObject(By.text("Start over"))?.visibleBounds} windows ${instrumentation.uiAutomation.windows.map { it.title to it.type }}")
-                if (across == 0.2f && i % 3 == 1) {
-                    val shot = instrumentation.uiAutomation.takeScreenshot()
-                    val small = android.graphics.Bitmap.createScaledBitmap(shot.copy(android.graphics.Bitmap.Config.ARGB_8888, false), 324, 722, true)
-                    val out = java.io.ByteArrayOutputStream()
-                    small.compress(android.graphics.Bitmap.CompressFormat.JPEG, 45, out)
-                    android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP).chunked(3000).forEachIndexed { n, part -> Log.i("SwipeMatrix", "shot$i:$n:$part") }
-                }
-            }
-            val message = device.wait(Until.findObject(By.text("Start over")), 500)?.visibleBounds
-            Log.i("SwipeMatrix", "message $message, the small player's middle is at $miniY")
-            assertTrue("the message $message is above the small player", message != null && message.bottom <= miniY - 32 * density)
-            assertTrue("shrank", restsAt(0f))
+            until(10_000) { messageBottom() != null }
+            val bottom = messageBottom()
+            Log.i("SwipeMatrix", "the message ends at $bottom, the small player's middle is at $miniY")
+            assertTrue("the message, ending at $bottom, is above the small player", bottom != null && bottom <= miniY - 32 * density)
+            assertTrue("shrank", until(2_000) { position() < 0.005f })
             swipe(Swipe(60f, 120, across), down = false)
             assertTrue("opened, but stopped at ${position()}, ${scene()}", restsAt(1f))
         }

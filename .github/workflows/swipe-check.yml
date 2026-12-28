@@ -11,9 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [fixed, fixed-again, fixed-gestures]
+        code: [fixed, fixed-again, fixed-gestures, all-tests, build-148]
     steps:
       - uses: actions/checkout@v7
+      - if: matrix.code == 'build-148'
+        run: git fetch -q --depth 1 origin 5e944b8c19c79da087b27db484c163787b690183 && git checkout FETCH_HEAD -- app/src/main app/src/test
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -36,7 +38,7 @@ jobs:
             adb shell wm density 450
             adb shell cmd overlay enable com.android.internal.systemui.navbar.${{ matrix.code == 'fixed-gestures' && 'gestural' || 'threebutton' }}
             adb logcat -G 8M
-            for i in 1 2; do ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest#theResumeMessageDoesNotBlockTheSmallPlayer || touch failed; done
+            for i in 1 2; do ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest${{ matrix.code == 'all-tests' && ',io.github.shoalapps.swordfish.MiniPlayerSwipeTest,io.github.shoalapps.swordfish.FullScreenSwipeTest' || '#theResumeMessageDoesNotBlockTheSmallPlayer' }} || touch failed; done
             adb logcat -d -s SwipeMatrix TestRunner AndroidRuntime
             adb exec-out screencap -p > end.png
             test ! -e failed
