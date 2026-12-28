@@ -9,6 +9,7 @@ opened. Exits with an error if the app crashed, didn't open or didn't load any v
 """
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -79,6 +80,18 @@ def shot(name):
     path = f"{OUT}/{step:02d}_{name}.png"
     sh(f"adb exec-out screencap -p > {path}")
     note(f"[shot] {path} alive={alive()}")
+
+
+def colours(top, bottom):
+    """How many shades one band of the screen holds. A player that stayed blank has only a few."""
+    try:
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+        wide, high = struct.unpack("<II", raw[:8])
+    except (subprocess.TimeoutExpired, struct.error):
+        return "unknown"
+    pixels = raw[len(raw) - wide * high * 4:]
+    rows = range(int(high * top), int(high * bottom), 8)
+    return len({pixels[i:i + 3] for y in rows for i in range(y * wide * 4, (y + 1) * wide * 4, 32)})
 
 
 def alive():
@@ -407,6 +420,7 @@ def main():
         time.sleep(15)
         shot(f"site_{site.lower()}")
         check_text(site, site)
+        note(f"[check] {site}: {colours(0.12, 0.33)} shades where the player is")
         back()
 
     # 10b. A channel opened from a link, its tabs, and one of its playlists
