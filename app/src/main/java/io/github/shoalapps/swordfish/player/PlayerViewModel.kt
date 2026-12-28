@@ -961,7 +961,8 @@ class PlayerViewModel : ViewModel() {
         private set
 
     /** Live streams, saved videos and those with sound and picture in one have no sound to fetch by itself. */
-    val canListen: Boolean get() = !usingLocal && !isLive && audioTracks.any { !it.id.startsWith("media3:") }
+    // Doesn't ask the player: a list can read this off the main thread, where the player refuses to answer.
+    val canListen: Boolean get() = !usingLocal && current?.isLive != true && audioTracks.any { !it.id.startsWith("media3:") }
 
     fun toggleListening() {
         listening = !listening
