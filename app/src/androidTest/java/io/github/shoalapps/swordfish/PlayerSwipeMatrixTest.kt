@@ -110,6 +110,7 @@ class PlayerSwipeMatrixTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         until(20_000) { onMain { StartupState.opened } }
         device.wait(Until.findObject(By.text("No thanks")), 2_000)?.click()
+        AppGraph.store.removeWatchPosition(video.id)
         onMain { vm.open(video) }
         assertTrue("the video plays (error: ${onMain { vm.error }})", until(20_000) { onMain { vm.isPlaying && vm.firstFrame && vm.error == null } })
         assertTrue("the player opened", restsAt(1f))
@@ -152,9 +153,6 @@ class PlayerSwipeMatrixTest {
     private fun scene(): String {
         val focus = device.executeShellCommand("dumpsys window").lines().filter { "mCurrentFocus" in it || "mObscuringWindow" in it }.joinToString { it.trim() }
         val words = runCatching { device.findObjects(By.textContains("")).mapNotNull { it.text }.filter { it.isNotBlank() }.take(12) }.getOrNull()
-        if (touches == 0) device.executeShellCommand("dumpsys input").lines()
-            .dropWhile { "Input Dispatcher State" !in it }.filter { "name=" in it || "touchable" in it || "rop" in it || "TouchState" in it || "injected" in it.lowercase() }
-            .take(120).forEach { Log.i("SwipeMatrix", "input: ${it.trim().take(420)}") }
         return "touches $touches, error ${onMain { vm.error }}, $focus, on screen $words"
     }
 
@@ -229,6 +227,18 @@ class PlayerSwipeMatrixTest {
             val gone = 300 * density / travel
             assertEquals("round $round, held ${if (down) "down" else "up"}, $scene", if (down) 1 - gone else gone, held, 0.04f)
             assertTrue(restsAt(if (down) 0f else 1f))
+        }
+    }
+
+    /** "Resumed at" is a window of its own, and used to take every touch on the small player under it. */
+    @Test fun theResumeMessageDoesNotBlockTheSmallPlayer() {
+        for (across in listOf(0.2f, 0.5f, 0.8f)) {
+            startAt(0f)
+            onMain { vm.resumeNotice = video.id to 60_000L }
+            assertTrue("the message shows", device.wait(Until.hasObject(By.textContains("Resumed at")), 3_000))
+            swipe(Swipe(60f, 120, across), down = false)
+            assertTrue("opened, but stopped at ${position()}, ${scene()}", restsAt(1f))
+            onMain { vm.resumeNotice = null }
         }
     }
 

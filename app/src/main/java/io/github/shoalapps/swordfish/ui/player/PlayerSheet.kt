@@ -109,6 +109,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -248,7 +249,6 @@ fun PlayerSheet(
 ) {
     CarryOnWhenOnline(vm)
     BreakReminder(vm)
-    ResumeSnackbar(vm)
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -257,6 +257,7 @@ fun PlayerSheet(
     // Tablets and desktop windows keep the watch page in landscape; only phones jump to full screen.
     val largeScreen = LocalConfiguration.current.smallestScreenWidthDp >= 600
     val wide = io.github.shoalapps.swordfish.ui.components.isWideScreen()
+    ResumeSnackbar(vm, wide, bottomBarVisible)
 
     // Container transform: the tapped thumbnail grows into the player.
     val launch = remember { Animatable(1f) }
@@ -1863,7 +1864,7 @@ private fun Stat(value: String, label: String) {
 
 /** A non-modal snackbar shared by the phone, wide and full-screen player layouts. */
 @Composable
-private fun ResumeSnackbar(vm: PlayerViewModel) {
+private fun ResumeSnackbar(vm: PlayerViewModel, wide: Boolean, bottomBarVisible: Boolean) {
     val host = remember { androidx.compose.material3.SnackbarHostState() }
     val notice = vm.resumeNotice
     LaunchedEffect(notice) {
@@ -1876,7 +1877,14 @@ private fun ResumeSnackbar(vm: PlayerViewModel) {
         if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.startOver(notice.first)
         vm.dismissResumeNotice(notice)
     }
-    if (notice != null) androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) {
+    // It is a window of its own and takes every touch on it, so it stays clear of the small player:
+    // above it on a phone, and at the other side of the screen from it on a tablet.
+    val small by remember { derivedStateOf { vm.expand.value < 0.5f } }
+    val raised = with(LocalDensity.current) { (MiniHeight + 8.dp + if (bottomBarVisible) NavBarHeight else 0.dp).roundToPx() }
+    if (notice != null) androidx.compose.ui.window.Popup(
+        alignment = if (small && wide) Alignment.BottomStart else Alignment.BottomCenter,
+        offset = if (small && !wide) IntOffset(0, -raised) else IntOffset.Zero,
+    ) {
         androidx.compose.material3.SnackbarHost(host, Modifier.padding(16.dp).navigationBarsPadding())
     }
 }

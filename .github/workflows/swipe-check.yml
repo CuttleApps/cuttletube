@@ -11,10 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [one, two, three]
+        code: [fixed, fixed-again, message-unfixed]
     steps:
       - uses: actions/checkout@v7
-      - if: matrix.code == 'build-148'
+      - if: matrix.code == 'message-unfixed'
         run: |
           git fetch -q --depth 1 origin 5e944b8c19c79da087b27db484c163787b690183
           git checkout FETCH_HEAD -- app/src/main app/src/test
@@ -40,8 +40,8 @@ jobs:
             adb shell wm density 450
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton
             adb logcat -G 8M
-            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest#thePlayerStaysUnderTheFinger || touch failed
-            adb logcat -d -s SwipeMatrix TestRunner AndroidRuntime InputDispatcher InputReader WindowManager ActivityTaskManager
+            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest,io.github.shoalapps.swordfish.MiniPlayerSwipeTest,io.github.shoalapps.swordfish.WatchResumeFlowTest || touch failed
+            adb logcat -d -s SwipeMatrix TestRunner AndroidRuntime
             adb exec-out screencap -p > end.png
             test ! -e failed
       - if: failure()
