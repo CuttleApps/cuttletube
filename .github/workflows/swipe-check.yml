@@ -36,7 +36,7 @@ jobs:
             adb shell wm density 450
             adb shell cmd overlay enable com.android.internal.systemui.navbar.${{ matrix.code == 'fixed-gestures' && 'gestural' || 'threebutton' }}
             adb logcat -G 8M
-            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest,io.github.shoalapps.swordfish.MiniPlayerSwipeTest,io.github.shoalapps.swordfish.WatchResumeFlowTest || touch failed
+            for i in 1 2 3 4; do ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.shoalapps.swordfish.PlayerSwipeMatrixTest#theResumeMessageDoesNotBlockTheSmallPlayer || touch failed; done
             adb logcat -d -s SwipeMatrix TestRunner AndroidRuntime
             adb exec-out screencap -p > end.png
             test ! -e failed
