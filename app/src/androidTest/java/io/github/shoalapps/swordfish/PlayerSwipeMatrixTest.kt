@@ -233,12 +233,18 @@ class PlayerSwipeMatrixTest {
     /** "Resumed at" is a window of its own, and used to take every touch on the small player under it. */
     @Test fun theResumeMessageDoesNotBlockTheSmallPlayer() {
         for (across in listOf(0.2f, 0.5f, 0.8f)) {
-            startAt(0f)
-            onMain { vm.resumeNotice = video.id to 60_000L }
-            assertTrue("the message shows", device.wait(Until.hasObject(By.textContains("Resumed at")), 3_000))
+            onMain {
+                vm.close()
+                AppGraph.store.recordWatchPosition(video, 60_000, 120_000)
+                vm.open(video)
+            }
+            assertTrue("it resumed", until(10_000) { onMain { vm.resumeNotice != null && vm.isPlaying } })
+            assertTrue("the player opened", restsAt(1f))
+            swipe(Swipe(60f, 120, across), down = true)
+            assertTrue("shrank, but stopped at ${position()}", restsAt(0f))
+            assertTrue("the message is still there", onMain { vm.resumeNotice != null })
             swipe(Swipe(60f, 120, across), down = false)
             assertTrue("opened, but stopped at ${position()}, ${scene()}", restsAt(1f))
-            onMain { vm.resumeNotice = null }
         }
     }
 
