@@ -844,5 +844,8 @@
   "Follow playlist": "Follow playlist",
   "Unfollow playlist": "Unfollow playlist",
   "Followed playlists": "Followed playlists",
-  "Added to your followed playlists": "Added to your followed playlists"
+  "Added to your followed playlists": "Added to your followed playlists",
+  "Open in browser": "Open in browser",
+  "This video couldn't be opened. Check your connection, then try again.": "This video couldn't be opened. Check your connection, then try again.",
+  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube."
 }

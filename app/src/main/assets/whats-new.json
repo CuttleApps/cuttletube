@@ -1,5 +1,9 @@
 [
   {
+    "title": "Dailymotion, Vimeo and Bilibili",
+    "body": "Search has a Dailymotion button beside Channels. Share a Dailymotion, Vimeo or Bilibili link to CuttleTube to watch it here. These play in each site's own player, so they can show ads and can't be downloaded."
+  },
+  {
     "title": "Listen without the picture",
     "body": "Tap Listen under a video to play only its sound, which uses far less data. It stays that way for the next videos until you tap Watch or close the player."
   },

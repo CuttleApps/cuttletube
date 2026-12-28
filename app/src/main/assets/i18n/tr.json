@@ -771,5 +771,8 @@
   "Follow playlist": "Oynatma listesini takip et",
   "Unfollow playlist": "Oynatma listesini takibi bırak",
   "Followed playlists": "Takip edilen oynatma listeleri",
-  "Added to your followed playlists": "Takip ettiğin oynatma listelerine eklendi"
+  "Added to your followed playlists": "Takip ettiğin oynatma listelerine eklendi",
+  "Open in browser": "Tarayıcıda aç",
+  "This video couldn't be opened. Check your connection, then try again.": "Bu video açılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "Bu, sitenin kendi oynatıcısıdır, bu yüzden reklam gösterebilir. İndirmeler, Dinle ve sıra yalnızca YouTube ile çalışır."
 }

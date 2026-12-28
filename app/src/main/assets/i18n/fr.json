@@ -801,5 +801,8 @@
   "Follow playlist": "Suivre la playlist",
   "Unfollow playlist": "Ne plus suivre la playlist",
   "Followed playlists": "Playlists suivies",
-  "Added to your followed playlists": "Ajoutée à vos playlists suivies"
+  "Added to your followed playlists": "Ajoutée à vos playlists suivies",
+  "Open in browser": "Ouvrir dans le navigateur",
+  "This video couldn't be opened. Check your connection, then try again.": "Impossible d'ouvrir cette vidéo. Vérifiez votre connexion, puis réessayez.",
+  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "C'est le lecteur du site lui-même, il peut donc afficher des publicités. Les téléchargements, Écouter et la file d'attente ne fonctionnent qu'avec YouTube."
 }

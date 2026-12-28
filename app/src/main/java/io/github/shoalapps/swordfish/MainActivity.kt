@@ -20,6 +20,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import io.github.shoalapps.swordfish.data.SiteLink
+import io.github.shoalapps.swordfish.ui.siteVideoRoute
 import io.github.shoalapps.swordfish.player.PlaybackService
 import io.github.shoalapps.swordfish.player.PlayerViewModel
 import io.github.shoalapps.swordfish.ui.AppRoot
@@ -153,6 +155,14 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** Vimeo, Dailymotion and Bilibili links shared to the app. */
+    private fun openSiteVideo(url: String) {
+        SiteLink.of(url)?.let { pendingRoute.value = siteVideoRoute(it); return }
+        if (SiteLink.isShortened(url)) lifecycleScope.launch {
+            AppGraph.otherSites.expand(url)?.let { pendingRoute.value = siteVideoRoute(it) }
+        }
+    }
+
     private fun handleIntent(intent: Intent?) {
         intent?.data?.takeIf { it.scheme == "materialtube" }?.let { uri ->
             pendingRoute.value = uri.host
@@ -170,6 +180,6 @@ class MainActivity : ComponentActivity() {
             pendingRoute.value = "channel/" + android.net.Uri.encode(url)
         } else io.github.shoalapps.swordfish.ui.Links.playlistId(url)?.let {
             pendingRoute.value = "public-playlist/$it"
-        }
+        } ?: openSiteVideo(url)
     }
 }

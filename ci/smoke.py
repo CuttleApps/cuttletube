@@ -384,6 +384,31 @@ def main():
     back()
     back()
 
+    # 10a. The same words on Dailymotion, and each other site's own player. Whether those answer a test
+    # machine isn't up to the app, so their pictures are for looking at and nothing is required of them.
+    adb(f"shell am start -a android.intent.action.VIEW -d materialtube://search -n {PKG}/.MainActivity")
+    time.sleep(3)
+    adb("shell input text otters")
+    adb("shell input keyevent 66")
+    time.sleep(8)
+    if not tap("Dailymotion", exact=True, wait=8):
+        # On a narrow screen it starts beyond the edge of the row.
+        row = next((y for t, _, _, y in dump() if t == "Videos"), None)
+        if row:
+            adb(f"shell input swipe {int(W * 0.8)} {row} {int(W * 0.2)} {row} 300")
+            time.sleep(1)
+        require(tap("Dailymotion", exact=True, wait=8), "Search had no Dailymotion button")
+    shot("dailymotion_search")
+    back()
+    back()
+    for site, link in [("Dailymotion", "https://www.dailymotion.com/video/x8u4owg"), ("Vimeo", "https://vimeo.com/76979871"),
+                       ("Bilibili", "https://www.bilibili.com/video/BV1xx411c7mD")]:
+        adb(f"shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT {link} -n {PKG}/.MainActivity")
+        time.sleep(15)
+        shot(f"site_{site.lower()}")
+        check_text(site, site)
+        back()
+
     # 10b. A channel opened from a link, its tabs, and one of its playlists
     adb(f"shell am start -a android.intent.action.VIEW -d https://www.youtube.com/@Google -n {PKG}/.MainActivity")
     time.sleep(12)

@@ -787,5 +787,8 @@
   "Follow playlist": "Följ spellistan",
   "Unfollow playlist": "Sluta följa spellistan",
   "Followed playlists": "Spellistor du följer",
-  "Added to your followed playlists": "Tillagd bland spellistor du följer"
+  "Added to your followed playlists": "Tillagd bland spellistor du följer",
+  "Open in browser": "Öppna i webbläsaren",
+  "This video couldn't be opened. Check your connection, then try again.": "Videon kunde inte öppnas. Kontrollera anslutningen och försök igen.",
+  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "Det här är webbplatsens egen spelare, så den kan visa annonser. Nedladdningar, Lyssna och kön fungerar bara med YouTube."
 }

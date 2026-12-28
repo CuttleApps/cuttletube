@@ -88,6 +88,7 @@ object AppGraph {
     val sponsorBlock by lazy { SponsorBlock(http) }
     val deArrow by lazy { DeArrow(http) }
     val ryd by lazy { Ryd(http) }
+    val otherSites by lazy { io.github.shoalapps.swordfish.data.OtherSites(http) }
     val offline by lazy { io.github.shoalapps.swordfish.data.OfflineVideos(app) }
     val actions by lazy { io.github.shoalapps.swordfish.data.OfflineActions(app) }
     val account by lazy { YouTubeAccount(http, store) }

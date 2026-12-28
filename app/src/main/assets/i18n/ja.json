@@ -760,5 +760,8 @@
   "Follow playlist": "再生リストをフォロー",
   "Unfollow playlist": "再生リストのフォローを解除",
   "Followed playlists": "フォロー中の再生リスト",
-  "Added to your followed playlists": "フォロー中の再生リストに追加しました"
+  "Added to your followed playlists": "フォロー中の再生リストに追加しました",
+  "Open in browser": "ブラウザで開く",
+  "This video couldn't be opened. Check your connection, then try again.": "この動画を開けませんでした。接続を確認して、もう一度お試しください。",
+  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "これはサイト自体のプレーヤーなので、広告が表示されることがあります。ダウンロード、音声のみの再生、キューはYouTubeでのみ使えます。"
 }
