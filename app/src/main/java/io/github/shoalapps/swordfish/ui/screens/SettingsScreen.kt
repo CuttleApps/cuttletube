@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
@@ -90,8 +91,10 @@ import androidx.graphics.shapes.Morph
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import io.github.shoalapps.swordfish.AppGraph
+import io.github.shoalapps.swordfish.data.NetworkPolicy
 import io.github.shoalapps.swordfish.data.SbCategories
 import io.github.shoalapps.swordfish.data.Settings
+import io.github.shoalapps.swordfish.data.SkipMode
 import io.github.shoalapps.swordfish.ui.components.LocalBottomPadding
 import io.github.shoalapps.common.expressive.MorphShape
 import io.github.shoalapps.common.expressive.PolygonShape
@@ -253,12 +256,12 @@ fun SettingsScreen(
 
         group("Video quality", search = search) {
             row { sh ->
-                Link("On unmetered networks", "${s.qualityWifi}p", sh) {
+                Link("On unmetered networks", qualityName(s.qualityWifi), sh) {
                     choice = Choice("Quality on unmetered networks", qualityChoices(), s.qualityWifi.toString()) { v -> update { it.copy(qualityWifi = v.toInt()) } }
                 }
             }
             row { sh ->
-                Link("On metered networks", "${s.qualityMobile}p", sh) {
+                Link("On metered networks", qualityName(s.qualityMobile), sh) {
                     choice = Choice("Quality on metered networks", qualityChoices(), s.qualityMobile.toString()) { v -> update { it.copy(qualityMobile = v.toInt()) } }
                 }
             }
@@ -324,9 +327,10 @@ fun SettingsScreen(
             if (s.sponsorBlock) {
                 SbCategories.all.forEach { cat ->
                     row { sh ->
-                        Toggle(cat.label, null, cat.key in s.sbSkip, sh, leading = {
-                            Box(Modifier.size(14.dp).clip(CircleShape).background(cat.color))
-                        }) { on -> update { it.copy(sbSkip = if (on) it.sbSkip + cat.key else it.sbSkip - cat.key) } }
+                        val modes = SkipMode.entries
+                        Segmented(cat.label, modes.map { it.label }, modes.indexOf(s.skipMode(cat.key)), sh, dot = cat.color) { i ->
+                            update { it.withSkipMode(cat.key, modes[i]) }
+                        }
                     }
                 }
             }
@@ -389,7 +393,10 @@ fun SettingsScreen(
     )
 }
 
-private fun qualityChoices() = qualityOptions.map { (if (it == 1080) "${it}p (default)" else "${it}p") to it.toString() }
+private fun qualityName(quality: Int) =
+    if (quality == NetworkPolicy.BEST) "Best for this screen (${NetworkPolicy.bestForScreen()}p)" else "${quality}p"
+
+private fun qualityChoices() = listOf(qualityName(NetworkPolicy.BEST) to "${NetworkPolicy.BEST}") + qualityOptions.map { (if (it == 1080) "${it}p (default)" else "${it}p") to it.toString() }
 
 // ---------------- Developer settings (Morphe-style) ----------------
 
@@ -822,9 +829,12 @@ private fun Tile(shapes: ListItemShapes, words: String? = null, content: @Compos
     Findable(words) { io.github.shoalapps.common.expressive.SettingsTile(shapes, content) }
 
 @Composable
-private fun Segmented(title: String, labels: List<String>, selected: Int, shapes: ListItemShapes, onSelect: (Int) -> Unit) {
+private fun Segmented(title: String, labels: List<String>, selected: Int, shapes: ListItemShapes, dot: Color? = null, onSelect: (Int) -> Unit) {
     Tile(shapes, (labels + title).joinToString("\n")) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 8.dp))
+        Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (dot != null) Box(Modifier.padding(end = 10.dp).size(14.dp).clip(CircleShape).background(dot))
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+        }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             labels.forEachIndexed { i, label ->
                 SegmentedButton(

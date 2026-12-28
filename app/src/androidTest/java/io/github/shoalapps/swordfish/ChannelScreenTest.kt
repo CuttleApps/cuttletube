@@ -23,6 +23,7 @@ import io.github.shoalapps.swordfish.data.ChannelDetails
 import io.github.shoalapps.swordfish.data.ChannelPage
 import io.github.shoalapps.swordfish.data.ChannelSource
 import io.github.shoalapps.swordfish.data.ChannelTab
+import io.github.shoalapps.swordfish.data.FollowedPlaylist
 import io.github.shoalapps.swordfish.data.PlaylistItem
 import io.github.shoalapps.swordfish.data.PlaylistPage
 import io.github.shoalapps.swordfish.data.Settings
@@ -33,6 +34,7 @@ import io.github.shoalapps.swordfish.ui.screens.ChannelScreen
 import io.github.shoalapps.swordfish.ui.screens.ChannelViewModel
 import io.github.shoalapps.swordfish.ui.screens.PublicPlaylistScreen
 import io.github.shoalapps.swordfish.ui.screens.PublicPlaylistViewModel
+import io.github.shoalapps.swordfish.ui.screens.YouScreen
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -79,6 +81,7 @@ class ChannelScreenTest {
         AppGraph.store.replaceSubs(emptyList())
         AppGraph.store.replaceQueue(emptyList())
         AppGraph.store.playlists.value.forEach { AppGraph.store.deletePlaylist(it.id) }
+        AppGraph.store.followedPlaylists.value.forEach { AppGraph.store.setPlaylistFollowed(it, false) }
     }
 
     private fun waitForText(text: String) =
@@ -186,6 +189,28 @@ class ChannelScreenTest {
         } finally {
             AppGraph.offline.stopAll(ids)
         }
+    }
+
+    @Test fun aPlaylistCanBeFollowedAndLetGo() {
+        val vm = PublicPlaylistViewModel("PLotters123", source)
+        compose.setContent { MaterialTheme { PublicPlaylistScreen("PLotters123", {}, {}, vm) } }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasContentDescription("Follow playlist")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Follow playlist").performClick()
+        compose.waitUntil(10_000) { AppGraph.store.followedPlaylists.value.isNotEmpty() }
+        assertEquals(FollowedPlaylist("PLotters123", "Best otters", "Otter Channel"), AppGraph.store.followedPlaylists.value.single())
+
+        compose.onNodeWithContentDescription("Unfollow playlist").performClick()
+        compose.waitUntil(10_000) { AppGraph.store.followedPlaylists.value.isEmpty() }
+        compose.onNodeWithContentDescription("Follow playlist").assertIsDisplayed()
+    }
+
+    @Test fun aFollowedPlaylistOpensFromTheLibrary() {
+        AppGraph.store.setPlaylistFollowed(FollowedPlaylist("PLotters123", "Best otters", "Otter Channel"), true)
+        var opened: String? = null
+        compose.setContent { MaterialTheme { YouScreen({}, {}, {}, {}, {}, {}, onFollowedPlaylist = { opened = it }) } }
+        compose.onNodeWithTag("you-list").performScrollToNode(hasText("Best otters"))
+        compose.onNodeWithText("Best otters").performClick()
+        assertEquals("PLotters123", opened)
     }
 
     @Test fun playingAPlaylistTakesAllOfItAndACopyCanBeKept() {

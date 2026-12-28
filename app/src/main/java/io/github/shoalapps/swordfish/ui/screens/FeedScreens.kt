@@ -960,12 +960,14 @@ fun YouScreen(
     onDownloads: () -> Unit = {},
     onWatchTime: () -> Unit = {},
     onHistory: () -> Unit = {},
+    onFollowedPlaylist: (String) -> Unit = {},
     vm: YouViewModel = viewModel(),
 ) {
     val account by AppGraph.store.account.collectAsState()
     val cookie by AppGraph.store.cookie.collectAsState()
     val localHistory by AppGraph.store.history.collectAsState()
     val localPlaylists by AppGraph.store.playlists.collectAsState()
+    val followedPlaylists by AppGraph.store.followedPlaylists.collectAsState()
     val transfer = io.github.shoalapps.swordfish.ui.components.rememberPlaylistTransfer()
     var newPlaylist by remember { mutableStateOf(false) }
     if (newPlaylist) io.github.shoalapps.swordfish.ui.components.PlaylistNameDialog(
@@ -1083,6 +1085,18 @@ fun YouScreen(
                     leadingContent = { Icon(if (playlist.id == Store.WATCH_LATER) Icons.Rounded.WatchLater else Icons.Rounded.VideoLibrary, null) },
                     modifier = Modifier.clickable { onLocalPlaylist(playlist.id) },
                 )
+            }
+            if (followedPlaylists.isNotEmpty()) {
+                item(key = "followed-head") { SectionHeader("Followed playlists", null) {} }
+                items(followedPlaylists, key = { "followed-${it.id}" }) { playlist ->
+                    ListItem(
+                        headlineContent = { Text(playlist.title, localise = false) },
+                        supportingContent = if (playlist.by.isBlank()) null else ({ Text(playlist.by, localise = false) }),
+                        leadingContent = { Icon(Icons.Rounded.VideoLibrary, null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { onFollowedPlaylist(playlist.id) },
+                    )
+                }
             }
             if (signedIn) {
                 item(key = "pl-head") { SectionHeader("YouTube playlists", null) {} }

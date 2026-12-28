@@ -94,6 +94,9 @@ private val tabs = listOf(
     Tab("you", "You", Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle),
 )
 
+internal fun siteVideoRoute(link: io.github.shoalapps.swordfish.data.SiteLink, title: String = "", by: String = "") =
+    "site-video?link=${Uri.encode(link.page)}&title=${Uri.encode(title)}&by=${Uri.encode(by)}"
+
 private fun isTab(route: String?) = tabs.any { it.route == route }
 
 /** "Update available" snackbar, and a wavy progress bar while the new version downloads. */
@@ -205,8 +208,8 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
         when (pendingRoute) {
             "search" -> nav.navigate("search")
             "subs", "shorts", "you", "home" -> goTab(pendingRoute)
-            // Channel and playlist links from other apps.
-            else -> pendingRoute?.takeIf { it.startsWith("channel/") || it.startsWith("public-playlist/") }?.let {
+            // Channel and playlist links, and videos on other sites, from other apps.
+            else -> pendingRoute?.takeIf { it.startsWith("channel/") || it.startsWith("public-playlist/") || it.startsWith("site-video") }?.let {
                 if (vm.sheetVisible) vm.collapse()
                 nav.navigate(it)
             }
@@ -343,6 +346,7 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                             onMoments = { nav.navigate("moments") },
                             onDownloads = { nav.navigate("downloads") },
                             onWatchTime = { nav.navigate("watch-time") },
+                            onFollowedPlaylist = openPlaylist,
                         )
                     }
                     composable("history") {
@@ -358,7 +362,24 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                         io.github.shoalapps.swordfish.ui.screens.WatchTimeScreen(onBack = { nav.popBackStack() })
                     }
                     composable("search") {
-                        SearchScreen(onBack = { nav.popBackStack() }, onVideo = openVideo, onChannel = openChannel)
+                        SearchScreen(
+                            onBack = { nav.popBackStack() }, onVideo = openVideo, onChannel = openChannel,
+                            onSiteVideo = { nav.navigate(siteVideoRoute(it.link, it.title, it.by)) },
+                        )
+                    }
+                    composable(
+                        "site-video?link={link}&title={title}&by={by}",
+                        arguments = listOf("link", "title", "by").map { androidx.navigation.navArgument(it) { defaultValue = "" } },
+                    ) { e ->
+                        val link = io.github.shoalapps.swordfish.data.SiteLink.of(e.arguments?.getString("link").orEmpty())
+                        LaunchedEffect(Unit) {
+                            // One sound at a time.
+                            vm.player.pause()
+                            if (link == null) nav.popBackStack()
+                        }
+                        if (link != null) io.github.shoalapps.swordfish.ui.screens.SitePlayerScreen(
+                            link, e.arguments?.getString("title").orEmpty(), e.arguments?.getString("by").orEmpty(), onBack = { nav.popBackStack() },
+                        )
                     }
                     composable("channel/{url}") { e ->
                         val url = Uri.decode(e.arguments?.getString("url").orEmpty())

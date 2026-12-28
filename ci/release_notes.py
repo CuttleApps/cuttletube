@@ -8,6 +8,8 @@ from pathlib import Path
 
 
 ASSET = Path("app/src/main/assets/whats-new.json")
+# The app shows a few older notes too, for people who skipped a build.
+IN_APP = 15
 
 
 def git(*args):
@@ -21,8 +23,11 @@ def release_entries(previous_tag):
 
     previous_files = git("ls-tree", "--name-only", previous_tag, "--", str(ASSET))
     previous = json.loads(git("show", f"{previous_tag}:{ASSET}")) if previous_files else []
-    if current and current != previous:
-        return current
+    # By their text, so rewording an old title doesn't make it news again.
+    known = {entry["body"] or entry["title"] for entry in previous}
+    new = [entry for entry in current if (entry["body"] or entry["title"]) not in known]
+    if new:
+        return new
 
     subjects = git("log", "--no-merges", "--format=%s", f"{previous_tag}..HEAD").splitlines()
     titles = [re.sub(r" \(#\d+\)$", "", subject) for subject in subjects]
@@ -44,7 +49,9 @@ def main():
         "and is not affiliated with Google or YouTube.\n"
     )
     Path(body_path).write_text(markdown, encoding="utf-8")
-    ASSET.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    older = [entry for entry in json.loads(ASSET.read_text(encoding="utf-8")) if entry not in entries]
+    in_app = entries + older[:max(0, IN_APP - len(entries))]
+    ASSET.write_text(json.dumps(in_app, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

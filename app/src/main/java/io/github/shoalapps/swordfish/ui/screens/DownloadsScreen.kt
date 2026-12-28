@@ -78,6 +78,12 @@ fun DownloadsScreen(onBack: () -> Unit, onVideo: (VideoItem) -> Unit) {
                 VideoSearchField(query, "Search downloads") { query = it; picking.clear() }
             }
             if (shown.isEmpty() && query.isNotBlank()) item(key = "no-matches") { NoMatches() }
+            val failed = downloads.filter { it.error != null }
+            if (failed.size > 1) item(key = "retry") {
+                TextButton(onClick = { failed.forEach { offline.keep(it.video, it.audioOnly) } }, modifier = Modifier.padding(horizontal = 4.dp)) {
+                    Text("Retry all ${failed.size}")
+                }
+            }
             items(removed, key = { "removed-" + it.entry.video.id }) { RemovedRow(it, Modifier.animateItem()) }
             items(shown, key = { it.video.id }) { entry ->
                 DownloadRow(entry, sizes[entry.video.id], progress[entry.video.id], Modifier.animateItem(), picking) { onVideo(entry.video) }

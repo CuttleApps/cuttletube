@@ -1,5 +1,6 @@
 package io.github.shoalapps.swordfish.data
 
+import kotlinx.serialization.Serializable
 import org.schabi.newpipe.extractor.Page
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler
@@ -46,6 +47,13 @@ interface ChannelSource {
     suspend fun publicPlaylist(id: String, page: Page? = null): PlaylistPage
 }
 
+/** A YouTube playlist kept in the library. Only its name is saved: opening it asks YouTube for the videos, so new ones are there. */
+@Serializable
+data class FollowedPlaylist(val id: String, val title: String, val by: String = "") {
+    val valid get() = playlistId.matches(id) && title.isNotBlank()
+}
+
+private val playlistId = Regex("[A-Za-z0-9_-]{10,}")
 private val listParam = Regex("""[?&]list=([A-Za-z0-9_-]{10,})""")
 
 /** The id in a playlist's address. Watch later and Liked are private, and have short ids that don't count. */

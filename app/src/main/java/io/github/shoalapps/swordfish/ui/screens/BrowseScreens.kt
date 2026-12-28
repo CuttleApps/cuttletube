@@ -67,12 +67,15 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.data.Entry
+import io.github.shoalapps.swordfish.data.OtherSite
+import io.github.shoalapps.swordfish.data.SiteVideo
 import io.github.shoalapps.swordfish.data.VideoItem
 import io.github.shoalapps.swordfish.data.hides
 import io.github.shoalapps.swordfish.ui.components.CenterLoading
 import io.github.shoalapps.swordfish.ui.components.ChannelRow
 import io.github.shoalapps.swordfish.ui.components.ErrorState
 import io.github.shoalapps.swordfish.ui.components.LocalBottomPadding
+import io.github.shoalapps.swordfish.ui.components.SiteVideoRow
 import io.github.shoalapps.swordfish.ui.components.SkeletonCards
 import io.github.shoalapps.swordfish.ui.components.VideoCard
 import io.github.shoalapps.swordfish.ui.components.VoiceSearchButton
@@ -106,7 +109,11 @@ class SearchViewModel : ViewModel() {
         private set
     var moreError by mutableStateOf(false)
         private set
-    /** "", "videos" or "channels" */
+    /** What Dailymotion found, when it is the one being searched. */
+    var siteResults by mutableStateOf<List<SiteVideo>>(emptyList())
+        private set
+    private var nextSitePage = 0
+    /** "", "videos", "channels" or [DAILYMOTION] */
     var filter by mutableStateOf("")
         private set
     /** Upload date, length and order. Only videos have these, so choosing any shows videos. */
@@ -169,13 +176,20 @@ class SearchViewModel : ViewModel() {
         searchJob?.cancel()
         moreJob?.cancel()
         loadingMore = false; moreError = false
-        results = emptyList(); error = null; next = null; loading = true
+        results = emptyList(); siteResults = emptyList(); error = null; next = null; nextSitePage = 0; loading = true
         searchJob = viewModelScope.launch {
             try {
                 if (io.github.shoalapps.swordfish.player.NetworkInfo.offline()) {
-                    results = if (selectedFilter == "channels") emptyList() else io.github.shoalapps.swordfish.data.FeedFilter.apply(AppGraph.offline.videos.value.filter {
+                    results = if (selectedFilter == "channels" || selectedFilter == DAILYMOTION) emptyList() else io.github.shoalapps.swordfish.data.FeedFilter.apply(AppGraph.offline.videos.value.filter {
                         it.complete && (it.video.title.contains(q, true) || it.video.channelName.contains(q, true))
                     }.map { it.video }, turnedDown = false).map { io.github.shoalapps.swordfish.data.Entry.Video(it) }
+                    return@launch
+                }
+                if (selectedFilter == DAILYMOTION) {
+                    val page = AppGraph.otherSites.search(q, 1)
+                    if (request != generation) return@launch
+                    siteResults = page.videos.distinctBy { it.link }
+                    nextSitePage = if (page.more) 2 else 0
                     return@launch
                 }
                 val page = AppGraph.repo.search(q, filter = selectedFilter, options = options)
@@ -194,8 +208,9 @@ class SearchViewModel : ViewModel() {
 
     fun loadMore() {
         val q = submitted ?: return
-        val page = next ?: return
         if (loadingMore || loading) return
+        if (filter == DAILYMOTION) return loadMoreFromDailymotion(q)
+        val page = next ?: return
         val request = generation
         val selectedFilter = filter
         loadingMore = true; moreError = false
@@ -214,6 +229,28 @@ class SearchViewModel : ViewModel() {
             }
         }
     }
+
+    private fun loadMoreFromDailymotion(q: String) {
+        val number = nextSitePage.takeIf { it > 0 } ?: return
+        val request = generation
+        loadingMore = true; moreError = false
+        moreJob = viewModelScope.launch {
+            try {
+                val page = AppGraph.otherSites.search(q, number)
+                if (request != generation) return@launch
+                siteResults = (siteResults + page.videos).distinctBy { it.link }
+                nextSitePage = if (page.more) number + 1 else 0
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (request == generation) moreError = true
+            } finally {
+                if (request == generation) loadingMore = false
+            }
+        }
+    }
+
+    companion object { const val DAILYMOTION = "dailymotion" }
 }
 
 @Composable
@@ -221,6 +258,7 @@ fun SearchScreen(
     onBack: () -> Unit,
     onVideo: (VideoItem) -> Unit,
     onChannel: (String) -> Unit,
+    onSiteVideo: (SiteVideo) -> Unit = {},
     vm: SearchViewModel = viewModel(),
 ) {
     val focus = remember { FocusRequester() }
@@ -360,7 +398,12 @@ fun SearchScreen(
                                     shape = RoundedCornerShape(8.dp),
                                 )
                             }
-                            items(listOf("" to "All", "videos" to "Videos", "channels" to "Channels")) { (key, label) ->
+                            items(
+                                listOfNotNull(
+                                    "" to "All", "videos" to "Videos", "channels" to "Channels",
+                                    (SearchViewModel.DAILYMOTION to OtherSite.DAILYMOTION.label).takeIf { OtherSite.DAILYMOTION.offered },
+                                ),
+                            ) { (key, label) ->
                                 androidx.compose.material3.FilterChip(
                                     selected = vm.filter == key,
                                     onClick = { vm.chooseFilter(key) },
@@ -373,6 +416,11 @@ fun SearchScreen(
                     when {
                         vm.loading -> item { SkeletonCards() }
                         vm.error != null -> item { ErrorState(vm.error!!, { vm.submit() }) }
+                        vm.siteResults.isNotEmpty() -> {
+                            items(vm.siteResults, key = { "s" + it.link.id }) { video -> SiteVideoRow(video, { onSiteVideo(video) }) }
+                            if (vm.loadingMore) item { CenterLoading() }
+                            if (vm.moreError) item { ErrorState("Couldn't load more results.", vm::loadMore) }
+                        }
                         vm.results.isEmpty() -> item {
                             Text(if (io.github.shoalapps.swordfish.player.NetworkInfo.offline()) "No downloaded videos match this search." else "No results found.", modifier = Modifier.padding(24.dp))
                         }

@@ -229,10 +229,13 @@ object StreamPicker {
             return HlsMediaSource.Factory(factory).createMediaSource(item)
         }
 
-        val video = p.video ?: return null
         // The loader asks whether to carry on every 128 KB (rather than every megabyte), so it
         // stops close to a SponsorBlock segment even on low-bitrate streams.
         val progressive = ProgressiveMediaSource.Factory(factory).setContinueLoadingCheckIntervalBytes(128 * 1024)
+        // Just the sound, for listening.
+        val video = p.video ?: return p.audio?.let {
+            progressive.createMediaSource(MediaItem.Builder().setUri(it.content).setMediaId(info.id).setMediaMetadata(metadata).build())
+        }
         val videoSource = progressive.createMediaSource(
             MediaItem.Builder().setUri(video.content).setMediaId(info.id).setMediaMetadata(metadata).build(),
         )

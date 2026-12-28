@@ -9,6 +9,7 @@ opened. Exits with an error if the app crashed, didn't open or didn't load any v
 """
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -79,6 +80,18 @@ def shot(name):
     path = f"{OUT}/{step:02d}_{name}.png"
     sh(f"adb exec-out screencap -p > {path}")
     note(f"[shot] {path} alive={alive()}")
+
+
+def colours(top, bottom):
+    """How many shades one band of the screen holds. A player that stayed blank has only a few."""
+    try:
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+        wide, high = struct.unpack("<II", raw[:8])
+    except (subprocess.TimeoutExpired, struct.error):
+        return "unknown"
+    pixels = raw[len(raw) - wide * high * 4:]
+    rows = range(int(high * top), int(high * bottom), 8)
+    return len({pixels[i:i + 3] for y in rows for i in range(y * wide * 4, (y + 1) * wide * 4, 32)})
 
 
 def alive():
@@ -383,6 +396,19 @@ def main():
         require(filtered and all(s >= 1200 for s in filtered), "Search filters gave the wrong videos")
     back()
     back()
+
+    # 10a. A video from another site, in that site's own player. Whether it answers a test machine
+    # isn't up to the app, so its picture is for looking at and nothing is required of it.
+    for site, link in [("Vimeo", "https://vimeo.com/76979871")]:
+        since = adb("shell date +%s.000").strip()
+        adb(f"shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT {link} -n {PKG}/.MainActivity")
+        time.sleep(15)
+        shot(f"site_{site.lower()}")
+        check_text(site, site)
+        note(f"[check] {site}: {colours(0.12, 0.33)} shades where the player is")
+        # What the player's own page said, for when it stays blank.
+        note(adb(f"logcat -d -t {since} | grep -a 'chromium' | cut -c1-300 | tail -8"))
+        back()
 
     # 10b. A channel opened from a link, its tabs, and one of its playlists
     adb(f"shell am start -a android.intent.action.VIEW -d https://www.youtube.com/@Google -n {PKG}/.MainActivity")

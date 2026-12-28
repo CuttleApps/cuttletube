@@ -447,5 +447,21 @@
   "Search this playlist": "Szukaj na tej playliście",
   "Search downloads": "Szukaj w pobranych",
   "Up next in {0}": "Następny film za {0}",
-  "Play now": "Odtwórz teraz"
+  "Play now": "Odtwórz teraz",
+  "Best for this screen ({0}p)": "Najlepsza dla tego ekranu ({0}p)",
+  "Manage downloads": "Zarządzaj pobranymi",
+  "Ask": "Pytaj",
+  "Skip": "Pomijaj",
+  "Skip {0}": "Pomiń: {0}",
+  "Listen": "Słuchaj",
+  "Watch": "Oglądaj",
+  "Sound only": "Tylko dźwięk",
+  "Retry all {0}": "Ponów wszystkie ({0})",
+  "Follow playlist": "Obserwuj playlistę",
+  "Unfollow playlist": "Przestań obserwować playlistę",
+  "Followed playlists": "Obserwowane playlisty",
+  "Added to your followed playlists": "Dodano do obserwowanych playlist",
+  "Open in browser": "Otwórz w przeglądarce",
+  "This video couldn't be opened. Check your connection, then try again.": "Nie udało się otworzyć tego filmu. Sprawdź połączenie i spróbuj ponownie.",
+  "This is the site's own player, so it can show ads. Downloads, Listen and the queue only work with YouTube.": "To odtwarzacz samej strony, więc może wyświetlać reklamy. Pobieranie, Słuchaj i kolejka działają tylko z YouTube."
 }

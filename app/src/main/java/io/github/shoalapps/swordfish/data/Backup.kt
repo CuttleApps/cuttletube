@@ -31,6 +31,7 @@ data class Backup(
     val searches: List<String> = emptyList(),
     val moments: List<Moment> = emptyList(),
     val turnedDown: List<TurnedDown> = emptyList(),
+    val followedPlaylists: List<FollowedPlaylist> = emptyList(),
 ) {
     fun encode(): ByteArray = json.encodeToString(this).toByteArray()
 
@@ -56,6 +57,7 @@ data class Backup(
             searches = (now.searches + searches).distinctBy { it.lowercase() }.take(MAX_SEARCHES),
             moments = (now.moments + moments).distinctBy { it.id },
             turnedDown = (now.turnedDown + turnedDown).distinctBy { it.id }.take(TurnedDown.MAX),
+            followedPlaylists = (now.followedPlaylists + followedPlaylists).distinctBy { it.id },
         )
     }
 
@@ -102,6 +104,7 @@ data class Backup(
                 moments = root.each<Moment>("moments").filter { it.id.isNotBlank() && it.positionMs >= 0 }.distinctBy { it.id }
                     .mapNotNull { m -> video(m.video)?.let { m.copy(video = it, note = m.note.take(Moment.MAX_NOTE)) } },
                 turnedDown = root.each<TurnedDown>("turnedDown").filter { OfflineVideos.validId(it.id) }.distinctBy { it.id },
+                followedPlaylists = root.each<FollowedPlaylist>("followedPlaylists").filter { it.valid }.distinctBy { it.id },
             )
         }
 

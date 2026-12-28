@@ -47,6 +47,12 @@ class WatchTimeTest : TubeTest() {
         assertNull(vm.breakAfter)
     }
 
+    @Test fun theListenButtonCanBeWorkedOutOnAnyThread() {
+        compose.runOnUiThread { vm.openUrl("https://www.youtube.com/watch?v=aqz-KE-bpKQ") }
+        // A test isn't on the main thread, like the list that shows the button. The player would throw here.
+        vm.canListen
+    }
+
     @Test fun timeIsWrittenTheWayPeopleSayIt() {
         assertEquals("0 min", spokenTime(20_000, Locale.UK).replace("mins", "min"))
         assertEquals(1, Regex("1").findAll(spokenTime(60 * 60_000L, Locale.UK)).count())
