@@ -248,7 +248,7 @@ class PlayerSwipeMatrixTest {
             assertTrue("the player opened", restsAt(1f))
             swipe(Swipe(60f, 120, across), down = true)
             assertTrue("shrank, but stopped at ${position()}", restsAt(0f))
-            val message = device.findObject(By.text("Start over"))?.visibleBounds
+            val message = device.wait(Until.findObject(By.text("Start over")), 2_000)?.visibleBounds
             Log.i("SwipeMatrix", "message $message, the small player's middle is at $miniY")
             assertTrue("the message $message is above the small player", message != null && message.bottom <= miniY - 32 * density)
             assertTrue("the message is still there", onMain { vm.resumeNotice != null })
