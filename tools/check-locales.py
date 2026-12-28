@@ -1,9 +1,12 @@
 """Validate bundled UI translations without Android or network access."""
 from pathlib import Path
 import json,re,xml.etree.ElementTree as ET
+from not_phrases import is_code
 root=Path(__file__).resolve().parents[1]/'app/src/main'
 catalogues=root/'assets/i18n';english=json.loads((catalogues/'en.json').read_text(encoding='utf-8'));tags=json.loads((catalogues/'languages.json').read_text(encoding='utf-8'))
 assert tags[0]=='en-GB' and len(tags)==len(set(tags))
+codes=[number for number,phrase in enumerate(english,2) if is_code(phrase)]
+assert not codes,f'Keys or codes instead of phrases, on these lines of en.json: {codes}'  # Not printed: one may be a key.
 placeholders=lambda text:sorted(re.findall(r'\{[0-9]+\}',text))
 # What automatic translation gives back when it is lost: one word, again and again.
 noise=re.compile(r'(?i)(?<!\w)(\w{2,})(?:\W+\1(?!\w)){2,}')

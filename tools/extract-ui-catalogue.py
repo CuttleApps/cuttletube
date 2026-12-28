@@ -1,5 +1,6 @@
 from pathlib import Path
 import re,json,xml.etree.ElementTree as ET
+from not_phrases import is_code
 repo_root=Path(__file__).resolve().parents[1]
 base=repo_root.parent
 repos=[repo_root.name]
@@ -36,7 +37,7 @@ def literals(s):
             out+=s[i];i+=1
         i+=1
         if len(out)>1 and out not in brands and re.search('[A-Za-z]{2}',out) and (out[0].isupper() or ' 'in out) and not any(x in out for x in ['https://','http://','application/','<script','<div','android.','androidx.','io.github.','{0}.{1}']):
-            if '\\' not in out and '=' not in out and not out.startswith(('.', '/', '#','!')):yield out
+            if '\\' not in out and '=' not in out and not out.startswith(('.', '/', '#','!')) and not is_code(out):yield out
 allkeys=set()
 for repo in repos:
     root=base/repo/'app/src/main';keys=set()
