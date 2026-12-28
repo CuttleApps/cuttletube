@@ -1,5 +1,9 @@
 [
   {
+    "title": "Swipes on the player",
+    "body": "A short swipe on the player now works even if your finger rests first. A small player stays small when you come back from Shorts, and the message about resuming a video no longer covers it."
+  },
+  {
     "title": "Dailymotion, Vimeo and Bilibili",
     "body": "Search has a Dailymotion button beside Channels. Share a Dailymotion, Vimeo or Bilibili link to CuttleTube to watch it here. These play in each site's own player, so they can show ads and can't be downloaded."
   },
