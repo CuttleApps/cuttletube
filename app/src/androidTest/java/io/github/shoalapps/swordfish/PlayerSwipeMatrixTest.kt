@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.Window
 import android.view.WindowInsets
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -78,6 +79,7 @@ class PlayerSwipeMatrixTest {
     private var openY = 0f
     private var miniY = 0f
     private var travel = 1f
+    @Volatile private var touches = 0
 
     private fun <T> onMain(block: () -> T): T {
         var result: Result<T>? = null
@@ -127,6 +129,13 @@ class PlayerSwipeMatrixTest {
             miniY = travel + 32 * density
             openY = top + width * 9f / 32f
         }
+        scenario.onActivity { activity ->
+            // Counts what reaches the app, to tell a swipe the player got wrong from one it never had.
+            val usual = activity.window.callback
+            activity.window.callback = object : Window.Callback by usual {
+                override fun dispatchTouchEvent(event: MotionEvent): Boolean { touches++; return usual.dispatchTouchEvent(event) }
+            }
+        }
         assumeTrue("only the phone layout", width < 600 * density)
         Log.i("SwipeMatrix", "screen ${width}px wide, density $density, travel $travel")
     }
@@ -139,11 +148,19 @@ class PlayerSwipeMatrixTest {
         AppGraph.offline.remove(video.id)
     }
 
+    /** What was going on when a swipe went wrong. */
+    private fun scene(): String {
+        val focus = device.executeShellCommand("dumpsys window").lines().filter { "mCurrentFocus" in it || "mObscuringWindow" in it }.joinToString { it.trim() }
+        val words = runCatching { device.findObjects(By.textContains("")).mapNotNull { it.text }.filter { it.isNotBlank() }.take(12) }.getOrNull()
+        return "touches $touches, error ${onMain { vm.error }}, $focus, on screen $words"
+    }
+
     /** Sends a finger's touches every 11 ms, stamped with when they happened even if the app is behind. */
     private fun swipe(swipe: Swipe, down: Boolean, beforeLifting: () -> Unit = {}) {
         val x = width * swipe.across
         val y = if (down) openY else miniY
         val far = swipe.dp * density * if (down) 1 else -1
+        touches = 0
         val began = SystemClock.uptimeMillis()
         fun touch(action: Int, at: Long, done: Float) {
             SystemClock.sleep((began + at - SystemClock.uptimeMillis()).coerceAtLeast(0))
@@ -179,7 +196,7 @@ class PlayerSwipeMatrixTest {
             val goal = if (kind.staysPut) from else 1f - from
             val fine = restsAt(goal)
             Log.i("SwipeMatrix", "${if (fine) "ok  " else "FAIL"} ${if (down) "down" else "up  "} $kind")
-            if (!fine) wrong += "${if (down) "down" else "up"} $kind stopped at ${position()}, full screen ${onMain { vm.fullscreen }}"
+            if (!fine) wrong += "${if (down) "down" else "up"} $kind stopped at ${position()}, full screen ${onMain { vm.fullscreen }}, ${scene()}".also { Log.i("SwipeMatrix", it) }
         }
         assertEquals("${wrong.size} of ${swipes.size * 2} swipes went wrong:\n" + wrong.joinToString("\n"), 0, wrong.size)
     }
@@ -197,12 +214,17 @@ class PlayerSwipeMatrixTest {
     }
 
     @Test fun thePlayerStaysUnderTheFinger() {
-        for (down in listOf(true, false)) {
+        for (round in 1..8) for (down in listOf(true, false)) {
             startAt(if (down) 1f else 0f)
             var held = 0f
-            swipe(Swipe(300f, 900, rest = 400), down) { held = position() }
+            var scene = ""
+            swipe(Swipe(300f, 900, rest = 400), down) {
+                held = position()
+                val hoped = 300 * density / travel
+                if (abs(held - if (down) 1 - hoped else hoped) > 0.04f) scene = scene()
+            }
             val gone = 300 * density / travel
-            assertEquals("held ${if (down) "down" else "up"}", if (down) 1 - gone else gone, held, 0.04f)
+            assertEquals("round $round, held ${if (down) "down" else "up"}, $scene", if (down) 1 - gone else gone, held, 0.04f)
             assertTrue(restsAt(if (down) 0f else 1f))
         }
     }

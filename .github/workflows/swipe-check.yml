@@ -8,12 +8,20 @@ jobs:
   swipes:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [fixed, fixed-again, build-148]
     steps:
       - uses: actions/checkout@v7
+      - if: matrix.code == 'build-148'
+        run: |
+          git fetch -q --depth 1 origin 5e944b8c19c79da087b27db484c163787b690183
+          git checkout FETCH_HEAD -- app/src/main app/src/test
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew testDebugUnitTest --tests '*SheetSwipeTest*' assembleDebug assembleDebugAndroidTest
+      - run: ./gradlew :app:testDebugUnitTest --tests '*SheetSwipeTest*' assembleDebug assembleDebugAndroidTest
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
