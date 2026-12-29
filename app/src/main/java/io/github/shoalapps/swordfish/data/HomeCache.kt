@@ -15,19 +15,32 @@ data class SavedHome(val key: Int, val savedAtMs: Long, val videos: List<VideoIt
     companion object { const val MAX_AGE_MS = 24 * 3600_000L }
 }
 
-object HomeCache {
-    private const val VIDEOS = 30
-    private val file get() = File(AppGraph.app.cacheDir, "home.json")
+/** Keeps the first [most] videos of a feed in a file. */
+open class FeedCache(private val name: String, private val most: Int) {
+    private val file get() = File(AppGraph.app.cacheDir, name)
 
     @Synchronized fun read(key: Int): SavedHome? = runCatching {
         json.decodeFromString<SavedHome>(file.readText()).takeIf { it.usable(key, System.currentTimeMillis()) }
     }.getOrNull()
 
-    @Synchronized fun write(key: Int, videos: List<VideoItem>, shorts: List<VideoItem>) {
-        runCatching { file.writeText(json.encodeToString(SavedHome(key, System.currentTimeMillis(), videos.take(VIDEOS), shorts))) }
+    @Synchronized fun write(key: Int, videos: List<VideoItem>, shorts: List<VideoItem> = emptyList()) {
+        runCatching { file.writeText(json.encodeToString(SavedHome(key, System.currentTimeMillis(), videos.take(most), shorts))) }
     }
 
     @Synchronized fun clear() { file.delete() }
+}
+
+/** The same for Subscriptions. */
+object SubsCache : FeedCache("subscriptions.json", 60) {
+    /** The saved videos that still belong there: signed out, only those of channels you still follow. */
+    fun stillFollowed(saved: List<VideoItem>, subs: List<Sub>, signedIn: Boolean): List<VideoItem> {
+        if (signedIn) return saved
+        val urls = subs.mapTo(HashSet()) { it.url }
+        return saved.filter { it.channelUrl in urls }
+    }
+}
+
+object HomeCache : FeedCache("home.json", 30) {
 
     /**
      * What Home shows when new videos arrive over saved ones. At the top they take over; further

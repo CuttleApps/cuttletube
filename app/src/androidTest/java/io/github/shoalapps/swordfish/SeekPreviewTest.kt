@@ -25,7 +25,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.shoalapps.swordfish.player.Chapter
 import io.github.shoalapps.swordfish.player.SeekFrameSet
 import io.github.shoalapps.swordfish.player.SeekFrames
-import io.github.shoalapps.swordfish.ui.player.SeekBar
+import io.github.shoalapps.common.player.SeekBar
+import io.github.shoalapps.swordfish.ui.player.SeekPreview
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
@@ -66,8 +67,9 @@ class SeekPreviewTest {
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.fillMaxWidth().padding(top = 300.dp).testTag("bar")) {
-                    SeekBar(0, 100_000, 0, emptyList(), listOf(Chapter("Beginning", 0, null), Chapter("Ending", 60_000, null)),
-                        onSeek = { landed = it }, onDragging = {}, frames = pictures)
+                    val chapters = listOf(Chapter("Beginning", 0, null), Chapter("Ending", 60_000, null))
+                    SeekBar(0, 100_000, 0, onSeek = { landed = it }, marks = listOf(0, 60_000),
+                        preview = { ms, widest -> SeekPreview(pictures, ms, chapters.last { it.startMs <= ms }.title, widest) })
                 }
             }
         }

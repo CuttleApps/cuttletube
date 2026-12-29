@@ -42,7 +42,10 @@ class YouTubeRepo : ChannelSource {
     }
 
     /** [filter] is "", "videos" or "channels". [options] narrow it further, to videos only. */
-    suspend fun search(query: String, page: Page? = null, filter: String = "", options: SearchOptions = SearchOptions()): Paged<Entry> = withContext(Dispatchers.IO) {
+    suspend fun search(query: String, page: Page? = null, filter: String = "", options: SearchOptions = SearchOptions()): Paged<Entry> =
+        if (page == null) searches.orElse(listOf(query, filter, options)) { find(query, null, filter, options) } else find(query, page, filter, options)
+
+    private suspend fun find(query: String, page: Page?, filter: String, options: SearchOptions): Paged<Entry> = withContext(Dispatchers.IO) {
         if (page == null && options.active) {
             val (found, next) = FilteredSearch.firstPage(yt, query, options)
             return@withContext Paged(found.mapNotNull { it.toEntry() }, next.orNull())
@@ -204,7 +207,14 @@ class YouTubeRepo : ChannelSource {
         }
     }
 
-    override suspend fun channel(url: String): ChannelDetails = withContext(Dispatchers.IO) {
+    /** Pages opened in the last ten minutes, so going back to one shows it at once. */
+    private val channels = Recent<ChannelDetails>(20, 10 * 60_000L)
+    private val firstPages = Recent<ChannelPage>(30, 10 * 60_000L)
+    private val searches = Recent<Paged<Entry>>(20, 10 * 60_000L)
+
+    override suspend fun channel(url: String): ChannelDetails = channels.orElse(url) { lookUpChannel(url) }
+
+    private suspend fun lookUpChannel(url: String): ChannelDetails = withContext(Dispatchers.IO) {
         if (VimeoCreators.nameIn(url) != null) return@withContext VimeoCreators.channel(http, url)
         val info = ChannelInfo.getInfo(yt, url)
         ChannelDetails(
@@ -218,7 +228,10 @@ class YouTubeRepo : ChannelSource {
         )
     }
 
-    override suspend fun channelTab(channel: ChannelDetails, tab: ChannelTab, page: Page?): ChannelPage = withContext(Dispatchers.IO) {
+    override suspend fun channelTab(channel: ChannelDetails, tab: ChannelTab, page: Page?): ChannelPage =
+        if (page == null) firstPages.orElse(channel.url to tab) { lookUpTab(channel, tab, null) } else lookUpTab(channel, tab, page)
+
+    private suspend fun lookUpTab(channel: ChannelDetails, tab: ChannelTab, page: Page?): ChannelPage = withContext(Dispatchers.IO) {
         val handler = channel.tabs[tab] ?: return@withContext ChannelPage()
         if (VimeoCreators.has(channel.url)) return@withContext VimeoCreators.videos(http, channel.url, page)
         val items: List<InfoItem>
@@ -274,7 +287,7 @@ class YouTubeRepo : ChannelSource {
 
     /** Latest uploads from every subscription, using YouTube's lightweight RSS feeds. */
     suspend fun feed(subs: List<Sub>): List<VideoItem> = coroutineScope {
-        val gate = Semaphore(6)
+        val gate = Semaphore(10)
         subs.map { sub ->
             async(Dispatchers.IO) {
                 gate.withPermit {

@@ -25,17 +25,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -71,35 +65,41 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.shoalapps.swordfish.player.NetworkInfo
 import io.github.shoalapps.swordfish.data.of
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.SlowMotionVideo
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import io.github.shoalapps.common.player.ControlButton
+import io.github.shoalapps.common.player.FullscreenVideo
+import io.github.shoalapps.common.player.SeekPart
+import io.github.shoalapps.common.player.SheetSwipe
+import io.github.shoalapps.common.player.VideoControls
+import io.github.shoalapps.common.player.VideoHandle
+import io.github.shoalapps.common.player.cast.CastButton
+import io.github.shoalapps.common.player.cast.OnTvCover
+import io.github.shoalapps.common.player.sheetDrag
+import io.github.shoalapps.common.player.swipeDownToExit
 import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -123,7 +123,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -132,9 +131,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -148,7 +144,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -198,7 +193,6 @@ import io.github.shoalapps.swordfish.ui.components.rememberVideoWords
 import io.github.shoalapps.swordfish.player.Rating
 import io.github.shoalapps.swordfish.ui.Links
 import io.github.shoalapps.common.expressive.rememberMorphShape
-import io.github.shoalapps.common.expressive.rememberSpin
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -310,7 +304,11 @@ fun PlayerSheet(
             Modifier.fillMaxSize().background(Color.Black)
                 .then(if (swipeControls) Modifier else Modifier.swipeDownToExit(exitFullscreen)),
         ) {
-            FullscreenVideo(vm) { PlayerControls(vm, fullscreen = true, onCollapse = exitFullscreen) }
+            FullscreenVideo(
+                vm.aspect, AppGraph.store.settings.collectAsState().value.fillScreen,
+                onFills = { fills -> AppGraph.store.updateSettings { it.copy(fillScreen = fills) } },
+                picture = { zoom -> VideoSurface(vm, Modifier.fillMaxSize(), zoom) },
+            ) { PlayerControls(vm, fullscreen = true, onCollapse = exitFullscreen) }
         }
         return
     }
@@ -672,6 +670,10 @@ fun VideoSurface(vm: PlayerViewModel, modifier: Modifier = Modifier, zoom: () ->
                 modifier = Modifier.fillMaxSize(),
             )
         }
+        if (vm.onTv) BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+            // The mini player has no room for the TV's name.
+            if (maxWidth < 220.dp) Icon(Icons.Rounded.CastConnected, "Playing on a TV", tint = Color.White) else OnTvCover()
+        }
         // Errors sit on the video, where you're looking, with what you can do about them.
         vm.error?.let { message -> BoxWithConstraints(Modifier.fillMaxSize()) {
             val context = LocalContext.current
@@ -769,24 +771,6 @@ private suspend fun awaitUpright(context: android.content.Context) {
     try { turned.receive() } finally { listener.disable() }
 }
 
-/**
- * Swiping down leaves full screen. A swipe that begins at the very top is left to Android, which
- * uses it to bring back the status bar and notifications.
- */
-internal fun Modifier.swipeDownToExit(onExit: () -> Unit): Modifier = pointerInput(Unit) {
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        if (down.position.y < 48.dp.toPx()) return@awaitEachGesture
-        val start = awaitVerticalTouchSlopOrCancellation(down.id) { change, over -> if (over > 0) change.consume() }
-            ?: return@awaitEachGesture
-        var left = false
-        verticalDrag(start.id) { change ->
-            change.consume()
-            if (!left && change.position.y - down.position.y > 56.dp.toPx()) { left = true; onExit() }
-        }
-    }
-}
-
 // ---------------- Controls ----------------
 
 @Composable
@@ -809,249 +793,90 @@ fun PlayerControls(
         vm.controlsShown = true
         onPauseOrDispose { vm.controlsShown = false }
     }
-    var visible by remember { mutableStateOf(true) }
-    var poke by remember { mutableIntStateOf(0) }
-    var seekHint by remember { mutableStateOf<String?>(null) }
     var showOptions by remember { mutableStateOf(false) }
-    var scrubMs by remember { mutableStateOf<Long?>(null) }
-
-    LaunchedEffect(visible, vm.isPlaying, poke) {
-        if (visible && vm.isPlaying) {
-            delay(3000)
-            visible = false
-        }
-    }
-    val tapSeek = remember { io.github.shoalapps.swordfish.player.TapSeek() }
-    LaunchedEffect(seekHint) {
-        if (seekHint != null) { delay(700); seekHint = null }
-    }
+    var casting by remember { mutableStateOf(false) }
     val settings by AppGraph.store.settings.collectAsState()
-    // Used by a gesture that outlives this composition, so it reads the setting itself.
-    fun seekTap(left: Boolean, double: Boolean): Boolean {
-        val now = android.os.SystemClock.uptimeMillis()
-        val steps = if (double) tapSeek.doubleTap(left, now) else tapSeek.tap(left, now)
-        if (steps == 0) return false
-        val each = AppGraph.store.settings.value.doubleTapSeconds
-        vm.seekBy((if (left) -1000L else 1000L) * each * steps)
-        val gone = each * tapSeek.steps
-        seekHint = if (left) "« ${gone}s" else "${gone}s »"
-        return true
-    }
-    val context = LocalContext.current
-    val activity = context as? Activity
-    val audio = remember { context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager }
-    var swipeHint by remember { mutableStateOf<String?>(null) }
-    var holding by remember { mutableStateOf(false) }
-    // Rotating or closing mid-hold must not leave the video at double speed.
-    DisposableEffect(Unit) { onDispose { vm.holdFast(false) } }
-    LaunchedEffect(swipeHint) { if (swipeHint != null) { delay(900); swipeHint = null } }
-    // Give the screen its normal brightness back when leaving full screen.
-    DisposableEffect(fullscreen) {
-        onDispose {
-            activity?.window?.let { w ->
-                val lp = w.attributes
-                lp.screenBrightness = android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-                w.attributes = lp
+    val chapter = vm.chapters.getOrNull(vm.chapterIndex)
+    val frames = vm.seekFrames
+    VideoControls(
+        remember(vm) { Watching(vm) },
+        fullscreen = fullscreen,
+        onLeave = onCollapse,
+        modifier = modifier,
+        onFullscreen = { if (fullscreen) onCollapse() else vm.fullscreen = true },
+        note = chapter?.title,
+        tapSeconds = settings.doubleTapSeconds,
+        levels = settings.swipeGestures,
+        stay = showOptions || casting || vm.onTv,
+        parts = vm.segments.map { SeekPart((it.startSec * 1000).toLong(), (it.endSec * 1000).toLong(), SbCategories.of(it.category)?.color ?: Color.Green) },
+        marks = vm.chapters.map { it.startMs },
+        preview = { ms, widest -> SeekPreview(frames, ms, vm.chapters.lastOrNull { it.startMs <= ms }?.title, widest) },
+        top = {
+            CastButton { casting = it }
+            ControlButton(Icons.Rounded.Tune, "Quality and speed") { showOptions = true }
+        },
+        bottom = { poke ->
+            IconButton(onClick = { vm.toggleCaptions(); poke() }, enabled = vm.captionTracks.isNotEmpty()) {
+                Icon(
+                    if (vm.captionTrack != null) Icons.Rounded.ClosedCaption else Icons.Outlined.ClosedCaption,
+                    "Captions",
+                    tint = if (vm.captionTracks.isEmpty()) Color.White.copy(alpha = 0.4f) else Color.White,
+                )
             }
-        }
-    }
-
-    Box(
-        modifier
-            .fillMaxSize()
-            .pointerInputTaps(
-                onTap = { left -> if (!seekTap(left, false)) { visible = !visible; poke++ } },
-                onDoubleTap = { left -> seekTap(left, true) },
-                onHold = { held -> holding = vm.holdFast(held) },
-            )
-            .then(
-                if (fullscreen && settings.swipeGestures) Modifier.pointerInput(Unit) {
-                    var left = true
-                    detectVerticalDragGestures(
-                        onDragStart = { left = it.x < size.width / 2f },
-                    ) { change, dy ->
-                        change.consume()
-                        val delta = -dy / size.height
-                        if (left && activity != null) {
-                            val lp = activity.window.attributes
-                            val cur = if (lp.screenBrightness < 0) 0.5f else lp.screenBrightness
-                            lp.screenBrightness = (cur + delta).coerceIn(0.01f, 1f)
-                            activity.window.attributes = lp
-                            swipeHint = "Brightness ${(lp.screenBrightness * 100).toInt()}%"
-                        } else {
-                            val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
-                            val acc = (audioAcc + delta * max * 1.5f)
-                            val steps = acc.toInt()
-                            audioAcc = acc - steps
-                            if (steps != 0) {
-                                val now = (audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) + steps).coerceIn(0, max)
-                                audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, now, 0)
-                            }
-                            val v = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
-                            swipeHint = "Volume ${v * 100 / max.coerceAtLeast(1)}%"
-                        }
-                    }
-                } else Modifier,
-            ),
-    ) {
-        if (holding) Text(
-            "2x",
-            localise = false,
-            color = Color.White,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 12.dp)
-                .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(50))
-                .padding(horizontal = 14.dp, vertical = 6.dp),
-        )
-        AnimatedVisibility(visible && !holding, enter = fadeIn(), exit = fadeOut()) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f))) {
-                // Top row
-                Row(
-                    Modifier.fillMaxWidth().align(Alignment.TopStart).padding(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = onCollapse) {
-                        Icon(
-                            if (fullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.KeyboardArrowDown,
-                            "Minimise",
-                            tint = Color.White,
-                        )
-                    }
-                    Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { showOptions = true; poke++ }) {
-                        Icon(Icons.Rounded.Tune, "Quality and speed", tint = Color.White)
-                    }
-                }
-
-                // Centre row. Out of the way while you drag, so the picture of the moment can be seen.
-                if (scrubMs == null) Row(
-                    Modifier.align(Alignment.Center),
-                    horizontalArrangement = Arrangement.spacedBy(28.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = { vm.seekBy(-10_000); poke++ }) {
-                        Icon(Icons.Rounded.Replay10, "Back 10 seconds", tint = Color.White, modifier = Modifier.size(32.dp))
-                    }
-                    PlayPauseButton(vm.isPlaying, vm.waiting) { vm.togglePlay(); poke++ }
-                    IconButton(onClick = { vm.seekBy(10_000); poke++ }) {
-                        Icon(Icons.Rounded.Forward10, "Forward 10 seconds", tint = Color.White, modifier = Modifier.size(32.dp))
-                    }
-                }
-
-                // Bottom row
-                Column(Modifier.fillMaxWidth().align(Alignment.BottomStart).padding(horizontal = 12.dp)) {
-                    val shownChapter = vm.chapters.getOrNull(vm.chapterIndex)
-                    // While dragging, the bubble above your finger has the time and chapter, and needs this room.
-                    Row(Modifier.alpha(if (scrubMs == null) 1f else 0f), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${formatDuration(vm.positionMs / 1000)} / ${formatDuration(vm.durationMs / 1000)}" +
-                                (shownChapter?.title?.takeIf { it.isNotBlank() }?.let { "  •  $it" } ?: ""),
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        IconButton(onClick = {
-                            vm.toggleCaptions()
-                            poke++
-                        }, enabled = vm.captionTracks.isNotEmpty()) {
-                            Icon(
-                                if (vm.captionTrack != null) Icons.Rounded.ClosedCaption else Icons.Outlined.ClosedCaption,
-                                "Captions",
-                                tint = if (vm.captionTracks.isEmpty()) Color.White.copy(alpha = 0.4f) else Color.White,
-                            )
-                        }
-                        IconButton(onClick = { if (fullscreen) onCollapse() else vm.fullscreen = true; poke++ }) {
-                            Icon(
-                                if (fullscreen) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                                "Fullscreen",
-                                tint = Color.White,
-                            )
-                        }
-                    }
-                    SeekBar(
-                        positionMs = vm.positionMs,
-                        durationMs = vm.durationMs,
-                        bufferedMs = vm.bufferedMs,
-                        segments = vm.segments,
-                        chapters = vm.chapters,
-                        onSeek = { vm.seekTo(it); poke++ },
-                        onDragging = { poke++ },
-                        onScrub = { scrubMs = it },
-                        frames = vm.seekFrames,
-                    )
-                }
-            }
-        }
-
-        // The controls come up with the tap, so the way to carry on is where the finger already is.
-        if (vm.waiting && !visible) {
-            Box(
-                Modifier.align(Alignment.Center).size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.45f))
-                    .clickable(onClickLabel = io.github.shoalapps.swordfish.AppLanguage.translate("Pause")) { vm.togglePlay(); visible = true; poke++ }.testTag("bufferingPause"),
-                contentAlignment = Alignment.Center,
-            ) {
-                LoadingIndicator(Modifier.size(48.dp), color = Color.White)
-            }
-        }
-
-        // Swipe (brightness / volume) hint
-        AnimatedVisibility(
-            swipeHint != null,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 32.dp),
-        ) {
-            Surface(shape = RoundedCornerShape(50), color = Color.Black.copy(alpha = 0.6f)) {
-                Text(swipeHint.orEmpty(), color = Color.White, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            }
-        }
-
-        // Double-tap hint
-        AnimatedVisibility(
-            seekHint != null,
-            enter = fadeIn() + scaleIn(initialScale = 0.7f),
-            exit = fadeOut(),
-            modifier = Modifier.align(Alignment.Center),
-        ) {
-            Surface(shape = RoundedCornerShape(50), color = Color.Black.copy(alpha = 0.6f)) {
-                Text(seekHint.orEmpty(), color = Color.White, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            }
-        }
-
-        // The same place asks about a segment you'd rather decide on yourself.
-        vm.askSkip?.takeIf { vm.skipped == null }?.let { seg ->
-            FilledTonalButton(onClick = vm::skipAsked, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 48.dp)) {
-                Text("Skip ${segmentName(seg)}")
-            }
-        }
-
-        // SponsorBlock "Skipped" pill
-        AnimatedVisibility(
-            vm.skipped != null,
-            enter = slideInHorizontally { it } + fadeIn(),
-            exit = slideOutHorizontally { it } + fadeOut(),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 48.dp),
-        ) {
-            val skippedName = segmentName(vm.skipped)
-            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
-                Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Skipped $skippedName",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    TextButton(onClick = vm::undoSkip) { Text("Undo") }
-                }
-            }
-        }
-    }
+        },
+        over = { SkipNotes(vm) },
+    )
 
     vm.upNext?.let { next -> UpNextCard(next, vm.upNextSeconds, onPlay = vm::playUpNext, onCancel = vm::cancelUpNext) }
 
     if (showOptions) PlayerOptionsSheet(vm) { showOptions = false }
+}
+
+/** The open video as the shared controls see it, on this phone or on a TV. */
+private class Watching(private val vm: PlayerViewModel) : VideoHandle {
+    override val playing get() = vm.isPlaying
+    override val waiting get() = vm.waiting
+    // The button starts a finished video again, and stays an ordinary Play.
+    override val ended get() = false
+    override val positionMs get() = vm.positionMs
+    override val durationMs get() = vm.durationMs
+    override val bufferedMs get() = vm.bufferedMs
+    override fun play() { if (!playing && !waiting) vm.togglePlay() }
+    override fun pause() { if (playing || waiting) vm.togglePlay() }
+    override fun toggle() = vm.togglePlay()
+    override fun seekTo(ms: Long) = vm.seekTo(ms)
+    override fun seekBy(ms: Long) = vm.seekBy(ms)
+    override fun hold(fast: Boolean) = vm.holdFast(fast)
+}
+
+/** What SponsorBlock skipped, or asks to skip. */
+@Composable
+private fun BoxScope.SkipNotes(vm: PlayerViewModel) {
+    // The same place asks about a segment you'd rather decide on yourself.
+    vm.askSkip?.takeIf { vm.skipped == null }?.let { seg ->
+        FilledTonalButton(onClick = vm::skipAsked, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 48.dp)) {
+            Text("Skip ${segmentName(seg)}")
+        }
+    }
+
+    // SponsorBlock "Skipped" pill
+    AnimatedVisibility(
+        vm.skipped != null,
+        enter = slideInHorizontally { it } + fadeIn(),
+        exit = slideOutHorizontally { it } + fadeOut(),
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 48.dp),
+    ) {
+        val skippedName = segmentName(vm.skipped)
+        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+            Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Skipped $skippedName",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                TextButton(onClick = vm::undoSkip) { Text("Undo") }
+            }
+        }
+    }
 }
 
 @Composable
@@ -1059,146 +884,6 @@ private fun segmentName(segment: SbSegment?): String {
     val label = segment?.let { SbCategories.of(it.category)?.label } ?: "Segment"
     // Only English reads better in small letters here; German nouns, for one, keep their capital.
     return io.github.shoalapps.swordfish.AppLanguage.text(label).let { if (it == label) it.lowercase() else it }
-}
-
-/** Leftover fraction of a volume step between drag events. */
-private var audioAcc = 0f
-
-private fun Modifier.pointerInputTaps(onTap: (left: Boolean) -> Unit, onDoubleTap: (left: Boolean) -> Unit, onHold: (Boolean) -> Unit): Modifier =
-    this.then(
-        Modifier.pointerInput(Unit) {
-            var held = false
-            detectTapGestures(
-                onPress = {
-                    try { tryAwaitRelease() } finally {
-                        if (held) { held = false; onHold(false) }
-                    }
-                },
-                onLongPress = { held = true; onHold(true) },
-                onTap = { offset -> onTap(offset.x < size.width / 2f) },
-                onDoubleTap = { offset -> onDoubleTap(offset.x < size.width / 2f) },
-            )
-        },
-    )
-
-/** Big play button whose shape morphs between circle (paused) and rounded square (playing). */
-@Composable
-internal fun PlayPauseButton(playing: Boolean, buffering: Boolean, onClick: () -> Unit) {
-    val spin = if (buffering) rememberSpin(3_000) else 0f
-    val shape = rememberMorphShape(
-        from = MaterialShapes.Cookie9Sided,
-        to = MaterialShapes.Square,
-        target = if (playing) 1f else 0f,
-        rotateBy = 90f,
-    )
-    val source = remember { MutableInteractionSource() }
-    FilledIconButton(
-        onClick = onClick,
-        interactionSource = source,
-        shape = shape,
-        colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.size(76.dp).pressScale(source, 0.88f).graphicsLayer { rotationZ = spin },
-    ) {
-        if (buffering) {
-            val pause = io.github.shoalapps.swordfish.AppLanguage.translate("Pause")
-            LoadingIndicator(Modifier.size(40.dp).semantics { contentDescription = pause }.graphicsLayer { rotationZ = -spin })
-        } else {
-            AnimatedContent(
-                playing,
-                transitionSpec = { (scaleIn(initialScale = 0.5f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.5f) + fadeOut()) },
-                label = "playIcon",
-            ) {
-                Icon(if (it) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (it) "Pause" else "Play", Modifier.size(36.dp))
-            }
-        }
-    }
-}
-
-@Composable
-internal fun SeekBar(
-    positionMs: Long,
-    durationMs: Long,
-    bufferedMs: Long,
-    segments: List<SbSegment>,
-    chapters: List<io.github.shoalapps.swordfish.player.Chapter>,
-    onSeek: (Long) -> Unit,
-    onDragging: () -> Unit,
-    onScrub: (Long?) -> Unit = {},
-    frames: io.github.shoalapps.swordfish.player.SeekFrames? = null,
-) {
-    var drag by remember { mutableStateOf<Float?>(null) }
-    LaunchedEffect(drag, durationMs) { onScrub(drag?.let { (it * durationMs).toLong() }) }
-    val frac = drag ?: if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-    val bufFrac = if (durationMs > 0) (bufferedMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-    val thumb by animateDpAsState(if (drag != null) 9.dp else 6.dp, label = "thumb")
-    val track by animateDpAsState(if (drag != null) 6.dp else 4.dp, label = "track")
-    val primary = MaterialTheme.colorScheme.primary
-
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-    // What you'd land on, above your finger, like the official player.
-    val dragFrac = drag
-    if (dragFrac != null && durationMs > 0) {
-        val ms = (dragFrac * durationMs).toLong()
-        SeekPreview(
-            frames,
-            ms,
-            chapters.lastOrNull { it.startMs <= ms }?.title,
-            maxPicture = (maxWidth * 0.42f).coerceAtMost(220.dp),
-            // Takes no room of its own, so the bar stays under your finger.
-            modifier = Modifier.layout { measurable, constraints ->
-                val bubble = measurable.measure(Constraints(maxWidth = constraints.maxWidth))
-                val x = (constraints.maxWidth * dragFrac - bubble.width / 2f).toInt()
-                    .coerceIn(0, (constraints.maxWidth - bubble.width).coerceAtLeast(0))
-                layout(constraints.maxWidth, 0) { bubble.place(x, -bubble.height) }
-            },
-        )
-    }
-    Canvas(
-        Modifier
-            .fillMaxWidth()
-            .height(28.dp)
-            .pointerInput(durationMs) {
-                detectHorizontalDragGestures(
-                    onDragStart = { drag = (it.x / size.width).coerceIn(0f, 1f); onDragging() },
-                    onDragEnd = { drag?.let { onSeek((it * durationMs).toLong()) }; drag = null },
-                    onDragCancel = { drag = null },
-                ) { change, _ ->
-                    drag = (change.position.x / size.width).coerceIn(0f, 1f)
-                    onDragging()
-                }
-            }
-            .pointerInput(durationMs) {
-                detectTapGestures { onSeek(((it.x / size.width).coerceIn(0f, 1f) * durationMs).toLong()) }
-            },
-    ) {
-        val h = track.toPx()
-        val y = size.height / 2f - h / 2f
-        val r = CornerRadius(h / 2f)
-        drawRoundRect(Color.White.copy(alpha = 0.25f), Offset(0f, y), Size(size.width, h), r)
-        drawRoundRect(Color.White.copy(alpha = 0.45f), Offset(0f, y), Size(size.width * bufFrac, h), r)
-        if (durationMs > 0) {
-            val durSec = durationMs / 1000f
-            segments.forEach { s ->
-                val color = SbCategories.of(s.category)?.color ?: Color.Green
-                val x0 = (s.startSec.toFloat() / durSec).coerceIn(0f, 1f) * size.width
-                val x1 = (s.endSec.toFloat() / durSec).coerceIn(0f, 1f) * size.width
-                drawRect(color, Offset(x0, y), Size((x1 - x0).coerceAtLeast(2f), h))
-            }
-        }
-        drawRoundRect(primary, Offset(0f, y), Size(size.width * frac, h), r)
-        // Little gaps where chapters start, like the official seek bar.
-        if (durationMs > 0) {
-            chapters.drop(1).forEach { c ->
-                val x = c.startMs.toFloat() / durationMs * size.width
-                drawRect(Color.Black.copy(alpha = 0.6f), Offset(x - 1.5f, y), Size(3f, h))
-            }
-        }
-        drawCircle(primary, thumb.toPx(), Offset(size.width * frac, size.height / 2f))
-    }
-    }
 }
 
 /** YouTube's player settings: a list that slides into each option. */
@@ -1937,11 +1622,11 @@ private fun ResumeSnackbar(vm: PlayerViewModel, wide: Boolean, bottomBarVisible:
     LaunchedEffect(notice) {
         if (notice == null) return@LaunchedEffect
         val result = host.showSnackbar(
-            message = "Resumed at ${formatDuration(notice.second / 1000)}",
+            message = "Resumed at ${formatDuration(notice.positionMs / 1000)}",
             actionLabel = "Start over",
             duration = androidx.compose.material3.SnackbarDuration.Short,
         )
-        if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.startOver(notice.first)
+        if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.startOver(notice.videoId)
         vm.dismissResumeNotice(notice)
     }
     // It is a window of its own and takes every touch on it, so it stays clear of the small player:

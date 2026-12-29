@@ -390,7 +390,7 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                         val link = io.github.shoalapps.swordfish.data.SiteLink.of(e.arguments?.getString("link").orEmpty())
                         LaunchedEffect(Unit) {
                             // One sound at a time.
-                            vm.player.pause()
+                            vm.halt()
                             if (link == null) nav.popBackStack()
                         }
                         if (link != null) io.github.shoalapps.swordfish.ui.screens.SitePlayerScreen(

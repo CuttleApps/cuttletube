@@ -62,7 +62,7 @@ class WatchResumeFlowTest {
         ui { vm.open(video) }
         ready()
         assertTrue("resumed at ${ui { vm.player.currentPosition }}", ui { vm.player.currentPosition } >= position - 500)
-        assertEquals(video.id, ui { vm.resumeNotice }?.first)
+        assertEquals(video.id, ui { vm.resumeNotice }?.videoId)
 
         ui { vm.startOver(video.id) }
         assertEquals(null, saved)
