@@ -20,7 +20,7 @@ fun BreakReminder(vm: PlayerViewModel) {
     val state by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val minutes = vm.breakAfter ?: return
     if (!state.isAtLeast(Lifecycle.State.RESUMED)) return
-    LaunchedEffect(Unit) { vm.player.pause() }
+    LaunchedEffect(Unit) { vm.halt() }
     AlertDialog(
         onDismissRequest = { vm.endBreakReminder(keepWatching = false) },
         icon = { Icon(Icons.Rounded.HourglassBottom, null) },

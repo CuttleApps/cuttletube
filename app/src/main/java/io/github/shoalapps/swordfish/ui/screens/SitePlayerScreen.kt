@@ -88,7 +88,7 @@ import io.github.shoalapps.swordfish.ui.components.openExternal
 import io.github.shoalapps.swordfish.ui.player.SiteActions
 import io.github.shoalapps.swordfish.ui.player.SiteControls
 import io.github.shoalapps.swordfish.ui.player.rememberHtml
-import io.github.shoalapps.swordfish.ui.player.swipeDownToExit
+import io.github.shoalapps.common.player.swipeDownToExit
 import kotlinx.coroutines.delay
 
 /** A video from another site, in that site's own player. Where it lets us, that only shows the picture, and the buttons are ours. */

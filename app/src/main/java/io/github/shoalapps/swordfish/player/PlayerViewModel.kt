@@ -8,11 +8,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
+import io.github.shoalapps.common.player.cast.CastVideo
+import io.github.shoalapps.common.player.cast.Casting
 import io.github.shoalapps.swordfish.AppGraph
 import io.github.shoalapps.swordfish.data.RydVotes
 import io.github.shoalapps.swordfish.data.SbSegment
@@ -205,7 +208,7 @@ class PlayerViewModel : ViewModel() {
     fun saveWatchPosition() {
         val video = current ?: return
         if (loading || completedVideo || player.currentMediaItem?.mediaId != video.id || player.duration <= 0) return
-        store.recordWatchPosition(video.copy(isLive = isLive), player.currentPosition.coerceAtLeast(0), player.duration)
+        store.recordWatchPosition(video.copy(isLive = isLive), hereMs.coerceAtLeast(0), player.duration)
         lastWatchSaveMs = android.os.SystemClock.elapsedRealtime()
     }
 
@@ -297,7 +300,7 @@ class PlayerViewModel : ViewModel() {
             audioTracks = choices
         }
         override fun onIsPlayingChanged(playing: Boolean) {
-            isPlaying = playing
+            if (!onTv) isPlaying = playing
             if (!playing) saveWatchPosition()
         }
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -329,8 +332,41 @@ class PlayerViewModel : ViewModel() {
         override fun onPlayerError(e: PlaybackException) = onPlaybackFailed(e)
     }
 
+    /** Whether the open video is on a TV. This phone's player then waits, and the TV is what the buttons and the clock follow. */
+    val onTv: Boolean get() = Casting.on && current != null && Casting.key == current?.id
+    private val hereMs: Long get() = if (onTv) Casting.remote.positionMs else player.currentPosition
+    private fun goTo(ms: Long) { if (onTv) Casting.remote.seekTo(ms) else player.seekTo(ms) }
+    fun halt() { if (onTv) Casting.remote.pause() else player.pause() }
+
+    /** Hands the open video to the TV, from [startMs]. If it can't go there, it plays on here. */
+    private fun toTv(startMs: Long, again: Boolean = false) {
+        val video = current ?: return
+        if (Casting.key == video.id && !again) return
+        val wanted = player.playWhenReady
+        player.pause()
+        val source = if (usingLocal) AppGraph.offline.local(video.id)?.let { TvStreams.file(it) } else info?.let { TvStreams.of(it, quality, audioTrackId) }
+        if (source != null) Casting.play(video.id, CastVideo(video.title, source, video.channelName, video.thumbnail, isLive), startMs)
+        else {
+            Casting.refuse()
+            // Otherwise the one before would go on over there.
+            Casting.remote.pause()
+            player.playWhenReady = wanted
+        }
+    }
+
     init {
         player.addListener(listener)
+        Casting.onEnded = { if (onTv) onEnded() }
+        viewModelScope.launch {
+            snapshotFlow { Casting.on }.collect { on -> if (on && !loading && error == null) toTv(player.currentPosition) }
+        }
+        viewModelScope.launch {
+            // Back on the phone, paused where the TV had got to.
+            snapshotFlow { Casting.left }.collect { left ->
+                Casting.left = null
+                if (left != null && left.key == current?.id) { isPlaying = false; buffering = false; player.seekTo(left.positionMs) }
+            }
+        }
         // Also keeps autoplay away from a channel hidden after the suggestions loaded.
         viewModelScope.launch {
             store.hiddenChannels.collect { hidden -> related = related.filterNot { hidden.hides(it) } }
@@ -342,7 +378,7 @@ class PlayerViewModel : ViewModel() {
                 if (!usingLocal && !loading && i != null && policyQuality != q) {
                     policyQuality = q
                     if (quality != q) {
-                        val resume = player.currentPosition
+                        val resume = hereMs
                         val wantedPlay = player.playWhenReady
                         quality = q
                         play(i, resume)
@@ -357,7 +393,7 @@ class PlayerViewModel : ViewModel() {
                 // An audio-only copy would take the picture away from a video that's playing.
                 if (!usingLocal && !loading && AppGraph.offline.local(video.id) != null &&
                     AppGraph.offline.videos.value.none { it.video.id == video.id && it.audioOnly }) {
-                    val resume = player.currentPosition.coerceAtLeast(0)
+                    val resume = hereMs.coerceAtLeast(0)
                     val playingNow = player.playWhenReady
                     playLocal(video.id, resume, playingNow)
                     error = null
@@ -367,7 +403,7 @@ class PlayerViewModel : ViewModel() {
         viewModelScope.launch {
             while (true) {
                 // Nothing to track while no video is open (but keep skipping while it plays in the background).
-                if (sheetVisible || player.playWhenReady) tick()
+                if (sheetVisible || player.playWhenReady || onTv) tick()
                 countTime(player.isPlaying)
                 delay(200)
             }
@@ -403,19 +439,21 @@ class PlayerViewModel : ViewModel() {
     fun endBreakReminder(keepWatching: Boolean) {
         breakAfter = null
         sitting.restart()
-        if (keepWatching) player.play()
+        if (keepWatching) { if (onTv) Casting.remote.play() else player.play() }
     }
 
     private fun tick() {
-        if (player.isPlaying && android.os.SystemClock.elapsedRealtime() - lastWatchSaveMs >= 10_000) saveWatchPosition()
-        positionMs = player.currentPosition
-        bufferedMs = player.bufferedPosition
+        val tv = onTv
+        if (tv) { isPlaying = Casting.remote.playing; buffering = Casting.remote.waiting }
+        if (isPlaying && android.os.SystemClock.elapsedRealtime() - lastWatchSaveMs >= 10_000) saveWatchPosition()
+        positionMs = hereMs
+        bufferedMs = if (tv) 0 else player.bufferedPosition
         if (io.github.shoalapps.swordfish.BuildConfig.DEBUG && positionMs / 1000 != lastLoggedSec) {
             lastLoggedSec = positionMs / 1000
             android.util.Log.d("SkipAware", "at ${positionMs / 1000.0}s buffered to ${bufferedMs / 1000.0}s, gate ${SkipAware.gateUs.let { if (it == Long.MAX_VALUE) "none" else (it / 1_000_000.0).toString() }}s, state ${player.playbackState}")
         }
-        if (player.duration > 0) durationMs = player.duration
-        if (player.isPlaying) readyNext()
+        if (player.duration > 0) durationMs = player.duration else if (tv) durationMs = Casting.remote.durationMs
+        if (isPlaying) readyNext()
         if (cues.isNotEmpty()) {
             val text = cues.lastOrNull { positionMs in it.startMs until it.endMs }?.text
             if (text != captionText) captionText = text
@@ -429,7 +467,7 @@ class PlayerViewModel : ViewModel() {
             sleepSecondsLeft = secondsLeft(sleepAtMs, now)
             if (now >= sleepAtMs) {
                 if (upNext != null) cancelUpNext()
-                player.pause()
+                halt()
                 sleepMinutes = 0
             } else player.volume = sleepVolume(sleepAtMs - now)
         } else if (player.volume != 1f) player.volume = 1f // The timer went off, or was cancelled as it faded.
@@ -437,7 +475,7 @@ class PlayerViewModel : ViewModel() {
         askSkip = segments.firstOrNull { at >= it.startSec && at < it.endSec - 0.4 && store.settings.value.skipMode(it.category) == SkipMode.ASK }
         // While wanting to play, not just playing: loading stops at a segment, so the player may be
         // waiting there for the skip.
-        if (!player.playWhenReady) return
+        if (if (tv) !Casting.remote.playing else !player.playWhenReady) return
         repeat = repeat.at(positionMs)
         repeat.loopFrom(positionMs)?.let { restartSection(it); return }
         val pos = positionMs / 1000.0
@@ -464,12 +502,12 @@ class PlayerViewModel : ViewModel() {
         if (dur > 0 && seg.endSec * 1000 >= dur - 1500) {
             // It runs to the end (an outro): that's the end of the video, so finish as if it ended,
             // rather than jumping past the last frame (which YouTube has nothing to send for).
-            player.pause()
+            halt()
             endedAtOutro = true
             val finishedId = current?.id
             onEnded()
             if (current?.id != finishedId) return
-        } else player.seekTo((seg.endSec * 1000).toLong())
+        } else goTo((seg.endSec * 1000).toLong())
         planSkips()
         skipped = seg
         viewModelScope.launch {
@@ -484,7 +522,7 @@ class PlayerViewModel : ViewModel() {
         autoSkippedIds.clear()
         endHandled = false
         completedVideo = false
-        player.seekTo(startMs)
+        goTo(startMs)
         planSkips()
     }
 
@@ -494,7 +532,7 @@ class PlayerViewModel : ViewModel() {
         val again = repeat.loopAtVideoEnd()
         if (again != null && sleepMinutes != -1) {
             restartSection(again)
-            player.play()
+            if (onTv) Casting.remote.play() else player.play()
             return
         }
         endHandled = true
@@ -502,13 +540,13 @@ class PlayerViewModel : ViewModel() {
         current?.let { store.removeWatchPosition(it.id) }
         val s = store.settings.value
         if (sleepMinutes == -1) {
-            player.pause()
+            halt()
             sleepMinutes = 0
             return
         }
         when {
             store.queue.value.isNotEmpty() -> next()
-            s.loopVideo -> { endHandled = false; player.seekTo(0); completedVideo = false; player.play() }
+            s.loopVideo -> { endHandled = false; completedVideo = false; goTo(0); if (onTv) Casting.remote.play() else player.play() }
             s.autoplayNext && sheetVisible && current != null -> autoplayNext()
         }
     }
@@ -547,7 +585,8 @@ class PlayerViewModel : ViewModel() {
         }
     }
 
-    private fun stillEnded() = player.playbackState == Player.STATE_ENDED || endedAtOutro && !player.playWhenReady
+    private fun stillEnded() = if (onTv) Casting.remote.ended || endedAtOutro && !Casting.remote.playing
+        else player.playbackState == Player.STATE_ENDED || endedAtOutro && !player.playWhenReady
 
     /** Counts down to [item], and says whether to go ahead. Nobody has to wait for what they can't see. */
     private suspend fun announce(item: VideoItem): Boolean {
@@ -577,7 +616,7 @@ class PlayerViewModel : ViewModel() {
 
     fun undoSkip() {
         val seg = skipped ?: return
-        player.seekTo((seg.startSec * 1000).toLong())
+        goTo((seg.startSec * 1000).toLong())
         skipped = null
     }
 
@@ -594,7 +633,7 @@ class PlayerViewModel : ViewModel() {
             else if (completedVideo || player.playbackState == Player.STATE_ENDED) {
                 store.removeWatchPosition(item.id)
                 seekTo(0)
-                player.play()
+                if (onTv) Casting.remote.play() else player.play()
             }
             return
         }
@@ -678,6 +717,8 @@ class PlayerViewModel : ViewModel() {
      * The first time that happens, fetch fresh links and carry on from the same spot.
      */
     private fun onPlaybackFailed(e: PlaybackException) {
+        // The TV has it; the phone's copy is only waiting.
+        if (onTv) return
         val localId = current?.id
         if (!usingLocal && localId != null && AppGraph.offline.local(localId) != null) {
             playLocal(localId, player.currentPosition.coerceAtLeast(0), player.playWhenReady)
@@ -777,7 +818,7 @@ class PlayerViewModel : ViewModel() {
         stalls.clear()
         policyQuality = lower
         quality = lower
-        play(i, player.currentPosition)
+        play(i, hereMs)
     }
 
     /** The video whose follow-up has been looked up already. */
@@ -992,9 +1033,11 @@ class PlayerViewModel : ViewModel() {
         player.setPlaybackSpeed(speed)
         showPicture()
         player.prepare()
-        player.playWhenReady = !pausedEarly
+        player.playWhenReady = !pausedEarly && !onTv
         pausedEarly = false
         planSkips()
+        // Also after choosing another quality or language.
+        if (Casting.on) toTv(startMs, again = true)
     }
 
     private fun playLocal(id: String, startMs: Long, playWhenReady: Boolean) {
@@ -1012,8 +1055,9 @@ class PlayerViewModel : ViewModel() {
         player.setPlaybackSpeed(speed)
         showPicture()
         player.prepare()
-        player.playWhenReady = playWhenReady && !pausedEarly
+        player.playWhenReady = playWhenReady && !pausedEarly && !onTv
         pausedEarly = false
+        if (Casting.on) toTv(startMs)
     }
 
     private var lastLoggedSec = -1L
@@ -1065,7 +1109,7 @@ class PlayerViewModel : ViewModel() {
         // The picture stays covered by the thumbnail until there's a new one.
         if (listening) firstFrame = false
         if (playing?.hls != null) return showPicture()
-        play(i, player.currentPosition)
+        play(i, hereMs)
         player.playWhenReady = wantedPlay
     }
 
@@ -1090,7 +1134,7 @@ class PlayerViewModel : ViewModel() {
         listening = false
         quality = if (io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) q.coerceAtMost(720) else q
         if (playing?.hls != null) { showPicture(); return limitQuality(player.currentTracks) }
-        info?.let { play(it, player.currentPosition) }
+        info?.let { play(it, hereMs) }
     }
 
     fun changeAudioTrack(id: String) {
@@ -1107,7 +1151,7 @@ class PlayerViewModel : ViewModel() {
             return
         }
         val stream = info ?: return
-        val position = player.currentPosition
+        val position = hereMs
         val keepPlaying = player.playWhenReady
         audioTrackId = id
         play(stream, position)
@@ -1157,13 +1201,13 @@ class PlayerViewModel : ViewModel() {
     }
 
     fun setRepeatStart() {
-        if (canRepeat) repeat = repeat.withStart(player.currentPosition)
+        if (canRepeat) repeat = repeat.withStart(hereMs)
     }
 
     /** Returns false if here is before the start, or too close to it. */
     fun setRepeatEnd(): Boolean {
         if (!canRepeat) return false
-        repeat = repeat.withEnd(player.currentPosition) ?: return false
+        repeat = repeat.withEnd(hereMs) ?: return false
         return true
     }
 
@@ -1192,6 +1236,7 @@ class PlayerViewModel : ViewModel() {
 
     /** Double speed while a finger is held on the video, then back to your own speed. Returns whether it's on. */
     fun holdFast(on: Boolean): Boolean {
+        if (onTv) return Casting.remote.hold(on)
         val fast = on && player.isPlaying && !isLive
         player.setPlaybackSpeed(if (fast) 2f else speed)
         return fast
@@ -1216,6 +1261,11 @@ class PlayerViewModel : ViewModel() {
         if (loading) { pausedEarly = !pausedEarly; return }
         if (upNext != null) cancelUpNext()
         endHandled = false
+        if (onTv) {
+            completedVideo = false
+            endedAtOutro = false
+            return Casting.remote.toggle()
+        }
         if (player.playbackState == Player.STATE_ENDED || completedVideo) {
             player.seekTo(0)
             completedVideo = false
@@ -1223,8 +1273,8 @@ class PlayerViewModel : ViewModel() {
         if (player.isPlaying || buffering) player.pause() else player.play()
     }
 
-    fun seekBy(ms: Long) = seekTo((player.currentPosition + ms).coerceAtLeast(0))
-    fun seekTo(ms: Long) { if (upNext != null) cancelUpNext(); endHandled = false; completedVideo = false; repeat = repeat.seekedTo(ms); player.seekTo(ms) }
+    fun seekBy(ms: Long) = seekTo((hereMs + ms).coerceAtLeast(0))
+    fun seekTo(ms: Long) { if (upNext != null) cancelUpNext(); endHandled = false; completedVideo = false; repeat = repeat.seekedTo(ms); goTo(ms) }
 
     fun showSheet(target: Float) {
         sheetVisible = true
@@ -1239,6 +1289,8 @@ class PlayerViewModel : ViewModel() {
 
     fun close() {
         saveWatchPosition()
+        // Closing the video closes it on the TV too.
+        if (onTv) Casting.leave()
         resumeNotice = null
         stopNext()
         loadJob?.cancel()
