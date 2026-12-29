@@ -1,5 +1,9 @@
 [
   {
+    "title": "A better small window",
+    "body": "Picture-in-picture now takes the shape of the video, so tall videos have no black sides. If background play is off, turning the screen off pauses it. The screen also stays on while a video is still loading."
+  },
+  {
     "title": "Play on your TV",
     "body": "Tap the TV button on a video to send it to a Google Cast or AirPlay TV on your Wi-Fi. Your phone becomes the remote, and up next carries on over there. Copy-protected Vimeo videos can't be sent."
   },

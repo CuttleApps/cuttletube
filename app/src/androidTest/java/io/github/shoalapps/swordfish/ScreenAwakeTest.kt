@@ -28,4 +28,29 @@ class ScreenAwakeTest : TubeTest() {
         compose.waitUntil(5_000) { compose.runOnUiThread { !keepsScreenOn() } }
         compose.runOnUiThread { PlayerHolder.player.repeatMode = Player.REPEAT_MODE_OFF }
     }
+
+    @Test fun loadingKeepsScreenAwakeToo() {
+        compose.runOnUiThread {
+            PlayerHolder.player.apply {
+                // Never gets anything to play, so it stays at loading.
+                setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory { StuckSource() }
+                    .createMediaSource(androidx.media3.common.MediaItem.fromUri("stuck://video")))
+                prepare()
+                play()
+            }
+        }
+        compose.waitUntil(10_000) { compose.runOnUiThread { !PlayerHolder.player.isPlaying && keepsScreenOn() } }
+        compose.runOnUiThread { PlayerHolder.player.stop() }
+        compose.waitUntil(5_000) { compose.runOnUiThread { !keepsScreenOn() } }
+    }
+
+    private class StuckSource : androidx.media3.datasource.BaseDataSource(true) {
+        override fun open(dataSpec: androidx.media3.datasource.DataSpec): Long {
+            try { Thread.sleep(60_000) } catch (_: InterruptedException) { throw java.io.InterruptedIOException() }
+            throw java.io.IOException("Still nothing")
+        }
+        override fun read(buffer: ByteArray, offset: Int, length: Int) = -1
+        override fun getUri(): android.net.Uri? = null
+        override fun close() = Unit
+    }
 }

@@ -77,10 +77,10 @@ class MainActivity : ComponentActivity() {
         // Android 12+: slide into picture-in-picture automatically when leaving mid-video.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             lifecycleScope.launch {
-                snapshotFlow { playerVm.isPlaying && playerVm.sheetVisible }.collect { playing ->
+                snapshotFlow { (playerVm.isPlaying && playerVm.sheetVisible) to pipShape(playerVm.aspect) }.collect { (playing, shape) ->
                     setPictureInPictureParams(
                         PictureInPictureParams.Builder()
-                            .setAspectRatio(Rational(16, 9))
+                            .setAspectRatio(shape)
                             .setAutoEnterEnabled(playing && AppGraph.store.settings.value.autoPip)
                             .setSeamlessResizeEnabled(true)
                             .build(),
@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S &&
             playerVm.isPlaying && playerVm.sheetVisible && AppGraph.store.settings.value.autoPip
         ) {
-            enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build())
+            enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(pipShape(playerVm.aspect)).build())
         }
     }
 
@@ -141,7 +141,9 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         // The widget shows your last video.
         lifecycleScope.launch { io.github.shoalapps.swordfish.widget.refreshWidget(this@MainActivity) }
-        if (!AppGraph.store.settings.value.backgroundPlay && !isInPictureInPictureMode) {
+        // A small window can't be seen once the screen is off, so then it counts as the background too.
+        val seen = isInPictureInPictureMode && getSystemService(android.os.PowerManager::class.java).isInteractive
+        if (!AppGraph.store.settings.value.backgroundPlay && !seen) {
             playerVm.player.pause()
         }
     }
@@ -188,3 +190,6 @@ class MainActivity : ComponentActivity() {
         } ?: openSiteVideo(url)
     }
 }
+
+/** The small window takes the video's own shape, within what Android accepts. */
+internal fun pipShape(aspect: Float) = Rational((aspect.takeIf { it > 0 && it.isFinite() } ?: (16f / 9)).coerceIn(.42f, 2.38f).times(1000).toInt(), 1000)
