@@ -813,5 +813,20 @@
   "Open in browser": "Im Browser öffnen",
   "This video couldn't be opened. Check your connection, then try again.": "Dieses Video konnte nicht geöffnet werden. Prüfe die Verbindung und versuche es erneut.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Dieses Video braucht den Player der Website, der Werbung zeigen kann. Downloads, Anhören und die Warteschlange funktionieren damit nicht.",
-  "Open this link": "Diesen Link öffnen"
+  "Open this link": "Diesen Link öffnen",
+  "Sound cutting out?": "Setzt der Ton aus?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "Seit dem Öffnen der App hat nichts den Ton unterbrochen. Wenn er aussetzt, sieh wieder hier nach.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "Was den Ton unterbrochen hat, Neuestes zuerst. Das bleibt auf deinem Handy, außer du kopierst es.",
+  "Paused by the headphones, notification or another control": "Pausiert durch Kopfhörer, Benachrichtigung oder eine andere Steuerung",
+  "Played by the headphones, notification or another control": "Gestartet durch Kopfhörer, Benachrichtigung oder eine andere Steuerung",
+  "Another app took over the sound": "Eine andere App hat den Ton übernommen",
+  "Paused because the headphones disconnected": "Pausiert, weil die Kopfhörer getrennt wurden",
+  "Waited for more of the video to load": "Auf das Laden des weiteren Videos gewartet",
+  "The phone couldn't send the sound in time": "Das Handy konnte den Ton nicht rechtzeitig senden",
+  "The sound output started again": "Die Tonausgabe wurde neu gestartet",
+  "The sound output failed": "Die Tonausgabe ist fehlgeschlagen",
+  "Headphones or a speaker connected": "Kopfhörer oder Lautsprecher verbunden",
+  "Headphones or a speaker disconnected": "Kopfhörer oder Lautsprecher getrennt",
+  "This video can't be played here.": "Dieses Video kann hier nicht abgespielt werden.",
+  "Couldn't reach Vimeo. Try again.": "Vimeo ist nicht erreichbar. Versuche es erneut."
 }

@@ -2,7 +2,10 @@ package io.github.shoalapps.swordfish.data
 
 import io.github.shoalapps.swordfish.Addresses
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -16,6 +19,8 @@ import okhttp3.Request
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.ServiceList
+import org.schabi.newpipe.extractor.stream.Description
+import org.schabi.newpipe.extractor.stream.Frameset
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.extractor.stream.SubtitlesStream
@@ -28,7 +33,26 @@ class VimeoOnly(val title: String = "", val by: String = "") : Exception("This v
  * copy-protected, behind a password or kept to certain sites goes to Vimeo's player, which knows what to do with it.
  */
 object Vimeo {
-    suspend fun stream(http: OkHttpClient, link: SiteLink): StreamInfo = withContext(Dispatchers.IO) {
+    suspend fun stream(http: OkHttpClient, link: SiteLink): StreamInfo = coroutineScope {
+        // The words under the video come from elsewhere, and aren't worth waiting long for.
+        val details = async { withTimeoutOrNull(2_500) { VimeoCreators.details(http, link) } }
+        try {
+            val info = settings(http, link)
+            details.await()?.let { info.add(it) }
+            info
+        } finally {
+            details.cancel()
+        }
+    }
+
+    private fun StreamInfo.add(details: VimeoDetails) {
+        description = Description(details.description, Description.Type.HTML)
+        textualUploadDate = details.video.uploaded
+        viewCount = details.video.views
+        likeCount = details.likes
+    }
+
+    private suspend fun settings(http: OkHttpClient, link: SiteLink): StreamInfo = withContext(Dispatchers.IO) {
         // Vimeo asks which site its player is on.
         val request = Request.Builder().url(link.player).header("Referer", Addresses.WEBSITE).build()
         http.newCall(request).execute().use { answer ->
@@ -59,13 +83,14 @@ object Vimeo {
         return StreamInfo(ServiceList.YouTube.serviceId, link.page, link.page, StreamType.VIDEO_STREAM, link.videoId, title, 0).apply {
             uploaderName = by
             // Blank unless told otherwise, which would look like a channel to open and follow.
-            uploaderUrl = null
+            uploaderUrl = (video.obj("owner")["id"] as? JsonPrimitive)?.longOrNull?.let(VimeoCreators::pageOf)
             uploaderAvatars = images(video.obj("owner").text("img_2x") ?: video.obj("owner").text("img"), 60)
             thumbnails = images(video.text("thumbnail_url"), 720)
             duration = (video["duration"] as? JsonPrimitive)?.longOrNull ?: 0
             viewCount = -1
             likeCount = -1
             hlsUrl = address
+            previewFrames = listOfNotNull(seekPictures(request.obj("thumb_preview"), duration))
             subtitles = (request["text_tracks"] as? JsonArray).orEmpty().mapNotNull { track ->
                 val o = track as? JsonObject ?: return@mapNotNull null
                 val url = o.text("url")?.takeIf { it.startsWith("https://") } ?: return@mapNotNull null
@@ -76,6 +101,18 @@ object Vimeo {
                 }.getOrNull()
             }
         }
+    }
+
+    /** One image with a picture for every so many seconds, laid out in rows. */
+    private fun seekPictures(sheet: JsonObject, seconds: Long): Frameset? {
+        fun number(name: String) = (sheet[name] as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 }
+        val url = sheet.text("url")?.takeIf { it.startsWith("https://") } ?: return null
+        val width = number("frame_width") ?: return null
+        val height = number("frame_height") ?: return null
+        val count = number("frames") ?: return null
+        val columns = number("columns") ?: return null
+        val every = (seconds * 1000 / count).toInt().takeIf { it > 0 } ?: return null
+        return Frameset(listOf(url), width, height, count, every, columns, (count + columns - 1) / columns)
     }
 
     private val start = Regex("""playerConfig\s*=\s*(?=\{)""")

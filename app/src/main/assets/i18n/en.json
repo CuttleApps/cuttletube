@@ -848,5 +848,20 @@
   "Open in browser": "Open in browser",
   "This video couldn't be opened. Check your connection, then try again.": "This video couldn't be opened. Check your connection, then try again.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.",
-  "Open this link": "Open this link"
+  "Open this link": "Open this link",
+  "Sound cutting out?": "Sound cutting out?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "What interrupted the sound, newest first. This stays on your phone unless you copy it.",
+  "Paused by the headphones, notification or another control": "Paused by the headphones, notification or another control",
+  "Played by the headphones, notification or another control": "Played by the headphones, notification or another control",
+  "Another app took over the sound": "Another app took over the sound",
+  "Paused because the headphones disconnected": "Paused because the headphones disconnected",
+  "Waited for more of the video to load": "Waited for more of the video to load",
+  "The phone couldn't send the sound in time": "The phone couldn't send the sound in time",
+  "The sound output started again": "The sound output started again",
+  "The sound output failed": "The sound output failed",
+  "Headphones or a speaker connected": "Headphones or a speaker connected",
+  "Headphones or a speaker disconnected": "Headphones or a speaker disconnected",
+  "This video can't be played here.": "This video can't be played here.",
+  "Couldn't reach Vimeo. Try again.": "Couldn't reach Vimeo. Try again."
 }

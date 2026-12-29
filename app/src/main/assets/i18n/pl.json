@@ -464,5 +464,20 @@
   "Open in browser": "Otwórz w przeglądarce",
   "This video couldn't be opened. Check your connection, then try again.": "Nie udało się otworzyć tego filmu. Sprawdź połączenie i spróbuj ponownie.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Ten film wymaga odtwarzacza samej witryny, który może wyświetlać reklamy. Pobieranie, Słuchaj i kolejka z nim nie działają.",
-  "Open this link": "Otwórz ten link"
+  "Open this link": "Otwórz ten link",
+  "Sound cutting out?": "Dźwięk się przerywa?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "Nic nie przerwało dźwięku od otwarcia aplikacji. Jeśli się przerwie, zajrzyj tu ponownie.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "Co przerwało dźwięk, od najnowszych. Zostaje to na telefonie, chyba że to skopiujesz.",
+  "Paused by the headphones, notification or another control": "Wstrzymane przez słuchawki, powiadomienie lub inny element sterujący",
+  "Played by the headphones, notification or another control": "Odtworzone przez słuchawki, powiadomienie lub inny element sterujący",
+  "Another app took over the sound": "Inna aplikacja przejęła dźwięk",
+  "Paused because the headphones disconnected": "Wstrzymane, bo słuchawki się rozłączyły",
+  "Waited for more of the video to load": "Czekano na wczytanie dalszej części filmu",
+  "The phone couldn't send the sound in time": "Telefon nie zdążył wysłać dźwięku na czas",
+  "The sound output started again": "Wyjście dźwięku uruchomiło się ponownie",
+  "The sound output failed": "Wyjście dźwięku zawiodło",
+  "Headphones or a speaker connected": "Podłączono słuchawki lub głośnik",
+  "Headphones or a speaker disconnected": "Odłączono słuchawki lub głośnik",
+  "This video can't be played here.": "Tego filmu nie można tu odtworzyć.",
+  "Couldn't reach Vimeo. Try again.": "Nie można połączyć się z Vimeo. Spróbuj ponownie."
 }

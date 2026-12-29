@@ -406,6 +406,18 @@ def main():
         shot(f"site_{site.lower()}")
         check_text(site, site)
         note(f"[check] {site}: {colours(0.12, 0.33)} shades where the player is")
+        # Our own buttons over it, once the video has answered. They hide while it plays, so one tap in the
+        # middle brings them up, and the next is on Pause, which keeps them up to be looked at.
+        time.sleep(12)
+        shot(f"site_{site.lower()}_playing")
+        middle = f"shell input tap {W // 2} {int(H * 0.222)}"
+        adb(middle)
+        time.sleep(0.5)
+        adb(middle)
+        time.sleep(2)
+        shot(f"site_{site.lower()}_ours")
+        check_text(f"{site} buttons", "Back 10 seconds", "can't be played here")
+        note(adb(f"logcat -d -t {since} | grep -a 'SitePlayer' | cut -c1-200 | tail -4"))
         # What the player's own page said, for when it stays blank.
         note(adb(f"logcat -d -t {since} | grep -a 'chromium' | cut -c1-300 | tail -8"))
         back()

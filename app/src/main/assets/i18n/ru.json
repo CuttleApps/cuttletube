@@ -773,5 +773,20 @@
   "Open in browser": "Открыть в браузере",
   "This video couldn't be opened. Check your connection, then try again.": "Не удалось открыть это видео. Проверьте подключение и попробуйте ещё раз.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Этому видео нужен собственный проигрыватель сайта, который может показывать рекламу. Загрузки, режим «Слушать» и очередь с ним не работают.",
-  "Open this link": "Открыть эту ссылку"
+  "Open this link": "Открыть эту ссылку",
+  "Sound cutting out?": "Звук прерывается?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "С момента открытия приложения звук ничто не прерывало. Если он прервётся, загляните сюда снова.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "Что прерывало звук, сначала новое. Это остаётся на телефоне, если вы не скопируете.",
+  "Paused by the headphones, notification or another control": "Пауза с наушников, из уведомления или другим управлением",
+  "Played by the headphones, notification or another control": "Воспроизведение с наушников, из уведомления или другим управлением",
+  "Another app took over the sound": "Звук перехватило другое приложение",
+  "Paused because the headphones disconnected": "Пауза, потому что наушники отключились",
+  "Waited for more of the video to load": "Ожидание загрузки видео",
+  "The phone couldn't send the sound in time": "Телефон не успел вовремя передать звук",
+  "The sound output started again": "Вывод звука запустился заново",
+  "The sound output failed": "Сбой вывода звука",
+  "Headphones or a speaker connected": "Наушники или колонка подключены",
+  "Headphones or a speaker disconnected": "Наушники или колонка отключены",
+  "This video can't be played here.": "Это видео нельзя воспроизвести здесь.",
+  "Couldn't reach Vimeo. Try again.": "Не удалось связаться с Vimeo. Повторите попытку."
 }

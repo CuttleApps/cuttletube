@@ -91,9 +91,9 @@ data class Backup(
                     it.copy(defaultSpeed = it.defaultSpeed.takeIf { s -> s in 0.25f..4f } ?: 1f, autoDownloadCount = it.autoDownloadCount.coerceIn(0, 50),
                         channelSpeeds = it.channelSpeeds.filterValues { s -> s in 0.25f..4f })
                 },
-                subs = root.each<Sub>("subs").filter { youtubeChannel(it.url) }.map { it.copy(avatar = picture(it.avatar)) },
+                subs = root.each<Sub>("subs").filter { youtubeChannel(it.url) || VimeoCreators.has(it.url) }.map { it.copy(avatar = if (VimeoCreators.has(it.url)) vimeoPicture(it.avatar) else picture(it.avatar)) },
                 groups = root.each<SubGroup>("groups").filter { it.id.isNotBlank() && it.name.isNotBlank() }.distinctBy { it.id },
-                hidden = root.each<HiddenChannel>("hidden").filter { youtubeChannel(it.url) },
+                hidden = root.each<HiddenChannel>("hidden").filter { youtubeChannel(it.url) || VimeoCreators.has(it.url) },
                 playlists = root.each<LocalPlaylist>("playlists").filter { it.name.isNotBlank() }
                     .map { p -> p.copy(items = p.items.mapNotNull(::video).distinctBy { it.id }) },
                 history = root.each<VideoItem>("history").mapNotNull(::video),
@@ -121,8 +121,7 @@ data class Backup(
 
         private fun vimeo(v: VideoItem): VideoItem? {
             val link = SiteLink.of(v.url)?.takeIf { it.site == OtherSite.VIMEO && it.videoId == v.id } ?: return null
-            fun picture(url: String?) = url?.takeIf(vimeoImage::matches)
-            return v.copy(url = link.page, thumbnail = picture(v.thumbnail), channelUrl = null, channelAvatar = picture(v.channelAvatar))
+            return v.copy(url = link.page, thumbnail = vimeoPicture(v.thumbnail), channelUrl = v.channelUrl?.takeIf(VimeoCreators::has), channelAvatar = vimeoPicture(v.channelAvatar))
         }
 
         private val vimeoId = Regex("vimeo-[0-9]{5,12}")
@@ -130,6 +129,7 @@ data class Backup(
         private val channel = Regex("""https?://(www\.|m\.)?youtube\.com/(@|channel/|c/|user/)\S+""", RegexOption.IGNORE_CASE)
         private val image = Regex("""https://([\w-]+\.)*(ytimg\.com|ggpht\.com|googleusercontent\.com)/\S*""", RegexOption.IGNORE_CASE)
         private fun youtubeChannel(url: String) = channel.matches(url)
+        private fun vimeoPicture(url: String?) = url?.takeIf(vimeoImage::matches)
         private fun picture(url: String?) = url?.takeIf(image::matches)
     }
 }

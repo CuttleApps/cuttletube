@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
+import coil3.size.Dimension
+import coil3.size.Precision
 import coil3.size.Size
 import coil3.toBitmap
 import io.github.shoalapps.swordfish.data.formatDuration
@@ -48,8 +50,8 @@ internal fun SeekPreview(frames: SeekFrames?, ms: Long, chapter: String?, maxPic
         if (frames != null) {
             val quick = frames.quick.at(ms)
             val sharp = frames.sharp.at(ms)
-            val quickSheet = rememberSheet(quick.sheet)
-            val sharpSheet = rememberSheet(sharp.sheet)
+            val quickSheet = rememberSheet(quick)
+            val sharpSheet = rememberSheet(sharp)
             // The longer side is the same for wide and upright videos.
             val longer = maxOf(sharp.width, sharp.height).toFloat()
             val shape = RoundedCornerShape(8.dp)
@@ -62,8 +64,8 @@ internal fun SeekPreview(frames: SeekFrames?, ms: Long, chapter: String?, maxPic
                     .border(1.dp, Color.White.copy(alpha = 0.7f), shape),
             ) {
                 val (sheet, frame) = when {
-                    sharpSheet != null && sharp.fits(sharpSheet) -> sharpSheet to sharp
-                    quickSheet != null && quick.fits(quickSheet) -> quickSheet to quick
+                    sharpSheet != null && sharp.on(sharpSheet).fits(sharpSheet) -> sharpSheet to sharp.on(sharpSheet)
+                    quickSheet != null && quick.on(quickSheet).fits(quickSheet) -> quickSheet to quick.on(quickSheet)
                     else -> return@Canvas
                 }
                 drawImage(
@@ -94,13 +96,25 @@ internal fun SeekPreview(frames: SeekFrames?, ms: Long, chapter: String?, maxPic
 /** The last sheet can be shorter than the others. */
 private fun SeekFrame.fits(sheet: ImageBitmap) = left + width <= sheet.width && top + height <= sheet.height
 
-/** A sheet at its own size, so the positions in it hold. Null until it arrives, or if it never does. */
+/** Where the picture is on [sheet], which may have been loaded smaller than it is. */
+private fun SeekFrame.on(sheet: ImageBitmap): SeekFrame {
+    if (sheetWidth == 0) return this
+    val by = sheet.width.toDouble() / sheetWidth
+    return copy(left = (left * by).toInt(), top = (top * by).toInt(), width = (width * by).toInt(), height = (height * by).toInt())
+}
+
+/** The widest a sheet is loaded when it's too large to load as it is. */
+private const val SHEET_WIDTH = 2_048
+
+/** A sheet at its own size where possible, so the positions in it hold. Null until it arrives, or if it never does. */
 @Composable
-private fun rememberSheet(url: String): ImageBitmap? {
+private fun rememberSheet(frame: SeekFrame): ImageBitmap? {
     val context = LocalContext.current
+    val url = frame.sheet
     var sheet by remember(url) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(url) {
-        val request = ImageRequest.Builder(context).data(url).size(Size.ORIGINAL).build()
+        val request = ImageRequest.Builder(context).data(url).size(if (frame.sheetWidth > 0) Size(Dimension(SHEET_WIDTH), Dimension.Undefined) else Size.ORIGINAL)
+            .precision(Precision.EXACT).build()
         sheet = SingletonImageLoader.get(context).execute(request).image?.toBitmap()?.asImageBitmap()
     }
     return sheet

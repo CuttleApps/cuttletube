@@ -775,5 +775,20 @@
   "Open in browser": "Tarayıcıda aç",
   "This video couldn't be opened. Check your connection, then try again.": "Bu video açılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Bu video, reklam gösterebilen sitenin kendi oynatıcısını gerektiriyor. İndirmeler, Dinle ve sıra bununla çalışmaz.",
-  "Open this link": "Bu bağlantıyı aç"
+  "Open this link": "Bu bağlantıyı aç",
+  "Sound cutting out?": "Ses kesiliyor mu?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "Uygulama açıldığından beri sesi kesen bir şey olmadı. Kesilirse buraya yeniden bakın.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "Sesi kesenler, en yeniden eskiye. Kopyalamadığınız sürece telefonunuzda kalır.",
+  "Paused by the headphones, notification or another control": "Kulaklık, bildirim veya başka bir denetim duraklattı",
+  "Played by the headphones, notification or another control": "Kulaklık, bildirim veya başka bir denetim oynattı",
+  "Another app took over the sound": "Sesi başka bir uygulama devraldı",
+  "Paused because the headphones disconnected": "Kulaklığın bağlantısı kesildiği için duraklatıldı",
+  "Waited for more of the video to load": "Videonun devamının yüklenmesi beklendi",
+  "The phone couldn't send the sound in time": "Telefon sesi zamanında gönderemedi",
+  "The sound output started again": "Ses çıkışı yeniden başladı",
+  "The sound output failed": "Ses çıkışı başarısız oldu",
+  "Headphones or a speaker connected": "Kulaklık veya hoparlör bağlandı",
+  "Headphones or a speaker disconnected": "Kulaklık veya hoparlör bağlantısı kesildi",
+  "This video can't be played here.": "Bu video burada oynatılamıyor.",
+  "Couldn't reach Vimeo. Try again.": "Vimeo'ya ulaşılamadı. Tekrar deneyin."
 }

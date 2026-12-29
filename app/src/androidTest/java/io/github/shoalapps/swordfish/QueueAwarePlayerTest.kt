@@ -5,6 +5,8 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.shoalapps.swordfish.player.Interruption
+import io.github.shoalapps.swordfish.player.Interruptions
 import io.github.shoalapps.swordfish.player.QueueAwarePlayer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -46,6 +48,23 @@ class QueueAwarePlayerTest {
         commands.lastOrNull()?.let { assertTrue(it.contains(Player.COMMAND_SEEK_TO_NEXT)) }
         instrumentation.runOnMainSync {
             player.removeListener(listener)
+            real.release()
+        }
+    }
+
+    /** Headphones shared with a computer can pause and play by themselves, and that has to show. */
+    @Test fun pausesFromHeadphonesAreNoted() {
+        instrumentation.runOnMainSync {
+            val real = ExoPlayer.Builder(instrumentation.targetContext).build()
+            val player = QueueAwarePlayer(real) {}
+            Interruptions.log.entries.clear()
+            real.play()
+            assertTrue("the app's own buttons aren't an interruption", Interruptions.log.entries.isEmpty())
+            player.pause()
+            player.pause()
+            player.play()
+            assertEquals(listOf(Interruption.PLAYED_ELSEWHERE, Interruption.PAUSED_ELSEWHERE), Interruptions.log.entries.map { it.what })
+            Interruptions.log.entries.clear()
             real.release()
         }
     }

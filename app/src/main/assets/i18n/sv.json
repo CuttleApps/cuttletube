@@ -791,5 +791,20 @@
   "Open in browser": "Öppna i webbläsaren",
   "This video couldn't be opened. Check your connection, then try again.": "Videon kunde inte öppnas. Kontrollera anslutningen och försök igen.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Den här videon behöver webbplatsens egen spelare, som kan visa annonser. Nedladdningar, Lyssna och kön fungerar inte med den.",
-  "Open this link": "Öppna den här länken"
+  "Open this link": "Öppna den här länken",
+  "Sound cutting out?": "Bryts ljudet?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "Inget har avbrutit ljudet sedan appen öppnades. Titta här igen om det bryts.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "Vad som avbröt ljudet, nyast först. Det stannar i telefonen om du inte kopierar det.",
+  "Paused by the headphones, notification or another control": "Pausat av hörlurarna, aviseringen eller en annan kontroll",
+  "Played by the headphones, notification or another control": "Uppspelat av hörlurarna, aviseringen eller en annan kontroll",
+  "Another app took over the sound": "En annan app tog över ljudet",
+  "Paused because the headphones disconnected": "Pausat eftersom hörlurarna kopplades från",
+  "Waited for more of the video to load": "Väntade på att mer av videon skulle läsas in",
+  "The phone couldn't send the sound in time": "Telefonen hann inte skicka ljudet i tid",
+  "The sound output started again": "Ljudutgången startade om",
+  "The sound output failed": "Ljudutgången misslyckades",
+  "Headphones or a speaker connected": "Hörlurar eller högtalare anslutna",
+  "Headphones or a speaker disconnected": "Hörlurar eller högtalare frånkopplade",
+  "This video can't be played here.": "Den här videon kan inte spelas upp här.",
+  "Couldn't reach Vimeo. Try again.": "Det gick inte att nå Vimeo. Försök igen."
 }

@@ -148,7 +148,16 @@ class ChannelScreenTest {
         compose.onNodeWithText("Add to group").performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("groupName")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("groupName").performTextInput("Animals")
-        compose.onNodeWithText("Save").performClick()
+        // The keyboard pushes the sheet up as it opens, and a tap aimed before that misses.
+        val save = compose.onNodeWithText("Save")
+        var last = save.fetchSemanticsNode().boundsInWindow
+        var since = System.currentTimeMillis()
+        compose.waitUntil(10_000) {
+            val now = save.fetchSemanticsNode().boundsInWindow
+            if (now != last) { last = now; since = System.currentTimeMillis() }
+            System.currentTimeMillis() - since > 500
+        }
+        save.performClick()
         compose.waitUntil(10_000) { AppGraph.store.subGroups.value.isNotEmpty() }
         assertTrue(AppGraph.store.subGroups.value.single().has(url))
 

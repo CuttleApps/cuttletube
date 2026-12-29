@@ -3,6 +3,7 @@ package io.github.shoalapps.swordfish.ui
 import android.content.Context
 import java.net.URI
 import io.github.shoalapps.swordfish.data.SiteLink
+import io.github.shoalapps.swordfish.data.VimeoCreators
 import io.github.shoalapps.swordfish.data.playlistIdOf
 import io.github.shoalapps.swordfish.ui.components.openExternal
 
@@ -33,7 +34,7 @@ object Links {
 
     fun isChannel(url: String): Boolean {
         val path = youtubeUri(url)?.path.orEmpty()
-        return path.startsWith("/@") || listOf("/channel/", "/c/", "/user/").any(path::startsWith)
+        return VimeoCreators.nameIn(url) != null || path.startsWith("/@") || listOf("/channel/", "/c/", "/user/").any(path::startsWith)
     }
 
     /** The id in a link to a playlist's own page. A video playing from a playlist is still a video link. */

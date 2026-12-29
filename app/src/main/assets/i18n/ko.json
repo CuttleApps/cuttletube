@@ -761,5 +761,20 @@
   "Open in browser": "브라우저에서 열기",
   "This video couldn't be opened. Check your connection, then try again.": "이 동영상을 열 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "이 동영상은 사이트 자체 플레이어가 필요하며 광고가 표시될 수 있습니다. 다운로드, 듣기, 재생목록 대기열은 사용할 수 없습니다.",
-  "Open this link": "이 링크 열기"
+  "Open this link": "이 링크 열기",
+  "Sound cutting out?": "소리가 끊기나요?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "앱을 연 뒤로 소리를 끊은 것이 없습니다. 소리가 끊기면 여기를 다시 확인하세요.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "소리를 끊은 원인, 최신순. 복사하지 않는 한 휴대전화에만 남습니다.",
+  "Paused by the headphones, notification or another control": "헤드폰, 알림 또는 다른 컨트롤로 일시중지됨",
+  "Played by the headphones, notification or another control": "헤드폰, 알림 또는 다른 컨트롤로 재생됨",
+  "Another app took over the sound": "다른 앱이 소리를 사용함",
+  "Paused because the headphones disconnected": "헤드폰 연결이 끊겨 일시중지됨",
+  "Waited for more of the video to load": "동영상을 더 불러오기를 기다림",
+  "The phone couldn't send the sound in time": "휴대전화가 소리를 제때 보내지 못함",
+  "The sound output started again": "소리 출력이 다시 시작됨",
+  "The sound output failed": "소리 출력에 실패함",
+  "Headphones or a speaker connected": "헤드폰 또는 스피커 연결됨",
+  "Headphones or a speaker disconnected": "헤드폰 또는 스피커 연결 해제됨",
+  "This video can't be played here.": "이 동영상은 여기에서 재생할 수 없습니다.",
+  "Couldn't reach Vimeo. Try again.": "Vimeo에 연결할 수 없습니다. 다시 시도하세요."
 }

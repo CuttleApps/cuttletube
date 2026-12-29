@@ -261,7 +261,7 @@ fun ChannelScreen(
                 },
                 navigationIcon = { IconButton(onClick = { if (typing) stopSearch() else onBack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
                 // Downloads shown offline have no tabs, and nothing to search.
-                actions = { if (!typing && vm.tabs.isNotEmpty()) IconButton(onClick = { typing = true }) { Icon(Icons.Rounded.Search, "Search this channel") } },
+                actions = { if (!typing && vm.tabs.isNotEmpty() && !io.github.shoalapps.swordfish.data.VimeoCreators.has(d?.url)) IconButton(onClick = { typing = true }) { Icon(Icons.Rounded.Search, "Search this channel") } },
             )
         },
     ) { pad ->

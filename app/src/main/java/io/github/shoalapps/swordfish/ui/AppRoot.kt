@@ -395,6 +395,9 @@ fun AppRoot(vm: PlayerViewModel, inPip: Boolean, pendingRoute: String? = null, o
                         }
                         if (link != null) io.github.shoalapps.swordfish.ui.screens.SitePlayerScreen(
                             link, e.arguments?.getString("title").orEmpty(), e.arguments?.getString("by").orEmpty(), onBack = { nav.popBackStack() },
+                            onChannel = openChannel,
+                            // Back then leads out of the site's player, not to a second video starting there.
+                            onVideo = { nav.popBackStack(); openVideo(it) },
                         )
                     }
                     composable("channel/{url}") { e ->

@@ -122,6 +122,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -592,10 +594,11 @@ private fun MiniCardOverlay(vm: PlayerViewModel) {
         }
         FilledTonalIconButton(
             onClick = vm::togglePlay,
-            shape = rememberMorphShape(MaterialShapes.Circle, MaterialShapes.Cookie6Sided, if (vm.isPlaying) 1f else 0f, 60f),
+            shape = rememberMorphShape(MaterialShapes.Circle, MaterialShapes.Cookie6Sided, if (vm.isPlaying || vm.waiting) 1f else 0f, 60f),
             modifier = Modifier.align(Alignment.Center).size(52.dp),
         ) {
-            Icon(if (vm.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (vm.isPlaying) "Pause" else "Play")
+            val going = vm.isPlaying || vm.waiting
+            Icon(if (going) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (going) "Pause" else "Play")
         }
         if (vm.durationMs > 0) {
             val frac = (vm.positionMs.toFloat() / vm.durationMs).coerceIn(0f, 1f)
@@ -641,9 +644,9 @@ private fun MiniInfo(vm: PlayerViewModel, modifier: Modifier) {
         }
         FilledTonalIconButton(
             onClick = vm::togglePlay,
-            shape = rememberMorphShape(MaterialShapes.Circle, MaterialShapes.Cookie6Sided, if (vm.isPlaying) 1f else 0f, 60f),
+            shape = rememberMorphShape(MaterialShapes.Circle, MaterialShapes.Cookie6Sided, if (vm.isPlaying || vm.waiting) 1f else 0f, 60f),
         ) {
-            AnimatedContent(vm.isPlaying, transitionSpec = { scaleIn() + fadeIn() togetherWith scaleOut() + fadeOut() }, label = "mini") {
+            AnimatedContent(vm.isPlaying || vm.waiting, transitionSpec = { scaleIn() + fadeIn() togetherWith scaleOut() + fadeOut() }, label = "mini") {
                 Icon(if (it) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (it) "Pause" else "Play")
             }
         }
@@ -770,7 +773,7 @@ private suspend fun awaitUpright(context: android.content.Context) {
  * Swiping down leaves full screen. A swipe that begins at the very top is left to Android, which
  * uses it to bring back the status bar and notifications.
  */
-private fun Modifier.swipeDownToExit(onExit: () -> Unit): Modifier = pointerInput(Unit) {
+internal fun Modifier.swipeDownToExit(onExit: () -> Unit): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         if (down.position.y < 48.dp.toPx()) return@awaitEachGesture
@@ -931,7 +934,7 @@ fun PlayerControls(
                     IconButton(onClick = { vm.seekBy(-10_000); poke++ }) {
                         Icon(Icons.Rounded.Replay10, "Back 10 seconds", tint = Color.White, modifier = Modifier.size(32.dp))
                     }
-                    PlayPauseButton(vm.isPlaying, vm.buffering) { vm.togglePlay(); poke++ }
+                    PlayPauseButton(vm.isPlaying, vm.waiting) { vm.togglePlay(); poke++ }
                     IconButton(onClick = { vm.seekBy(10_000); poke++ }) {
                         Icon(Icons.Rounded.Forward10, "Forward 10 seconds", tint = Color.White, modifier = Modifier.size(32.dp))
                     }
@@ -984,9 +987,11 @@ fun PlayerControls(
             }
         }
 
-        if (vm.buffering && !visible) {
+        // The controls come up with the tap, so the way to carry on is where the finger already is.
+        if (vm.waiting && !visible) {
             Box(
-                Modifier.align(Alignment.Center).size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.45f)),
+                Modifier.align(Alignment.Center).size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(onClickLabel = io.github.shoalapps.swordfish.AppLanguage.translate("Pause")) { vm.togglePlay(); visible = true; poke++ }.testTag("bufferingPause"),
                 contentAlignment = Alignment.Center,
             ) {
                 LoadingIndicator(Modifier.size(48.dp), color = Color.White)
@@ -1078,7 +1083,7 @@ private fun Modifier.pointerInputTaps(onTap: (left: Boolean) -> Unit, onDoubleTa
 
 /** Big play button whose shape morphs between circle (paused) and rounded square (playing). */
 @Composable
-private fun PlayPauseButton(playing: Boolean, buffering: Boolean, onClick: () -> Unit) {
+internal fun PlayPauseButton(playing: Boolean, buffering: Boolean, onClick: () -> Unit) {
     val spin = if (buffering) rememberSpin(3_000) else 0f
     val shape = rememberMorphShape(
         from = MaterialShapes.Cookie9Sided,
@@ -1098,7 +1103,8 @@ private fun PlayPauseButton(playing: Boolean, buffering: Boolean, onClick: () ->
         modifier = Modifier.size(76.dp).pressScale(source, 0.88f).graphicsLayer { rotationZ = spin },
     ) {
         if (buffering) {
-            LoadingIndicator(Modifier.size(40.dp).graphicsLayer { rotationZ = -spin })
+            val pause = io.github.shoalapps.swordfish.AppLanguage.translate("Pause")
+            LoadingIndicator(Modifier.size(40.dp).semantics { contentDescription = pause }.graphicsLayer { rotationZ = -spin })
         } else {
             AnimatedContent(
                 playing,
@@ -1317,6 +1323,11 @@ private fun PlayerOptionsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                         io.github.shoalapps.swordfish.player.Sound.BOOSTS.forEachIndexed { i, (name, _) ->
                             PickRow(name, settings.volumeBoost == i) { AppGraph.store.updateSettings { it.copy(volumeBoost = i) } }
                         }
+                        OptionRow(Icons.Rounded.ErrorOutline, "Sound cutting out?", "") { page = "interruptions" }
+                    }
+                    "interruptions" -> {
+                        SheetTitle("Sound cutting out?") { page = "sound" }
+                        InterruptionList(io.github.shoalapps.swordfish.player.Interruptions.log)
                     }
                     "captions" -> {
                         SheetTitle("Captions") { page = "main" }
@@ -1384,6 +1395,37 @@ private fun PlayerOptionsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** What stopped the sound lately, newest first, and a way to pass it on. */
+@Composable
+internal fun InterruptionList(log: io.github.shoalapps.swordfish.player.InterruptionLog) {
+    val context = LocalContext.current
+    val clock = remember { java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT) }
+    Text(
+        if (log.entries.isEmpty()) "Nothing has interrupted the sound since the app opened. If it cuts out, look here again."
+        else "What interrupted the sound, newest first. This stays on your phone unless you copy it.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+    if (log.entries.isEmpty()) return
+    FilledTonalButton(
+        onClick = {
+            val text = "CuttleTube ${io.github.shoalapps.swordfish.BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}\n" +
+                log.text { clock.format(java.util.Date(it)) }
+            context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("CuttleTube", text))
+            toast(context, "Copied")
+        },
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    ) { Text("Copy") }
+    log.entries.forEach { entry ->
+        androidx.compose.material3.ListItem(
+            headlineContent = { Text(entry.what.label) },
+            supportingContent = { Text(clock.format(java.util.Date(entry.atMs)) + if (entry.times > 1) "  ×${entry.times}" else "", localise = false) },
+            colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
     }
 }
 
@@ -1542,8 +1584,8 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        // Other sites don't pass on a description.
-                        .clickable(enabled = item.onYouTube) { showDescription = true }
+                        // An unlisted video on another site comes without a description.
+                        .clickable(enabled = item.onYouTube || !info?.description?.content.isNullOrBlank()) { showDescription = true }
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                 ) {
                     Text(
@@ -1558,10 +1600,10 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                         words.views(info?.viewCount?.takeIf { it >= 0 }?.let { item.copy(views = it, viewsText = null) } ?: item),
                         info?.let { i -> runCatching { i.uploadDate?.offsetDateTime()?.toEpochSecond() }.getOrNull()?.let(::timeAgo) }?.let(words::ago)
                             ?: words.uploaded(item),
-                    ).joinToString("  ")
+                    ).filter { it.isNotBlank() }.joinToString("  ")
                     val site = io.github.shoalapps.swordfish.data.SiteLink.of(item.url)?.site
                     Text(
-                        site?.label ?: "$meta  ...more".trim(),
+                        listOfNotNull(site?.label, meta.ifBlank { null }, "...more".takeIf { site == null || !info?.description?.content.isNullOrBlank() }).joinToString("  "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),
