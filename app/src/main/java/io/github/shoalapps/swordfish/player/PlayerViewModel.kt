@@ -189,7 +189,7 @@ class PlayerViewModel : ViewModel() {
     var queueMessage by mutableStateOf<String?>(null)
         private set
 
-    var resumeNotice by mutableStateOf<Pair<String, Long>?>(null)
+    var resumeNotice by mutableStateOf<ResumeNotice?>(null)
         private set
     private var resumeOnLoad = false
     private var lastWatchSaveMs = 0L
@@ -227,11 +227,11 @@ class PlayerViewModel : ViewModel() {
             store.removeWatchPosition(video.id)
             return 0
         }
-        if (saved > 0) resumeNotice = video.id to saved
+        if (saved > 0) resumeNotice = ResumeNotice(video.id, saved)
         return saved
     }
 
-    fun dismissResumeNotice(notice: Pair<String, Long>) {
+    fun dismissResumeNotice(notice: ResumeNotice) {
         if (resumeNotice == notice) resumeNotice = null
     }
 
@@ -1317,3 +1317,9 @@ class PlayerViewModel : ViewModel() {
         player.removeListener(listener)
     }
 }
+
+/**
+ * Where a video picked up again. Two of them are never equal, so opening the same video again shows the
+ * message afresh. Otherwise it would go away with the last one, perhaps before anyone saw it.
+ */
+class ResumeNotice(val videoId: String, val positionMs: Long)

@@ -1622,11 +1622,11 @@ private fun ResumeSnackbar(vm: PlayerViewModel, wide: Boolean, bottomBarVisible:
     LaunchedEffect(notice) {
         if (notice == null) return@LaunchedEffect
         val result = host.showSnackbar(
-            message = "Resumed at ${formatDuration(notice.second / 1000)}",
+            message = "Resumed at ${formatDuration(notice.positionMs / 1000)}",
             actionLabel = "Start over",
             duration = androidx.compose.material3.SnackbarDuration.Short,
         )
-        if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.startOver(notice.first)
+        if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.startOver(notice.videoId)
         vm.dismissResumeNotice(notice)
     }
     // It is a window of its own and takes every touch on it, so it stays clear of the small player:
