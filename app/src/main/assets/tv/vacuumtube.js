@@ -557,9 +557,9 @@
         "check-for-updates": about,
         "install-update": () => {
         },
-        "open-update-download": () => open("https://github.com/ShoalApps/cuttletube/releases/latest"),
+        "open-update-download": () => open("https://github.com/CuttleApps/cuttletube/releases/latest"),
         "open-project-page": () => open("https://github.com/shy1132/VacuumTube"),
-        "open-release-page": () => open("https://github.com/ShoalApps/cuttletube/releases/latest"),
+        "open-release-page": () => open("https://github.com/CuttleApps/cuttletube/releases/latest"),
         "open-userstyles-folder": () => {
         },
         "request-microphone-permission": () => false

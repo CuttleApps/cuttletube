@@ -14,7 +14,7 @@ index b4ad2c5..e6be714 100644
  )
  
 -set(PROJECT_AUTHOR "switch-newpipe")
-+set(PROJECT_AUTHOR "ShoalApps")
++set(PROJECT_AUTHOR "CuttleApps")
  set(PROJECT_ICON ${CMAKE_CURRENT_SOURCE_DIR}/resources/icon/icon.jpg)
  set(PROJECT_RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/resources)
  
