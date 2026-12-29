@@ -1,5 +1,9 @@
 [
   {
+    "title": "Less waiting between pages",
+    "body": "Subscriptions opens with the videos it had last time while it checks for new ones. Going back to a channel or a search from the last ten minutes shows it at once."
+  },
+  {
     "title": "Videos start sooner",
     "body": "A YouTube video now plays as soon as its picture and sound are found. Its description, likes and suggestions follow while you watch. Videos that stay on screen for a moment get ready before you tap them, and on Wi-Fi their first seconds load too."
   },

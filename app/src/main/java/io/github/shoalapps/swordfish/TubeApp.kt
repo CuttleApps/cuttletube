@@ -271,7 +271,7 @@ object AppGraph {
     }
 
     fun signOut() {
-        scope.launch { io.github.shoalapps.swordfish.data.HomeCache.clear() }
+        scope.launch { io.github.shoalapps.swordfish.data.HomeCache.clear(); io.github.shoalapps.swordfish.data.SubsCache.clear() }
         store.setCookie(null)
         store.setAccount(null)
         store.setPageId(null)
