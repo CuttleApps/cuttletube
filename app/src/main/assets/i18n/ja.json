@@ -777,5 +777,6 @@
   "The sound output started again": "音声出力が再開されました",
   "The sound output failed": "音声出力に失敗しました",
   "Headphones or a speaker connected": "ヘッドホンまたはスピーカーが接続されました",
-  "Headphones or a speaker disconnected": "ヘッドホンまたはスピーカーの接続が切れました"
+  "Headphones or a speaker disconnected": "ヘッドホンまたはスピーカーの接続が切れました",
+  "This video can't be played here.": "この動画はここでは再生できません。"
 }

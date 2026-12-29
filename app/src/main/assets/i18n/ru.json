@@ -786,5 +786,6 @@
   "The sound output started again": "Вывод звука запустился заново",
   "The sound output failed": "Сбой вывода звука",
   "Headphones or a speaker connected": "Наушники или колонка подключены",
-  "Headphones or a speaker disconnected": "Наушники или колонка отключены"
+  "Headphones or a speaker disconnected": "Наушники или колонка отключены",
+  "This video can't be played here.": "Это видео нельзя воспроизвести здесь."
 }

@@ -804,5 +804,6 @@
   "The sound output started again": "Ljudutgången startade om",
   "The sound output failed": "Ljudutgången misslyckades",
   "Headphones or a speaker connected": "Hörlurar eller högtalare anslutna",
-  "Headphones or a speaker disconnected": "Hörlurar eller högtalare frånkopplade"
+  "Headphones or a speaker disconnected": "Hörlurar eller högtalare frånkopplade",
+  "This video can't be played here.": "Den här videon kan inte spelas upp här."
 }

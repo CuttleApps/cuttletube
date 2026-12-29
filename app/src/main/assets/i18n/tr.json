@@ -788,5 +788,6 @@
   "The sound output started again": "Ses çıkışı yeniden başladı",
   "The sound output failed": "Ses çıkışı başarısız oldu",
   "Headphones or a speaker connected": "Kulaklık veya hoparlör bağlandı",
-  "Headphones or a speaker disconnected": "Kulaklık veya hoparlör bağlantısı kesildi"
+  "Headphones or a speaker disconnected": "Kulaklık veya hoparlör bağlantısı kesildi",
+  "This video can't be played here.": "Bu video burada oynatılamıyor."
 }

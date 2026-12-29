@@ -16,6 +16,7 @@ import okhttp3.Request
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.ServiceList
+import org.schabi.newpipe.extractor.stream.Frameset
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.extractor.stream.SubtitlesStream
@@ -66,6 +67,7 @@ object Vimeo {
             viewCount = -1
             likeCount = -1
             hlsUrl = address
+            previewFrames = listOfNotNull(seekPictures(request.obj("thumb_preview"), duration))
             subtitles = (request["text_tracks"] as? JsonArray).orEmpty().mapNotNull { track ->
                 val o = track as? JsonObject ?: return@mapNotNull null
                 val url = o.text("url")?.takeIf { it.startsWith("https://") } ?: return@mapNotNull null
@@ -76,6 +78,18 @@ object Vimeo {
                 }.getOrNull()
             }
         }
+    }
+
+    /** One image with a picture for every so many seconds, laid out in rows. */
+    private fun seekPictures(sheet: JsonObject, seconds: Long): Frameset? {
+        fun number(name: String) = (sheet[name] as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 }
+        val url = sheet.text("url")?.takeIf { it.startsWith("https://") } ?: return null
+        val width = number("frame_width") ?: return null
+        val height = number("frame_height") ?: return null
+        val count = number("frames") ?: return null
+        val columns = number("columns") ?: return null
+        val every = (seconds * 1000 / count).toInt().takeIf { it > 0 } ?: return null
+        return Frameset(listOf(url), width, height, count, every, columns, (count + columns - 1) / columns)
     }
 
     private val start = Regex("""playerConfig\s*=\s*(?=\{)""")

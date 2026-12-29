@@ -122,6 +122,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -592,10 +594,11 @@ private fun MiniCardOverlay(vm: PlayerViewModel) {
         }
         FilledTonalIconButton(
             onClick = vm::togglePlay,
-            shape = rememberMorphShape(MaterialShapes.Circle, MaterialShapes.Cookie6Sided, if (vm.isPlaying) 1f else 0f, 60f),
+            shape = rememberMorphShape(MaterialShapes.Circle, MaterialShapes.Cookie6Sided, if (vm.isPlaying || vm.waiting) 1f else 0f, 60f),
             modifier = Modifier.align(Alignment.Center).size(52.dp),
         ) {
-            Icon(if (vm.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (vm.isPlaying) "Pause" else "Play")
+            val going = vm.isPlaying || vm.waiting
+            Icon(if (going) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (going) "Pause" else "Play")
         }
         if (vm.durationMs > 0) {
             val frac = (vm.positionMs.toFloat() / vm.durationMs).coerceIn(0f, 1f)
@@ -641,9 +644,9 @@ private fun MiniInfo(vm: PlayerViewModel, modifier: Modifier) {
         }
         FilledTonalIconButton(
             onClick = vm::togglePlay,
-            shape = rememberMorphShape(MaterialShapes.Circle, MaterialShapes.Cookie6Sided, if (vm.isPlaying) 1f else 0f, 60f),
+            shape = rememberMorphShape(MaterialShapes.Circle, MaterialShapes.Cookie6Sided, if (vm.isPlaying || vm.waiting) 1f else 0f, 60f),
         ) {
-            AnimatedContent(vm.isPlaying, transitionSpec = { scaleIn() + fadeIn() togetherWith scaleOut() + fadeOut() }, label = "mini") {
+            AnimatedContent(vm.isPlaying || vm.waiting, transitionSpec = { scaleIn() + fadeIn() togetherWith scaleOut() + fadeOut() }, label = "mini") {
                 Icon(if (it) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (it) "Pause" else "Play")
             }
         }
@@ -770,7 +773,7 @@ private suspend fun awaitUpright(context: android.content.Context) {
  * Swiping down leaves full screen. A swipe that begins at the very top is left to Android, which
  * uses it to bring back the status bar and notifications.
  */
-private fun Modifier.swipeDownToExit(onExit: () -> Unit): Modifier = pointerInput(Unit) {
+internal fun Modifier.swipeDownToExit(onExit: () -> Unit): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         if (down.position.y < 48.dp.toPx()) return@awaitEachGesture
@@ -931,7 +934,7 @@ fun PlayerControls(
                     IconButton(onClick = { vm.seekBy(-10_000); poke++ }) {
                         Icon(Icons.Rounded.Replay10, "Back 10 seconds", tint = Color.White, modifier = Modifier.size(32.dp))
                     }
-                    PlayPauseButton(vm.isPlaying, vm.buffering) { vm.togglePlay(); poke++ }
+                    PlayPauseButton(vm.isPlaying, vm.waiting) { vm.togglePlay(); poke++ }
                     IconButton(onClick = { vm.seekBy(10_000); poke++ }) {
                         Icon(Icons.Rounded.Forward10, "Forward 10 seconds", tint = Color.White, modifier = Modifier.size(32.dp))
                     }
@@ -984,9 +987,11 @@ fun PlayerControls(
             }
         }
 
-        if (vm.buffering && !visible) {
+        // The controls come up with the tap, so the way to carry on is where the finger already is.
+        if (vm.waiting && !visible) {
             Box(
-                Modifier.align(Alignment.Center).size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.45f)),
+                Modifier.align(Alignment.Center).size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(onClickLabel = io.github.shoalapps.swordfish.AppLanguage.translate("Pause")) { vm.togglePlay(); visible = true; poke++ }.testTag("bufferingPause"),
                 contentAlignment = Alignment.Center,
             ) {
                 LoadingIndicator(Modifier.size(48.dp), color = Color.White)
@@ -1078,7 +1083,7 @@ private fun Modifier.pointerInputTaps(onTap: (left: Boolean) -> Unit, onDoubleTa
 
 /** Big play button whose shape morphs between circle (paused) and rounded square (playing). */
 @Composable
-private fun PlayPauseButton(playing: Boolean, buffering: Boolean, onClick: () -> Unit) {
+internal fun PlayPauseButton(playing: Boolean, buffering: Boolean, onClick: () -> Unit) {
     val spin = if (buffering) rememberSpin(3_000) else 0f
     val shape = rememberMorphShape(
         from = MaterialShapes.Cookie9Sided,
@@ -1098,7 +1103,8 @@ private fun PlayPauseButton(playing: Boolean, buffering: Boolean, onClick: () ->
         modifier = Modifier.size(76.dp).pressScale(source, 0.88f).graphicsLayer { rotationZ = spin },
     ) {
         if (buffering) {
-            LoadingIndicator(Modifier.size(40.dp).graphicsLayer { rotationZ = -spin })
+            val pause = io.github.shoalapps.swordfish.AppLanguage.translate("Pause")
+            LoadingIndicator(Modifier.size(40.dp).semantics { contentDescription = pause }.graphicsLayer { rotationZ = -spin })
         } else {
             AnimatedContent(
                 playing,

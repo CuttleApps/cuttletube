@@ -821,5 +821,6 @@
   "The sound output started again": "De geluidsuitvoer is opnieuw gestart",
   "The sound output failed": "De geluidsuitvoer is mislukt",
   "Headphones or a speaker connected": "Koptelefoon of luidspreker verbonden",
-  "Headphones or a speaker disconnected": "Koptelefoon of luidspreker losgekoppeld"
+  "Headphones or a speaker disconnected": "Koptelefoon of luidspreker losgekoppeld",
+  "This video can't be played here.": "Deze video kan hier niet worden afgespeeld."
 }

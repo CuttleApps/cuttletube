@@ -818,5 +818,6 @@
   "The sound output started again": "La sortie audio a redémarré",
   "The sound output failed": "La sortie audio a échoué",
   "Headphones or a speaker connected": "Casque ou enceinte connecté",
-  "Headphones or a speaker disconnected": "Casque ou enceinte déconnecté"
+  "Headphones or a speaker disconnected": "Casque ou enceinte déconnecté",
+  "This video can't be played here.": "Cette vidéo ne peut pas être lue ici."
 }

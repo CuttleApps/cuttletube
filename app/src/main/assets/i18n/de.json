@@ -826,5 +826,6 @@
   "The sound output started again": "Die Tonausgabe wurde neu gestartet",
   "The sound output failed": "Die Tonausgabe ist fehlgeschlagen",
   "Headphones or a speaker connected": "Kopfhörer oder Lautsprecher verbunden",
-  "Headphones or a speaker disconnected": "Kopfhörer oder Lautsprecher getrennt"
+  "Headphones or a speaker disconnected": "Kopfhörer oder Lautsprecher getrennt",
+  "This video can't be played here.": "Dieses Video kann hier nicht abgespielt werden."
 }

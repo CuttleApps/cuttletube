@@ -125,8 +125,15 @@ class PlayerViewModel : ViewModel() {
     // Live player state
     var isPlaying by mutableStateOf(false)
         private set
+    /** Waiting for more of the video, and going on by itself once it's here. */
     var buffering by mutableStateOf(false)
         private set
+
+    /** Paused before there was anything to play. */
+    private var pausedEarly by mutableStateOf(false)
+
+    /** On its way to playing. A tap pauses it then, just as it does while it plays. */
+    val waiting: Boolean get() = buffering || loading && !pausedEarly
     var firstFrame by mutableStateOf(false)
         private set
     var positionMs by mutableLongStateOf(0L)
@@ -291,10 +298,11 @@ class PlayerViewModel : ViewModel() {
             if (!playing) saveWatchPosition()
         }
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-            if (!playWhenReady) saveWatchPosition()
+            if (!playWhenReady) { saveWatchPosition(); stallJob?.cancel() }
+            buffering = playWhenReady && player.playbackState == Player.STATE_BUFFERING
         }
         override fun onPlaybackStateChanged(state: Int) {
-            buffering = state == Player.STATE_BUFFERING
+            buffering = state == Player.STATE_BUFFERING && player.playWhenReady
             if (state == Player.STATE_BUFFERING) onStall() else stallJob?.cancel()
             if (state == Player.STATE_READY) { durationMs = player.duration.coerceAtLeast(0); queueFailures = 0 }
             if (state == Player.STATE_ENDED) onEnded()
@@ -797,7 +805,7 @@ class PlayerViewModel : ViewModel() {
         loadJob?.cancel()
         waitingSinceMs = 0
         endHandled = false
-        if (!keepRecovered) recovered = false
+        if (!keepRecovered) { recovered = false; pausedEarly = false }
         info = null; error = null; onlyYouTubeCanPlay = false; segments = emptyList(); votes = null; rating = Rating.NONE
         related = emptyList(); skipped = null; askSkip = null; skippedIds.clear(); autoSkippedIds.clear(); firstFrame = false
         // A silent reload of the same video keeps the section.
@@ -931,8 +939,10 @@ class PlayerViewModel : ViewModel() {
         settledAtMs = android.os.SystemClock.elapsedRealtime() + SETTLE_MS
         player.setMediaSource(source, startMs)
         player.setPlaybackSpeed(speed)
+        showPicture()
         player.prepare()
-        player.play()
+        player.playWhenReady = !pausedEarly
+        pausedEarly = false
         planSkips()
     }
 
@@ -949,8 +959,10 @@ class PlayerViewModel : ViewModel() {
                 .setArtworkUri(current?.thumbnail?.let(android.net.Uri::parse)).build())
             .build(), startMs)
         player.setPlaybackSpeed(speed)
+        showPicture()
         player.prepare()
-        player.playWhenReady = playWhenReady
+        player.playWhenReady = playWhenReady && !pausedEarly
+        pausedEarly = false
     }
 
     private var lastLoggedSec = -1L
@@ -983,7 +995,16 @@ class PlayerViewModel : ViewModel() {
 
     /** Live streams, saved videos and those with sound and picture in one have no sound to fetch by itself. */
     // Doesn't ask the player: a list can read this off the main thread, where the player refuses to answer.
-    val canListen: Boolean get() = !usingLocal && current?.isLive != true && audioTracks.any { !it.id.startsWith("media3:") }
+    val canListen: Boolean get() = !usingLocal && current?.isLive != true && audioTracks.any { !it.id.startsWith("media3:") } ||
+        current?.let { it.onYouTube || it.isLive } == false
+
+    /** Leaves the picture out of a stream that has everything in one, while listening. */
+    private fun showPicture() {
+        val off = listening && playing?.hls != null
+        val now = player.trackSelectionParameters
+        if (androidx.media3.common.C.TRACK_TYPE_VIDEO in now.disabledTrackTypes == off) return
+        player.trackSelectionParameters = now.buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, off).build()
+    }
 
     fun toggleListening() {
         listening = !listening
@@ -992,6 +1013,7 @@ class PlayerViewModel : ViewModel() {
         val wantedPlay = player.playWhenReady
         // The picture stays covered by the thumbnail until there's a new one.
         if (listening) firstFrame = false
+        if (playing?.hls != null) return showPicture()
         play(i, player.currentPosition)
         player.playWhenReady = wantedPlay
     }
@@ -1016,7 +1038,7 @@ class PlayerViewModel : ViewModel() {
     fun changeQuality(q: Int) {
         listening = false
         quality = if (io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) q.coerceAtMost(720) else q
-        if (playing?.hls != null) return limitQuality(player.currentTracks)
+        if (playing?.hls != null) { showPicture(); return limitQuality(player.currentTracks) }
         info?.let { play(it, player.currentPosition) }
     }
 
@@ -1140,13 +1162,14 @@ class PlayerViewModel : ViewModel() {
     }
 
     fun togglePlay() {
+        if (loading) { pausedEarly = !pausedEarly; return }
         if (upNext != null) cancelUpNext()
         endHandled = false
         if (player.playbackState == Player.STATE_ENDED || completedVideo) {
             player.seekTo(0)
             completedVideo = false
         }
-        if (player.isPlaying) player.pause() else player.play()
+        if (player.isPlaying || buffering) player.pause() else player.play()
     }
 
     fun seekBy(ms: Long) = seekTo((player.currentPosition + ms).coerceAtLeast(0))

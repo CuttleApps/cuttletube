@@ -4,7 +4,7 @@ import org.schabi.newpipe.extractor.stream.Frameset
 import org.schabi.newpipe.extractor.stream.StreamInfo
 
 /** One small picture inside a sheet of them: where the sheet is, and which part of it to show. */
-data class SeekFrame(val sheet: String, val left: Int, val top: Int, val width: Int, val height: Int)
+data class SeekFrame(val sheet: String, val left: Int, val top: Int, val width: Int, val height: Int, /** How wide the whole image is, when it's too large to load as it is. */ val sheetWidth: Int = 0)
 
 /** Pictures of a video at regular moments, laid out in rows on a few larger images. */
 data class SeekFrameSet(
@@ -19,13 +19,18 @@ data class SeekFrameSet(
     /** False for anything YouTube sends that couldn't be drawn. */
     val usable get() = sheets.isNotEmpty() && width > 0 && height > 0 && count > 0 && everyMs > 0 && columns > 0 && rows > 0
 
+    private companion object {
+        /** YouTube's images are 1600 across. Vimeo's are over 4000, more than some phones can draw. */
+        const val LARGE = 2_600
+    }
+
     /** The picture nearest before [ms]; times outside the video get the first or last one. */
     fun at(ms: Long): SeekFrame {
         val perSheet = columns * rows
         val last = minOf(count, sheets.size * perSheet) - 1
         val index = (ms / everyMs).coerceIn(0L, last.toLong()).toInt()
         val cell = index % perSheet
-        return SeekFrame(sheets[index / perSheet], cell % columns * width, cell / columns * height, width, height)
+        return SeekFrame(sheets[index / perSheet], cell % columns * width, cell / columns * height, width, height, (columns * width).takeIf { it > LARGE } ?: 0)
     }
 }
 

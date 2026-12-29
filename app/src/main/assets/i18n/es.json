@@ -816,5 +816,6 @@
   "The sound output started again": "La salida de sonido se reinició",
   "The sound output failed": "La salida de sonido falló",
   "Headphones or a speaker connected": "Auriculares o altavoz conectados",
-  "Headphones or a speaker disconnected": "Auriculares o altavoz desconectados"
+  "Headphones or a speaker disconnected": "Auriculares o altavoz desconectados",
+  "This video can't be played here.": "Este vídeo no se puede reproducir aquí."
 }

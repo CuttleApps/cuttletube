@@ -1,5 +1,13 @@
 [
   {
+    "title": "Pause while it's buffering",
+    "body": "Tap the buffering indicator to pause a video before it has loaded. Tap again to carry on."
+  },
+  {
+    "title": "More for Vimeo videos",
+    "body": "Vimeo videos now show pictures while you drag the seek bar, and Listen plays them without the picture. Copy-protected ones get CuttleTube's own buttons over Vimeo's player."
+  },
+  {
     "title": "When the sound cuts out",
     "body": "Bluetooth headphones now get more of the sound ahead of time. If it still cuts out, the player's settings have a new page under Sound that shows what interrupted it."
   },
