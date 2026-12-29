@@ -19,16 +19,19 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -62,26 +65,46 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.shoalapps.common.expressive.CookieAvatar
 import io.github.shoalapps.common.ui.LocalisedIcon as Icon
 import io.github.shoalapps.common.ui.LocalisedText as Text
 import io.github.shoalapps.swordfish.Addresses
+import io.github.shoalapps.swordfish.AppGraph
+import io.github.shoalapps.swordfish.data.FeedFilter
 import io.github.shoalapps.swordfish.data.OtherSite
 import io.github.shoalapps.swordfish.data.SiteButtons
 import io.github.shoalapps.swordfish.data.SiteLink
 import io.github.shoalapps.swordfish.data.SitePlayback
 import io.github.shoalapps.swordfish.data.SiteWatch
+import io.github.shoalapps.swordfish.data.Sub
+import io.github.shoalapps.swordfish.data.VideoItem
+import io.github.shoalapps.swordfish.data.VimeoCreators
+import io.github.shoalapps.swordfish.data.VimeoDetails
+import io.github.shoalapps.swordfish.ui.components.ChannelSubscribe
 import io.github.shoalapps.swordfish.ui.components.ErrorState
 import io.github.shoalapps.swordfish.ui.components.LocalBottomPadding
+import io.github.shoalapps.swordfish.ui.components.VideoRow
 import io.github.shoalapps.swordfish.ui.components.openExternal
 import io.github.shoalapps.swordfish.ui.player.SiteActions
 import io.github.shoalapps.swordfish.ui.player.SiteControls
+import io.github.shoalapps.swordfish.ui.player.rememberHtml
 import io.github.shoalapps.swordfish.ui.player.swipeDownToExit
 import kotlinx.coroutines.delay
 
 /** A video from another site, in that site's own player. Where it lets us, that only shows the picture, and the buttons are ours. */
 @Composable
-fun SitePlayerScreen(link: SiteLink, title: String, by: String, onBack: () -> Unit) {
+fun SitePlayerScreen(
+    link: SiteLink, title: String, by: String, onBack: () -> Unit, onChannel: (String) -> Unit = {}, onVideo: (VideoItem) -> Unit = {},
+) {
     val context = LocalContext.current
+    var details by remember(link) { mutableStateOf<VimeoDetails?>(null) }
+    var more by remember(link) { mutableStateOf<List<VideoItem>>(emptyList()) }
+    if (link.site == OtherSite.VIMEO) LaunchedEffect(link) {
+        val found = VimeoCreators.details(AppGraph.http, link)
+        details = found
+        AppGraph.store.addHistory(found?.video ?: VideoItem(link.page, link.videoId, title, by))
+        if (found != null) more = FeedFilter.apply(runCatching { AppGraph.repo.moreFrom(found.video) }.getOrDefault(emptyList()))
+    }
     val tallest = (LocalConfiguration.current.screenHeightDp * 0.7f).dp
     var failed by remember(link) { mutableStateOf(false) }
     var buttons by remember(link) { mutableStateOf(if (link.site == OtherSite.VIMEO) SiteButtons.OURS else SiteButtons.THEIRS) }
@@ -126,15 +149,33 @@ fun SitePlayerScreen(link: SiteLink, title: String, by: String, onBack: () -> Un
                     )
                 }
             }
-            if (!full) Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp).padding(bottom = LocalBottomPadding.current)) {
-                if (title.isNotBlank()) Text(title, localise = false, style = MaterialTheme.typography.titleLarge)
-                if (by.isNotBlank()) Text(by, localise = false, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
-                Text(
-                    "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
+            if (!full) LazyColumn(contentPadding = PaddingValues(bottom = LocalBottomPadding.current)) {
+                val video = details?.video
+                item {
+                    Column(Modifier.padding(16.dp)) {
+                        val name = title.ifBlank { video?.title.orEmpty() }
+                        if (name.isNotBlank()) Text(name, localise = false, style = MaterialTheme.typography.titleLarge)
+                        val creator = video?.channelUrl
+                        Row(
+                            Modifier.fillMaxWidth().clickable(enabled = creator != null) { creator?.let(onChannel) }.padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            val who = by.ifBlank { video?.channelName.orEmpty() }
+                            if (video?.channelAvatar != null) CookieAvatar(video.channelAvatar, 36.dp)
+                            Text(who, localise = false, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+                            if (creator != null) ChannelSubscribe(Sub(creator, who, video.channelAvatar))
+                        }
+                        val words = rememberHtml(details?.description) { openExternal(context, it) }
+                        if (words.isNotBlank()) Text(words, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                }
+                items(more, key = { it.id }) { VideoRow(it, { onVideo(it) }) }
             }
         }
     }

@@ -817,5 +817,6 @@
   "The sound output failed": "La salida de sonido falló",
   "Headphones or a speaker connected": "Auriculares o altavoz conectados",
   "Headphones or a speaker disconnected": "Auriculares o altavoz desconectados",
-  "This video can't be played here.": "Este vídeo no se puede reproducir aquí."
+  "This video can't be played here.": "Este vídeo no se puede reproducir aquí.",
+  "Couldn't reach Vimeo. Try again.": "No se pudo conectar con Vimeo. Inténtalo de nuevo."
 }

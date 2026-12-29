@@ -1584,8 +1584,8 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        // Other sites don't pass on a description.
-                        .clickable(enabled = item.onYouTube) { showDescription = true }
+                        // An unlisted video on another site comes without a description.
+                        .clickable(enabled = item.onYouTube || !info?.description?.content.isNullOrBlank()) { showDescription = true }
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                 ) {
                     Text(
@@ -1600,10 +1600,10 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
                         words.views(info?.viewCount?.takeIf { it >= 0 }?.let { item.copy(views = it, viewsText = null) } ?: item),
                         info?.let { i -> runCatching { i.uploadDate?.offsetDateTime()?.toEpochSecond() }.getOrNull()?.let(::timeAgo) }?.let(words::ago)
                             ?: words.uploaded(item),
-                    ).joinToString("  ")
+                    ).filter { it.isNotBlank() }.joinToString("  ")
                     val site = io.github.shoalapps.swordfish.data.SiteLink.of(item.url)?.site
                     Text(
-                        site?.label ?: "$meta  ...more".trim(),
+                        listOfNotNull(site?.label, meta.ifBlank { null }, "...more".takeIf { site == null || !info?.description?.content.isNullOrBlank() }).joinToString("  "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),

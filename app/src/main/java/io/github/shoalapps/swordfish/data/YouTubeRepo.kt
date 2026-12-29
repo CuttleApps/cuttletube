@@ -88,6 +88,12 @@ class YouTubeRepo : ChannelSource {
 
     private val lookups = HashMap<Pair<String, Boolean>, kotlinx.coroutines.Deferred<StreamInfo>>()
 
+    private val http get() = io.github.shoalapps.swordfish.AppGraph.http
+
+    /** What else the person behind a Vimeo video has made, which stands in for suggestions. */
+    suspend fun moreFrom(video: VideoItem): List<VideoItem> =
+        video.channelUrl?.takeIf(VimeoCreators::has)?.let { VimeoCreators.videos(http, it).videos }.orEmpty().filterNot { it.id == video.id }
+
     private suspend fun lookUpElsewhere(link: SiteLink): StreamInfo {
         if (link.site != OtherSite.VIMEO) throw VimeoOnly()
         return Vimeo.stream(io.github.shoalapps.swordfish.AppGraph.http, link).also {
@@ -131,6 +137,7 @@ class YouTubeRepo : ChannelSource {
 
     /** A channel's picture, fetched once per session; null if it can't be found. */
     suspend fun channelAvatar(channelUrl: String): String? {
+        if (VimeoCreators.has(channelUrl)) return null
         avatarCache[channelUrl]?.let { return it.ifEmpty { null } }
         if (NetworkPolicy.savingData()) return null
         return avatarGate.withPermit {
@@ -144,6 +151,7 @@ class YouTubeRepo : ChannelSource {
     }
 
     override suspend fun channel(url: String): ChannelDetails = withContext(Dispatchers.IO) {
+        if (VimeoCreators.nameIn(url) != null) return@withContext VimeoCreators.channel(http, url)
         val info = ChannelInfo.getInfo(yt, url)
         ChannelDetails(
             url = info.url,
@@ -158,6 +166,7 @@ class YouTubeRepo : ChannelSource {
 
     override suspend fun channelTab(channel: ChannelDetails, tab: ChannelTab, page: Page?): ChannelPage = withContext(Dispatchers.IO) {
         val handler = channel.tabs[tab] ?: return@withContext ChannelPage()
+        if (VimeoCreators.has(channel.url)) return@withContext VimeoCreators.videos(http, channel.url, page)
         val items: List<InfoItem>
         val next: Page?
         if (page == null) {
@@ -216,6 +225,7 @@ class YouTubeRepo : ChannelSource {
             async(Dispatchers.IO) {
                 gate.withPermit {
                     runCatching {
+                        if (VimeoCreators.has(sub.url)) return@runCatching VimeoCreators.videos(http, sub.url).videos.map { it.copy(channelUrl = sub.url) }
                         val extractor = yt.getFeedExtractor(sub.url) ?: return@runCatching emptyList<VideoItem>()
                         extractor.fetchPage()
                         extractor.initialPage.items.filterIsInstance<StreamInfoItem>().map {
@@ -323,7 +333,7 @@ class YouTubeRepo : ChannelSource {
             "UCXuqSBlHAE6Xw-yeJA0Tunw", "UC6107grRI4m0o2-emgoDnAA", "UCwmZiChSryoWQCZMIQezgTg",
             "UCLA_DiR1FfKNvjuUpBHmylQ",
         ).map { channelUrlOf(it) }
-        val urls = (subs.map { it.url }.shuffled().take(8) + popular.shuffled()).distinct().take(10)
+        val urls = (subs.map { it.url }.filterNot(VimeoCreators::has).shuffled().take(8) + popular.shuffled()).distinct().take(10)
         val gate = Semaphore(5)
         urls.map { u -> async { gate.withPermit { runCatching { channelShorts(u).take(8) }.getOrDefault(emptyList()) } } }
             .awaitAll()

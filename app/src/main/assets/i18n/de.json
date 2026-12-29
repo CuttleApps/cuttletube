@@ -827,5 +827,6 @@
   "The sound output failed": "Die Tonausgabe ist fehlgeschlagen",
   "Headphones or a speaker connected": "Kopfhörer oder Lautsprecher verbunden",
   "Headphones or a speaker disconnected": "Kopfhörer oder Lautsprecher getrennt",
-  "This video can't be played here.": "Dieses Video kann hier nicht abgespielt werden."
+  "This video can't be played here.": "Dieses Video kann hier nicht abgespielt werden.",
+  "Couldn't reach Vimeo. Try again.": "Vimeo ist nicht erreichbar. Versuche es erneut."
 }

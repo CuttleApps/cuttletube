@@ -805,5 +805,6 @@
   "The sound output failed": "Ljudutgången misslyckades",
   "Headphones or a speaker connected": "Hörlurar eller högtalare anslutna",
   "Headphones or a speaker disconnected": "Hörlurar eller högtalare frånkopplade",
-  "This video can't be played here.": "Den här videon kan inte spelas upp här."
+  "This video can't be played here.": "Den här videon kan inte spelas upp här.",
+  "Couldn't reach Vimeo. Try again.": "Det gick inte att nå Vimeo. Försök igen."
 }

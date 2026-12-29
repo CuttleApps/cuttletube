@@ -478,5 +478,6 @@
   "The sound output failed": "Wyjście dźwięku zawiodło",
   "Headphones or a speaker connected": "Podłączono słuchawki lub głośnik",
   "Headphones or a speaker disconnected": "Odłączono słuchawki lub głośnik",
-  "This video can't be played here.": "Tego filmu nie można tu odtworzyć."
+  "This video can't be played here.": "Tego filmu nie można tu odtworzyć.",
+  "Couldn't reach Vimeo. Try again.": "Nie można połączyć się z Vimeo. Spróbuj ponownie."
 }

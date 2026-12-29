@@ -21,6 +21,8 @@ data class SitePlayback(
     val captions: List<SiteCaptions> = emptyList(),
     /** Which of [captions] is showing, or -1. */
     val caption: Int = -1,
+    /** The owner's plan doesn't let the speed be changed. */
+    val fixedSpeed: Boolean = false,
     val problem: String? = null,
 ) {
     companion object {
@@ -40,13 +42,14 @@ data class SitePlayback(
                 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style></head>
                 <body><iframe src="$player" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
                 <script src="https://player.vimeo.com/api/player.js"></script><script>
-                var s={up:false,going:false,waiting:true,ended:false,at:0,length:0,buffered:0,rate:1,captions:[],caption:-1,problem:null},p=null;
+                var s={up:false,going:false,waiting:true,ended:false,at:0,length:0,buffered:0,rate:1,captions:[],caption:-1,fixedSpeed:false,problem:null},p=null;
                 function no(){}
                 function up(){
                   if(s.up)return;
                   p.getDuration().then(function(d){
                     if(s.up||!(d>0))return;
                     s.length=d;s.up=true;if($ours)p.play().catch(wrong);
+                    p.setPlaybackRate(1).catch(function(){s.fixedSpeed=true});
                     p.getTextTracks().then(function(t){
                       s.captions=t.map(function(c){return{language:c.language||'',kind:c.kind||'',label:c.label||''}});
                       s.caption=t.findIndex(function(c){return c.mode==='showing'});

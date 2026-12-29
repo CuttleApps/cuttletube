@@ -94,7 +94,7 @@ fun SiteControls(state: SitePlayback, fullScreen: Boolean, actions: SiteActions,
                             "${formatDuration(state.at.toLong())} / ${formatDuration(state.length.toLong())}",
                             localise = false, color = Color.White, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f),
                         )
-                        Box {
+                        if (!state.fixedSpeed) Box {
                             IconButton(onClick = { menu = "speed" }) { Icon(Icons.Rounded.Speed, "Playback speed", tint = Color.White) }
                             DropdownMenu(menu == "speed", { menu = null }) {
                                 listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0).forEach { rate ->

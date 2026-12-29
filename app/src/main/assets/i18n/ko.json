@@ -775,5 +775,6 @@
   "The sound output failed": "소리 출력에 실패함",
   "Headphones or a speaker connected": "헤드폰 또는 스피커 연결됨",
   "Headphones or a speaker disconnected": "헤드폰 또는 스피커 연결 해제됨",
-  "This video can't be played here.": "이 동영상은 여기에서 재생할 수 없습니다."
+  "This video can't be played here.": "이 동영상은 여기에서 재생할 수 없습니다.",
+  "Couldn't reach Vimeo. Try again.": "Vimeo에 연결할 수 없습니다. 다시 시도하세요."
 }

@@ -878,6 +878,10 @@ class PlayerViewModel : ViewModel() {
                     i.relatedItems.filterIsInstance<StreamInfoItem>().map { it.toVideo() }
                         .ifEmpty { io.github.shoalapps.swordfish.data.KidsClient.related[i.id].orEmpty() },
                 )
+                if (elsewhere != null) viewModelScope.launch {
+                    val more = runCatching { AppGraph.repo.moreFrom(video) }.getOrDefault(emptyList())
+                    if (current?.id == video.id) related = io.github.shoalapps.swordfish.data.FeedFilter.apply(more)
+                }
                 store.addHistory(video)
                 val startMs = initialPosition(video)
                 if (AppGraph.offline.local(video.id) != null) playLocal(video.id, startMs, true)

@@ -787,5 +787,6 @@
   "The sound output failed": "Сбой вывода звука",
   "Headphones or a speaker connected": "Наушники или колонка подключены",
   "Headphones or a speaker disconnected": "Наушники или колонка отключены",
-  "This video can't be played here.": "Это видео нельзя воспроизвести здесь."
+  "This video can't be played here.": "Это видео нельзя воспроизвести здесь.",
+  "Couldn't reach Vimeo. Try again.": "Не удалось связаться с Vimeo. Повторите попытку."
 }

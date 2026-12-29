@@ -789,5 +789,6 @@
   "The sound output failed": "Ses çıkışı başarısız oldu",
   "Headphones or a speaker connected": "Kulaklık veya hoparlör bağlandı",
   "Headphones or a speaker disconnected": "Kulaklık veya hoparlör bağlantısı kesildi",
-  "This video can't be played here.": "Bu video burada oynatılamıyor."
+  "This video can't be played here.": "Bu video burada oynatılamıyor.",
+  "Couldn't reach Vimeo. Try again.": "Vimeo'ya ulaşılamadı. Tekrar deneyin."
 }

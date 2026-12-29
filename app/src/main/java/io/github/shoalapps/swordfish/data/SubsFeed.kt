@@ -78,3 +78,19 @@ fun List<VideoItem>.only(
     SubsFilter.STARTED -> filter { it.id in started }
     SubsFilter.LIVE -> filter { it.isLive }
 }
+
+/**
+ * This feed with [others] put in by date. It keeps its own order, which may be YouTube's and only says
+ * roughly when each video went up.
+ */
+fun List<VideoItem>.withByDate(others: List<VideoItem>, nowSec: Long): List<VideoItem> {
+    val waiting = ArrayDeque(others.sortedByDescending { it.uploadedAround(nowSec) ?: 0 })
+    return buildList {
+        for (video in this@withByDate) {
+            val at = if (video.isLive) null else video.uploadedAround(nowSec)
+            if (at != null) while (waiting.isNotEmpty() && (waiting.first().uploadedAround(nowSec) ?: 0) > at) add(waiting.removeFirst())
+            add(video)
+        }
+        addAll(waiting)
+    }.distinctBy { it.id }
+}

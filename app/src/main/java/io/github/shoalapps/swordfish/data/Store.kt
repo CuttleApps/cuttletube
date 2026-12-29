@@ -434,7 +434,8 @@ class Store(context: Context) {
         // YouTube's list doesn't carry bells, so keep the ones set on this phone.
         _subs.update { old ->
             val bells = old.associate { it.url to it.notifications }
-            list.map { it.copy(notifications = bells[it.url] ?: it.notifications) }
+            // Nor the people followed on Vimeo, whom it knows nothing of.
+            list.map { it.copy(notifications = bells[it.url] ?: it.notifications) } + old.filter { VimeoCreators.has(it.url) }
         }
         save("subs", _subs.value)
     }
@@ -553,7 +554,7 @@ class Store(context: Context) {
         val all = backup.addedTo(snapshot()) { java.util.UUID.randomUUID().toString() }
         all.settings?.let { restored -> updateSettings { restored } }
         // Signed in, the list is YouTube's, and following someone there is not for a file to do.
-        if (!signedIn) { _subs.value = all.subs; save("subs", all.subs) }
+        if (!signedIn) { _subs.value = all.subs; save("subs", all.subs) } else mergeSubs(all.subs.filter { VimeoCreators.has(it.url) })
         _subGroups.value = all.groups; save("subGroups", all.groups)
         _hiddenChannels.value = all.hidden; save("hiddenChannels", all.hidden)
         changePlaylists { LocalPlaylists(all.playlists) }

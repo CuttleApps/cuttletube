@@ -778,5 +778,6 @@
   "The sound output failed": "音声出力に失敗しました",
   "Headphones or a speaker connected": "ヘッドホンまたはスピーカーが接続されました",
   "Headphones or a speaker disconnected": "ヘッドホンまたはスピーカーの接続が切れました",
-  "This video can't be played here.": "この動画はここでは再生できません。"
+  "This video can't be played here.": "この動画はここでは再生できません。",
+  "Couldn't reach Vimeo. Try again.": "Vimeo に接続できませんでした。もう一度お試しください。"
 }

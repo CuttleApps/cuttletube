@@ -131,6 +131,7 @@ import io.github.shoalapps.swordfish.data.has
 import io.github.shoalapps.swordfish.data.hides
 import io.github.shoalapps.swordfish.data.members
 import io.github.shoalapps.swordfish.data.videos
+import io.github.shoalapps.swordfish.data.withByDate
 import io.github.shoalapps.swordfish.ui.TabReselect
 import io.github.shoalapps.common.expressive.PolygonShape
 import io.github.shoalapps.swordfish.ui.components.VideoRow
@@ -724,7 +725,11 @@ class SubsViewModel : ViewModel() {
                 val fromAccount = if (AppGraph.store.signedIn) {
                     runCatching { AppGraph.account.subscriptionFeed() }.getOrDefault(emptyList())
                 } else emptyList()
-                val list = fromAccount.ifEmpty { if (subs.isEmpty()) emptyList() else AppGraph.repo.feed(subs) }
+                val list = if (fromAccount.isEmpty()) { if (subs.isEmpty()) emptyList() else AppGraph.repo.feed(subs) } else {
+                    // YouTube's own list knows nothing of the people you follow on Vimeo.
+                    val onVimeo = subs.filter { io.github.shoalapps.swordfish.data.VimeoCreators.has(it.url) }
+                    if (onVimeo.isEmpty()) fromAccount else fromAccount.withByDate(AppGraph.repo.feed(onVimeo), System.currentTimeMillis() / 1000)
+                }
                 items = FeedFilter.apply(list)
                 AppGraph.offline.subscriptions(items)
                 // Every channel failing at once means the connection is the problem, not the channels.
