@@ -366,9 +366,15 @@ def main():
         shot("learning_feed")
         if tap("Choose feed", wait=3):
             tap("Recommended", exact=True, wait=2)
+            require(tap("Vimeo videos too", exact=True, wait=3), "The feed sheet had no switch for Vimeo")
+            shot("feed_sheet_vimeo")
             tap_xy(W // 2, int(H * 0.12))
             time.sleep(12)
             shot("recommended_again")
+            # Whether Vimeo answers a test machine isn't up to the app, so nothing is required of its list.
+            if tap("Vimeo", exact=True, wait=10):
+                shot("chip_vimeo")
+                tap("All", exact=True, wait=8)
 
     # 9b. Chart chips
     if tap("Music", exact=True, wait=10):

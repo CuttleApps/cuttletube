@@ -779,5 +779,9 @@
   "Headphones or a speaker connected": "ヘッドホンまたはスピーカーが接続されました",
   "Headphones or a speaker disconnected": "ヘッドホンまたはスピーカーの接続が切れました",
   "This video can't be played here.": "この動画はここでは再生できません。",
-  "Couldn't reach Vimeo. Try again.": "Vimeo に接続できませんでした。もう一度お試しください。"
+  "Couldn't reach Vimeo. Try again.": "Vimeo に接続できませんでした。もう一度お試しください。",
+  "Vimeo videos too": "Vimeo の動画も表示",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Vimeo のスタッフが選んだ作品を YouTube の動画の間に表示します。",
+  "Search Vimeo in the browser": "ブラウザで Vimeo を検索",
+  "Share a video from there to CuttleTube to watch it here.": "そこから動画を CuttleTube に共有すると、ここで見られます。"
 }

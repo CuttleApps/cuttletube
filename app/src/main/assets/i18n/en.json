@@ -863,5 +863,9 @@
   "Headphones or a speaker connected": "Headphones or a speaker connected",
   "Headphones or a speaker disconnected": "Headphones or a speaker disconnected",
   "This video can't be played here.": "This video can't be played here.",
-  "Couldn't reach Vimeo. Try again.": "Couldn't reach Vimeo. Try again."
+  "Couldn't reach Vimeo. Try again.": "Couldn't reach Vimeo. Try again.",
+  "Vimeo videos too": "Vimeo videos too",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Puts films chosen by Vimeo's staff among your YouTube videos.",
+  "Search Vimeo in the browser": "Search Vimeo in the browser",
+  "Share a video from there to CuttleTube to watch it here.": "Share a video from there to CuttleTube to watch it here."
 }

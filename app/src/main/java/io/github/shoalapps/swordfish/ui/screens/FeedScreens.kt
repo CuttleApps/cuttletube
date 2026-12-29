@@ -6,6 +6,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.selection.toggleable
 import io.github.shoalapps.swordfish.data.only
 import io.github.shoalapps.swordfish.data.byDay
 import io.github.shoalapps.swordfish.data.Store
@@ -130,6 +131,7 @@ import io.github.shoalapps.swordfish.data.SubGroup
 import io.github.shoalapps.swordfish.data.has
 import io.github.shoalapps.swordfish.data.hides
 import io.github.shoalapps.swordfish.data.members
+import io.github.shoalapps.swordfish.data.onYouTube
 import io.github.shoalapps.swordfish.data.videos
 import io.github.shoalapps.swordfish.data.withByDate
 import io.github.shoalapps.swordfish.ui.TabReselect
@@ -199,7 +201,7 @@ class HomeViewModel : ViewModel() {
     /** Changes to any of these mean the feed must be rebuilt. */
     private fun feedKey(): String {
         val s = AppGraph.store.settings.value
-        return listOf(AppGraph.store.signedIn, AppGraph.store.pageId.value, s.feedMode, s.learningTopics.sorted(), s.shortsDisabled).toString()
+        return listOf(AppGraph.store.signedIn, AppGraph.store.pageId.value, s.feedMode, s.learningTopics.sorted(), s.shortsDisabled, s.vimeoOnHome).toString()
     }
 
     val learning get() = AppGraph.store.settings.value.feedMode == "learning"
@@ -216,6 +218,7 @@ class HomeViewModel : ViewModel() {
 
     fun chips(): List<String> =
         if (learning) listOf("All") + AppGraph.store.settings.value.learningTopics.mapNotNull { LearningTopics.of(it)?.label }
+        else if (AppGraph.store.settings.value.vimeoOnHome) homeChips.take(1) + VIMEO_CHIP + homeChips.drop(1)
         else homeChips
 
     fun select(c: String) {
@@ -256,7 +259,7 @@ class HomeViewModel : ViewModel() {
                     val have = items.map { it.id }.toSet()
                     added = FeedFilter.apply(fetch()).filterNot { it.id in have }
                 }
-                if (added.isEmpty()) more = null else items = items + added
+                if (added.isEmpty()) more = null else items = (items + withPicks(added)).distinctBy { it.id }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -295,6 +298,11 @@ class HomeViewModel : ViewModel() {
                 val shortsJob = if (wantShorts && !AppGraph.store.signedIn) {
                     async { runCatching { AppGraph.repo.shorts(AppGraph.store.subs.value) }.getOrDefault(emptyList()) }
                 } else null
+                val picksJob = if (s.vimeoOnHome && !learning && chip == "All") async {
+                    val pages = if (io.github.shoalapps.swordfish.data.NetworkPolicy.savingData()) 1 else 3
+                    // Home doesn't wait long for them.
+                    kotlinx.coroutines.withTimeoutOrNull(4_000) { io.github.shoalapps.swordfish.data.VimeoCreators.allStaffPicks(AppGraph.http, pages) }
+                } else null
                 var list: List<VideoItem> = emptyList()
                 next = null
                 inOrder = false
@@ -305,6 +313,7 @@ class HomeViewModel : ViewModel() {
                             learning && chip == "All" -> AppGraph.repo.learningFeed(s.learningTopics, seed)
                             learning -> LearningTopics.all.firstOrNull { it.label == chip }?.let { AppGraph.repo.topicFeed(it.key) } ?: emptyList()
                             chip == "All" -> allFeed(wantShorts)
+                            chip == VIMEO_CHIP -> staffPicks()
                             chip in chipKiosks -> AppGraph.repo.kiosk(chipKiosks.getValue(chip)).ifEmpty { search(chip) }
                             else -> search(chip)
                         }
@@ -316,14 +325,18 @@ class HomeViewModel : ViewModel() {
                 }
                 // Recommendations arrive in the order they're meant to be seen; charts and searches are mixed.
                 val filtered = FeedFilter.apply(list)
-                val fresh = if (inOrder) filtered else io.github.shoalapps.swordfish.data.FreshFeed.order(filtered, previous, seed)
+                val ordered = if (inOrder) filtered else io.github.shoalapps.swordfish.data.FreshFeed.order(filtered, previous, seed)
+                // Not ones you've seen, nor those that were just here.
+                val seen = (AppGraph.store.history.value + previous).mapTo(HashSet()) { it.id }
+                picks = FeedFilter.apply(picksJob?.await().orEmpty()).filterNot { it.id in seen }.shuffled(kotlin.random.Random(seed))
+                val fresh = withPicks(ordered)
                 val follow = fromLastTime && (scrolled || fresh.isEmpty())
                 items = HomeCache.merge(items, fresh, follow)
                 more = next
                 loadedAtMs = System.currentTimeMillis()
                 previous = items
                 // Preload the first few videos so tapping them starts instantly.
-                AppGraph.scope.launch { AppGraph.repo.prefetch(fresh.take(io.github.shoalapps.swordfish.player.NetworkPace.preloadCount()).map { it.id }) }
+                AppGraph.scope.launch { AppGraph.repo.prefetch(fresh.filter { it.onYouTube }.take(io.github.shoalapps.swordfish.player.NetworkPace.preloadCount()).map { it.id }) }
                 shortsJob?.let { shorts = FeedFilter.apply(it.await()).take(12) }
                 if (!wantShorts) shorts = emptyList()
                 if (!follow) generation++
@@ -421,12 +434,32 @@ class HomeViewModel : ViewModel() {
 
     private fun List<Entry>.videos() = filterIsInstance<Entry.Video>().map { it.item }.filterNot { it.isShort }
 
+    /** Vimeo's Staff Picks still to be put among the videos on Home. */
+    private var picks: List<VideoItem> = emptyList()
+
+    private fun withPicks(videos: List<VideoItem>): List<VideoItem> =
+        Recommender.weave(videos, picks).let { (woven, left) -> picks = left; woven }
+
+    private suspend fun staffPicks(): List<VideoItem> {
+        inOrder = true
+        suspend fun page(n: Int) = io.github.shoalapps.swordfish.data.VimeoCreators.staffPicks(AppGraph.http, n)
+        val first = page(1)
+        var at = first.next?.url?.toIntOrNull()
+        if (at != null) next = {
+            val result = at?.let { page(it) }
+            at = result?.next?.url?.toIntOrNull()
+            result?.videos.orEmpty()
+        }
+        return first.videos
+    }
+
     /** Set while a feed loads: how to get its next page, and whether its order should be kept. */
     private var next: (suspend () -> List<VideoItem>)? = null
     private var inOrder = false
 
     private companion object {
         const val STALE_MS = 3 * 3600_000L
+        const val VIMEO_CHIP = "Vimeo"
     }
 }
 
@@ -444,7 +477,7 @@ fun HomeScreen(
     val settings by AppGraph.store.settings.collectAsState()
     val watchPositions by AppGraph.store.watchPositions.collectAsState()
     val continuing = io.github.shoalapps.swordfish.data.WatchPositions(watchPositions).continuing
-    LaunchedEffect(cookie, pageId, settings.feedMode, settings.learningTopics, settings.shortsDisabled) { vm.reloadIfChanged() }
+    LaunchedEffect(cookie, pageId, settings.feedMode, settings.learningTopics, settings.shortsDisabled, settings.vimeoOnHome) { vm.reloadIfChanged() }
     // Back online after a failed load: try again without making the user tap.
     val online by AppGraph.online.collectAsState()
     LaunchedEffect(online) { vm.onShown(online) }
@@ -624,6 +657,21 @@ private fun FeedSheet(onDismiss: () -> Unit) {
                         shape = SegmentedButtonDefaults.itemShape(i, modes.size),
                     ) { Text(label) }
                 }
+            }
+            if (s.feedMode != "learning") Row(
+                Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(16.dp))
+                    .toggleable(s.vimeoOnHome, role = androidx.compose.ui.semantics.Role.Switch) { on -> AppGraph.store.updateSettings { it.copy(vimeoOnHome = on) } }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text("Vimeo videos too", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Puts films chosen by Vimeo's staff among your YouTube videos.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                androidx.compose.material3.Switch(s.vimeoOnHome, null)
             }
             AnimatedVisibility(s.feedMode == "learning") {
                 Column {

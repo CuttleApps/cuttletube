@@ -85,6 +85,15 @@ class SettingsTest : TubeTest() {
         assertTrue(AppGraph.store.settings.value.hideLive)
     }
 
+    @Test fun vimeoCanJoinHome() {
+        compose.onNodeWithContentDescription("Choose feed").performClick()
+        waitForText("Your feed")
+        compose.onNodeWithText("Vimeo videos too").performClick()
+        compose.waitForIdle()
+        assertTrue(AppGraph.store.settings.value.vimeoOnHome)
+        waitForText("Vimeo")
+    }
+
     @Test fun learningFeedCanBeChosenFromHome() {
         compose.onNodeWithContentDescription("Choose feed").performClick()
         waitForText("Your feed")

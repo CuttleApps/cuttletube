@@ -42,7 +42,9 @@ class VimeoCreatorsTest {
         assertEquals(20, VimeoCreators.readVideos(full, 1).videos.size)
         assertNull(VimeoCreators.readVideos(full, 3).next)
         assertNull(VimeoCreators.readVideos("[${video(100_001)}]", 1).next)
-        assertTrue("plays only on Vimeo's site", VimeoCreators.readVideos("[${video(100_001).replace("anywhere", "nowhere")}]", 1).videos.isEmpty())
+        listOf("nowhere", "approved").forEach {
+            assertTrue(it, VimeoCreators.readVideos("[${video(100_001).replace("anywhere", it)}]", 1).videos.isEmpty())
+        }
         assertThrows(IllegalStateException::class.java) { VimeoCreators.readVideos("<html>", 1) }
     }
 
@@ -52,6 +54,14 @@ class VimeoCreatorsTest {
         assertEquals("user152184", VimeoCreators.nameIn("https://vimeo.com/user152184"))
         listOf("https://vimeo.com/76979871", "https://vimeo.com/watch", "https://vimeo.com/channels/staffpicks", "https://vimeo.com/", "https://evil.example/staff")
             .forEach { assertNull(it, VimeoCreators.nameIn(it)) }
+    }
+
+    @Test fun staffPicksComeAfterEveryFifthVideo() {
+        fun v(id: String) = VideoItem("u$id", id, id, "")
+        val (woven, left) = Recommender.weave((1..11).map { v("$it") }, listOf(v("a"), v("b"), v("c")))
+        assertEquals(listOf("1", "2", "3", "4", "5", "a", "6", "7", "8", "9", "10", "b", "11"), woven.map { it.id })
+        assertEquals(listOf("c"), left.map { it.id })
+        assertEquals(11, Recommender.weave((1..11).map { v("$it") }, emptyList()).first.size)
     }
 
     @Test fun vimeosVideosFindTheirPlaceInYouTubesFeed() {

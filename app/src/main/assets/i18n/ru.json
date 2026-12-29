@@ -788,5 +788,9 @@
   "Headphones or a speaker connected": "Наушники или колонка подключены",
   "Headphones or a speaker disconnected": "Наушники или колонка отключены",
   "This video can't be played here.": "Это видео нельзя воспроизвести здесь.",
-  "Couldn't reach Vimeo. Try again.": "Не удалось связаться с Vimeo. Повторите попытку."
+  "Couldn't reach Vimeo. Try again.": "Не удалось связаться с Vimeo. Повторите попытку.",
+  "Vimeo videos too": "Также видео с Vimeo",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Добавляет фильмы, выбранные командой Vimeo, к вашим видео с YouTube.",
+  "Search Vimeo in the browser": "Искать на Vimeo в браузере",
+  "Share a video from there to CuttleTube to watch it here.": "Поделитесь оттуда видео с CuttleTube, чтобы посмотреть его здесь."
 }

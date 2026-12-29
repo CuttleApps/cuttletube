@@ -69,6 +69,8 @@ data class Settings(
 
     // ---- Developer settings (Morphe-style tweaks) ----
     val developerMode: Boolean = false,
+    /** Vimeo's Staff Picks among YouTube's videos on Home. */
+    val vimeoOnHome: Boolean = false,
     // Feed filters
     val hideLive: Boolean = false,
     val hideWatched: Boolean = false,

@@ -815,5 +815,9 @@
   "Headphones or a speaker connected": "Cuffie o altoparlante collegati",
   "Headphones or a speaker disconnected": "Cuffie o altoparlante scollegati",
   "This video can't be played here.": "Questo video non può essere riprodotto qui.",
-  "Couldn't reach Vimeo. Try again.": "Impossibile raggiungere Vimeo. Riprova."
+  "Couldn't reach Vimeo. Try again.": "Impossibile raggiungere Vimeo. Riprova.",
+  "Vimeo videos too": "Anche video di Vimeo",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Inserisce film scelti dal team di Vimeo tra i tuoi video di YouTube.",
+  "Search Vimeo in the browser": "Cerca su Vimeo nel browser",
+  "Share a video from there to CuttleTube to watch it here.": "Condividi un video da lì con CuttleTube per guardarlo qui."
 }

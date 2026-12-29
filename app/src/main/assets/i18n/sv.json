@@ -806,5 +806,9 @@
   "Headphones or a speaker connected": "Hörlurar eller högtalare anslutna",
   "Headphones or a speaker disconnected": "Hörlurar eller högtalare frånkopplade",
   "This video can't be played here.": "Den här videon kan inte spelas upp här.",
-  "Couldn't reach Vimeo. Try again.": "Det gick inte att nå Vimeo. Försök igen."
+  "Couldn't reach Vimeo. Try again.": "Det gick inte att nå Vimeo. Försök igen.",
+  "Vimeo videos too": "Även Vimeo-videor",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Lägger filmer som Vimeos personal valt bland dina YouTube-videor.",
+  "Search Vimeo in the browser": "Sök på Vimeo i webbläsaren",
+  "Share a video from there to CuttleTube to watch it here.": "Dela en video därifrån till CuttleTube för att se den här."
 }

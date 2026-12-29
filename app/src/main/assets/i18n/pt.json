@@ -819,5 +819,9 @@
   "Headphones or a speaker connected": "Auscultadores ou altifalante ligados",
   "Headphones or a speaker disconnected": "Auscultadores ou altifalante desligados",
   "This video can't be played here.": "Este vídeo não pode ser reproduzido aqui.",
-  "Couldn't reach Vimeo. Try again.": "Não foi possível contactar o Vimeo. Tente novamente."
+  "Couldn't reach Vimeo. Try again.": "Não foi possível contactar o Vimeo. Tente novamente.",
+  "Vimeo videos too": "Também vídeos do Vimeo",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Coloca filmes escolhidos pela equipa do Vimeo entre os seus vídeos do YouTube.",
+  "Search Vimeo in the browser": "Pesquisar no Vimeo no navegador",
+  "Share a video from there to CuttleTube to watch it here.": "Partilhe um vídeo de lá com o CuttleTube para o ver aqui."
 }
