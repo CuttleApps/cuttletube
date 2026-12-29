@@ -46,7 +46,7 @@ object Vimeo {
     }
 
     private fun StreamInfo.add(details: VimeoDetails) {
-        description = Description(details.description, Description.HTML)
+        description = Description(details.description, Description.Type.HTML)
         textualUploadDate = details.video.uploaded
         viewCount = details.video.views
         likeCount = details.likes
