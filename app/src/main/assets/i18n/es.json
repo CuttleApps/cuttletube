@@ -818,5 +818,13 @@
   "Headphones or a speaker connected": "Auriculares o altavoz conectados",
   "Headphones or a speaker disconnected": "Auriculares o altavoz desconectados",
   "This video can't be played here.": "Este vídeo no se puede reproducir aquí.",
-  "Couldn't reach Vimeo. Try again.": "No se pudo conectar con Vimeo. Inténtalo de nuevo."
+  "Couldn't reach Vimeo. Try again.": "No se pudo conectar con Vimeo. Inténtalo de nuevo.",
+  "Vimeo videos too": "También vídeos de Vimeo",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Incluye películas elegidas por el equipo de Vimeo entre tus vídeos de YouTube.",
+  "Search Vimeo in the browser": "Buscar en Vimeo en el navegador",
+  "Share a video from there to CuttleTube to watch it here.": "Comparte un vídeo desde allí con CuttleTube para verlo aquí.",
+  "How fast videos start": "Rapidez con la que empiezan los vídeos",
+  "Play a few videos, then look here": "Reproduce algunos vídeos y vuelve a mirar aquí",
+  "{0} seconds on average": "{0} segundos de media",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "Segundos desde el toque hasta la imagen, empezando por el más reciente. El segundo número es lo que se tardó en encontrar el vídeo."
 }

@@ -779,5 +779,13 @@
   "Headphones or a speaker connected": "ヘッドホンまたはスピーカーが接続されました",
   "Headphones or a speaker disconnected": "ヘッドホンまたはスピーカーの接続が切れました",
   "This video can't be played here.": "この動画はここでは再生できません。",
-  "Couldn't reach Vimeo. Try again.": "Vimeo に接続できませんでした。もう一度お試しください。"
+  "Couldn't reach Vimeo. Try again.": "Vimeo に接続できませんでした。もう一度お試しください。",
+  "Vimeo videos too": "Vimeo の動画も表示",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Vimeo のスタッフが選んだ作品を YouTube の動画の間に表示します。",
+  "Search Vimeo in the browser": "ブラウザで Vimeo を検索",
+  "Share a video from there to CuttleTube to watch it here.": "そこから動画を CuttleTube に共有すると、ここで見られます。",
+  "How fast videos start": "動画が始まるまでの速さ",
+  "Play a few videos, then look here": "動画をいくつか再生してから、ここを見てください",
+  "{0} seconds on average": "平均{0}秒",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "タップしてから映像が出るまでの秒数です(新しい順)。2つ目の数字は動画を見つけるのにかかった時間です。"
 }

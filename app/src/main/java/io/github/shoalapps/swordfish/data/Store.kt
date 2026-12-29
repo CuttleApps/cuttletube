@@ -69,6 +69,8 @@ data class Settings(
 
     // ---- Developer settings (Morphe-style tweaks) ----
     val developerMode: Boolean = false,
+    /** Vimeo's Staff Picks among YouTube's videos on Home. */
+    val vimeoOnHome: Boolean = false,
     // Feed filters
     val hideLive: Boolean = false,
     val hideWatched: Boolean = false,
@@ -509,6 +511,11 @@ class Store(context: Context) {
         if (settings.value.pauseHistory) return
         _historyTimes.update { it + (item.id to System.currentTimeMillis()) }
         changeHistory { list -> (listOf(item) + list.filterNot { it.id == item.id }).take(Backup.MAX_HISTORY) }
+    }
+
+    /** Fills in what wasn't known yet when [item] was added. It keeps its place. */
+    fun updateHistory(item: VideoItem) {
+        if (history.value.any { it.id == item.id && it != item }) changeHistory { list -> list.map { if (it.id == item.id) item else it } }
     }
 
     fun removeFromHistory(ids: Set<String>) = changeHistory { list -> list.filterNot { it.id in ids } }

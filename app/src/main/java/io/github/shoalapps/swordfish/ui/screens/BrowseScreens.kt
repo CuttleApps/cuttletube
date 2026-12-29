@@ -291,6 +291,7 @@ fun SearchScreen(
         focusManager.clearFocus()
         keyboard?.hide()
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) { if (vm.submitted == null) focus.requestFocus() }
 
     Scaffold(
@@ -366,6 +367,18 @@ fun SearchScreen(
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier.clickable { search(s) },
+                        )
+                    }
+                    // Vimeo's search needs a key that an app can't keep secret. A link from there opens here.
+                    if (vm.query.isNotBlank() && AppGraph.store.settings.value.vimeoOnHome && io.github.shoalapps.swordfish.ui.Links.pasted(vm.query) == null) item(key = "vimeo") {
+                        ListItem(
+                            headlineContent = { Text("Search Vimeo in the browser") },
+                            supportingContent = { Text("Share a video from there to CuttleTube to watch it here.") },
+                            leadingContent = { Icon(Icons.Rounded.Link, null) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable {
+                                io.github.shoalapps.swordfish.ui.components.openExternal(context, "https://vimeo.com/search?q=" + android.net.Uri.encode(vm.query.trim()))
+                            },
                         )
                     }
                 }

@@ -1,9 +1,13 @@
 package io.github.shoalapps.swordfish.data
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -57,12 +61,26 @@ class YouTubeRepo : ChannelSource {
         runCatching { yt.suggestionExtractor.suggestionList(query) }.getOrDefault(emptyList())
     }
 
-    /** Recently fetched video details, so opening a preloaded video is instant. Stream links last a few hours. */
-    private val streamCache = object : LinkedHashMap<String, Pair<Long, StreamInfo>>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, StreamInfo>>?) = size > 60
+    /** Recently fetched video details, so opening a video again is instant. Stream links last a few hours. */
+    private val streamCache = recent<StreamInfo>(60)
+    /** Videos looked up only far enough to play, each with what YouTube has said about it so far. */
+    private val readyCache = recent<Pair<StreamInfo, VideoLookup>>(12)
+
+    private fun <T> recent(most: Int) = object : LinkedHashMap<String, Pair<Long, T>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, T>>?) = size > most
     }
 
+    private fun <T> LinkedHashMap<String, Pair<Long, T>>.fresh(id: String): T? =
+        synchronized(this) { this[id]?.takeIf { System.currentTimeMillis() - it.first < 2 * 3600_000L }?.second }
+
+    private fun <T> LinkedHashMap<String, Pair<Long, T>>.keep(id: String, what: T) =
+        synchronized(this) { this[id] = System.currentTimeMillis() to what }
+
     @Volatile private var blockedUntil = 0L
+
+    /** A lookup that's under way. The second half is only started when someone wants it. */
+    private class Going(val streams: Deferred<StreamInfo>, val everything: Deferred<StreamInfo>)
+    private val lookups = HashMap<Pair<String, Boolean>, Going>()
 
     /**
      * A video's details and streams. [insist] is for a video someone is waiting for: if YouTube wants
@@ -70,23 +88,51 @@ class YouTubeRepo : ChannelSource {
      */
     suspend fun stream(url: String, insist: Boolean = false): StreamInfo {
         val id = videoIdOf(url)
-        val elsewhere = SiteLink.of(url)
-        synchronized(streamCache) {
-            streamCache[id]?.let { (at, info) -> if (System.currentTimeMillis() - at < 2 * 3600_000L) return info }
-        }
-        // Tapping a video that's already being looked up ahead of time waits for that, not a second go.
-        val key = id to insist
-        val lookup = synchronized(lookups) {
-            lookups.getOrPut(key) {
-                io.github.shoalapps.swordfish.AppGraph.scope.async {
-                    try { if (elsewhere != null) lookUpElsewhere(elsewhere) else lookUp(id, insist) } finally { synchronized(lookups) { lookups.remove(key) } }
-                }
-            }
-        }
-        return lookup.await()
+        return streamCache.fresh(id) ?: going(id, url, insist).everything.await()
     }
 
-    private val lookups = HashMap<Pair<String, Boolean>, kotlinx.coroutines.Deferred<StreamInfo>>()
+    /**
+     * The same, as soon as there's enough to play it. [isPartial] says whether the description, likes
+     * and suggestions are still to come from [stream], which this has already set going.
+     */
+    suspend fun start(url: String, insist: Boolean = false): StreamInfo {
+        val id = videoIdOf(url)
+        if (SiteLink.of(url) != null) return stream(url, insist)
+        // What was fetched ahead of a tap belongs to these exact links, so they come first.
+        readyCache.fresh(id)?.let { return it.first }
+        streamCache.fresh(id)?.let { return it }
+        val going = going(id, url, insist)
+        going.everything.start()
+        return try { going.streams.await() } catch (e: CancellationException) { throw e } catch (_: Exception) { going.everything.await() }
+    }
+
+    /** True for a video that's only been looked up far enough to play. */
+    fun isPartial(info: StreamInfo): Boolean = info in partial
+    private val partial = java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(java.util.WeakHashMap<StreamInfo, Boolean>()))
+
+    private fun going(id: String, url: String, insist: Boolean): Going = synchronized(lookups) {
+        // Tapping a video that's already being looked up ahead of time waits for that, not a second go.
+        lookups.getOrPut(id to insist) {
+            val scope = io.github.shoalapps.swordfish.AppGraph.scope
+            val lookup = readyCache.fresh(id)?.second ?: VideoLookup(id)
+            val elsewhere = SiteLink.of(url)
+            val streams = scope.async(Dispatchers.IO, CoroutineStart.LAZY) {
+                lookup.streams().also { partial += it; readyCache.keep(id, it to lookup) }
+            }
+            val everything = scope.async(Dispatchers.IO, CoroutineStart.LAZY) {
+                if (elsewhere != null) lookUpElsewhere(elsewhere) else lookUp(id, lookup, insist)
+            }
+            Going(streams, everything).also { going ->
+                // Kept until it has all been found out, or until half has and nobody asked for the rest.
+                everything.invokeOnCompletion { finished(id to insist, going) }
+                streams.invokeOnCompletion { if (!everything.isActive) finished(id to insist, going) }
+            }
+        }
+    }
+
+    private fun finished(key: Pair<String, Boolean>, going: Going) {
+        synchronized(lookups) { if (lookups[key] === going) lookups.remove(key) }
+    }
 
     private val http get() = io.github.shoalapps.swordfish.AppGraph.http
 
@@ -96,15 +142,14 @@ class YouTubeRepo : ChannelSource {
 
     private suspend fun lookUpElsewhere(link: SiteLink): StreamInfo {
         if (link.site != OtherSite.VIMEO) throw VimeoOnly()
-        return Vimeo.stream(io.github.shoalapps.swordfish.AppGraph.http, link).also {
-            synchronized(streamCache) { streamCache[link.videoId] = System.currentTimeMillis() to it }
-        }
+        return Vimeo.stream(io.github.shoalapps.swordfish.AppGraph.http, link).also { streamCache.keep(link.videoId, it) }
     }
 
-    private suspend fun lookUp(id: String, insist: Boolean): StreamInfo = withContext(Dispatchers.IO) {
+    private suspend fun lookUp(id: String, lookup: VideoLookup, insist: Boolean): StreamInfo = withContext(Dispatchers.IO) {
         val info = try {
-            StreamInfo.getInfo(yt, "https://www.youtube.com/watch?v=$id")
+            lookup.everything { work -> io.github.shoalapps.swordfish.AppGraph.scope.launch { work() } }
         } catch (e: Exception) {
+            VideoLookup.Visitors.forget()
             val http = io.github.shoalapps.swordfish.AppGraph.http
             when {
                 // Made-for-kids videos: YouTube still serves them to its Kids app.
@@ -116,19 +161,28 @@ class YouTubeRepo : ChannelSource {
                 else -> throw e
             }
         }
-        synchronized(streamCache) { streamCache[id] = System.currentTimeMillis() to info }
+        streamCache.keep(id, info)
+        lookup.finished()
         info
     }
 
     /** Drops cached details, e.g. after YouTube rejected one of its stream links. */
     fun forget(url: String) {
         synchronized(streamCache) { streamCache.remove(videoIdOf(url)) }
+        synchronized(readyCache) { readyCache.remove(videoIdOf(url)) }
+        VideoLookup.Visitors.forget()
     }
 
-    /** Fetch details in the background; errors are ignored. */
-    suspend fun prefetch(ids: List<String>) = coroutineScope {
-        if (!NetworkPolicy.backgroundAllowed()) return@coroutineScope
-        ids.map { id -> async { runCatching { stream("https://www.youtube.com/watch?v=$id") } } }.awaitAll()
+    /**
+     * Finds the streams of a video that may be tapped soon. That's one request, where the whole page
+     * takes three; the rest is asked for once it's really opened. Null if it can't be played.
+     */
+    suspend fun ready(id: String): StreamInfo? {
+        if (!NetworkPolicy.backgroundAllowed()) return null
+        readyCache.fresh(id)?.let { return it.first }
+        streamCache.fresh(id)?.let { return it }
+        return try { going(id, "https://www.youtube.com/watch?v=$id", false).streams.await() }
+        catch (e: CancellationException) { throw e } catch (_: Exception) { null }
     }
 
     /** Channel pictures looked up for videos that arrived without one (chart and search results). */

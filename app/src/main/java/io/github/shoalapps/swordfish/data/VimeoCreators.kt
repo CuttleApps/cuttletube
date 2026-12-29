@@ -1,6 +1,9 @@
 package io.github.shoalapps.swordfish.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -34,7 +37,7 @@ object VimeoCreators {
 
     private val link = Regex("""https?://(?:www\.)?vimeo\.com/([A-Za-z][A-Za-z0-9_]{1,49})(?:/videos)?/?(?:[?#].*)?""")
     /** Pages of Vimeo's own that look like somebody's name. */
-    private val pages = setOf(
+    private val notPeople = setOf(
         "about", "album", "api", "apps", "awards", "blog", "careers", "categories", "channels", "contact", "cookie_policy", "create", "customers",
         "dmca", "docs", "enterprise", "event", "events", "explore", "features", "for", "groups", "help", "home", "integrations", "investors", "jobs", "join",
         "legal", "library", "live", "log_in", "login", "manage", "marketplace", "ondemand", "ott", "partners", "plans", "press", "pricing", "privacy",
@@ -43,7 +46,7 @@ object VimeoCreators {
     )
 
     /** The name of the person a link is to, or null when it's to something else. */
-    fun nameIn(url: String): String? = link.matchEntire(url.trim())?.groupValues?.get(1)?.takeIf { it.lowercase() !in pages }
+    fun nameIn(url: String): String? = link.matchEntire(url.trim())?.groupValues?.get(1)?.takeIf { it.lowercase() !in notPeople }
 
     suspend fun details(http: OkHttpClient, video: SiteLink): VimeoDetails? =
         // One that's only for people with the link isn't told about.
@@ -57,6 +60,15 @@ object VimeoCreators {
         val number = page?.url?.toIntOrNull() ?: 1
         val name = nameIn(url) ?: throw unreachable()
         return readVideos(ask(http, "$name/videos.json?page=$number") ?: throw unreachable(), number)
+    }
+
+    /** Films that Vimeo's own staff chose, newest first. */
+    suspend fun staffPicks(http: OkHttpClient, page: Int): ChannelPage =
+        readVideos(ask(http, "channel/staffpicks/videos.json?page=$page") ?: throw unreachable(), page)
+
+    /** All of the staff's choices that Vimeo lists, or just the first of its [pages]. Empty when it doesn't answer. */
+    suspend fun allStaffPicks(http: OkHttpClient, pages: Int = PAGES): List<VideoItem> = coroutineScope {
+        (1..pages).map { async { runCatching { staffPicks(http, it).videos }.getOrDefault(emptyList()) } }.awaitAll().flatten().distinctBy { it.id }
     }
 
     private fun unreachable() = IllegalStateException("Couldn't reach Vimeo. Try again.")
@@ -87,9 +99,9 @@ object VimeoCreators {
 
     fun readVideos(answer: String, page: Int): ChannelPage {
         val all = (parse(answer) as? JsonArray ?: throw unreachable()).filterIsInstance<JsonObject>()
-        // Those that play nowhere but on Vimeo's own site are of no use here.
+        // Those that play only on Vimeo's own site, or on sites their owner chose, are of no use here.
         return ChannelPage(
-            videos = all.filter { it.text("embed_privacy") != "nowhere" }.mapNotNull(::video),
+            videos = all.filter { it.text("embed_privacy") in listOf(null, "anywhere") }.mapNotNull(::video),
             next = if (all.size >= PER_PAGE && page < PAGES) Page("${page + 1}") else null,
         )
     }

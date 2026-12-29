@@ -1675,7 +1675,7 @@ private fun WatchDetails(vm: PlayerViewModel, onChannel: (String) -> Unit, onPla
         when {
             // Errors show on the video itself (VideoSurface).
             vm.error != null -> Unit
-            vm.loading -> item(key = "load") {
+            vm.loading || vm.describing -> item(key = "load") {
                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                     LoadingIndicator(Modifier.size(56.dp))
                 }

@@ -54,6 +54,13 @@ object Recommender {
         }
     }
 
+    /** [videos] with one of [extra] after every [gap] of them, and those of [extra] that found no place. */
+    fun weave(videos: List<VideoItem>, extra: List<VideoItem>, gap: Int = 5): Pair<List<VideoItem>, List<VideoItem>> {
+        val left = ArrayDeque(extra)
+        val woven = videos.flatMapIndexed { i, v -> if ((i + 1) % gap == 0 && left.isNotEmpty()) listOf(v, left.removeFirst()) else listOf(v) }
+        return woven to left.toList()
+    }
+
     private fun interleave(lists: List<List<VideoItem>>): List<VideoItem> =
         (0 until (lists.maxOfOrNull { it.size } ?: 0)).flatMap { i -> lists.mapNotNull { it.getOrNull(i) } }
 }

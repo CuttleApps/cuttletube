@@ -461,6 +461,7 @@ fun VideoCard(
         return
     }
     val notInterested = if (suggested) ({ AppGraph.store.notInterested(item); turnedDown = true }) else null
+    io.github.shoalapps.swordfish.player.ReadyWhenSeen(item)
     val branding = rememberBranding(item)
     val words = rememberVideoWords()
     val source = remember { MutableInteractionSource() }
@@ -537,6 +538,7 @@ fun VideoRow(
         return
     }
     val notInterested = if (suggested) ({ AppGraph.store.notInterested(item); turnedDown = true }) else null
+    io.github.shoalapps.swordfish.player.ReadyWhenSeen(item)
     val branding = rememberBranding(item)
     val words = rememberVideoWords()
     val source = remember { MutableInteractionSource() }
@@ -583,6 +585,7 @@ fun VideoRow(
 /** Small card for horizontal shelves (You tab). */
 @Composable
 fun ShelfCard(item: VideoItem, onClick: () -> Unit) {
+    io.github.shoalapps.swordfish.player.ReadyWhenSeen(item)
     val branding = rememberBranding(item)
     val source = remember { MutableInteractionSource() }
     var bounds by remember { mutableStateOf<Rect?>(null) }

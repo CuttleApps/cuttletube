@@ -127,6 +127,22 @@ object SkipAware {
         CacheWriter(writer, DataSpec.Builder().setUri(Uri.parse(url)).setPosition(range.first).setLength(range.last - range.first + 1).build(), null, null).cache()
     }
 
+    /** Keeps the first few seconds of each stream, so a video that gets tapped has something to show at once. */
+    fun fetchStart(streams: List<Stream>) {
+        for (s in streams) runCatching {
+            val itag = s.itagItem ?: return@runCatching
+            val bytes = startBytes(itag.averageBitrate.takeIf { it > 0 } ?: itag.bitrate, itag.contentLength)
+            val writer = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(YtDataSource.Factory()).createDataSource()
+            CacheWriter(writer, DataSpec.Builder().setUri(Uri.parse(s.content)).setPosition(0).setLength(bytes).build(), null, null).cache()
+        }.onFailure { android.util.Log.w("SkipAware", "couldn't fetch the beginning", it) }
+    }
+
+    /** About three seconds, with room for the index in front. */
+    internal fun startBytes(bitrate: Int, length: Long): Long {
+        val wanted = (bitrate.coerceAtLeast(0) / 8L * 3 + 32 * 1024).coerceIn(96L * 1024, 1536L * 1024)
+        return if (length > 0) minOf(wanted, length) else wanted
+    }
+
     /** Without an index: where the time falls by average bitrate, with a few seconds' margin before. */
     private fun estimate(length: Long, bitrate: Int, fromMs: Long, durationMs: Long): LongRange? {
         if (durationMs <= 0 || bitrate <= 0) return null

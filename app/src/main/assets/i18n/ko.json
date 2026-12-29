@@ -776,5 +776,13 @@
   "Headphones or a speaker connected": "헤드폰 또는 스피커 연결됨",
   "Headphones or a speaker disconnected": "헤드폰 또는 스피커 연결 해제됨",
   "This video can't be played here.": "이 동영상은 여기에서 재생할 수 없습니다.",
-  "Couldn't reach Vimeo. Try again.": "Vimeo에 연결할 수 없습니다. 다시 시도하세요."
+  "Couldn't reach Vimeo. Try again.": "Vimeo에 연결할 수 없습니다. 다시 시도하세요.",
+  "Vimeo videos too": "Vimeo 동영상도 표시",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Vimeo 직원이 고른 영상을 YouTube 동영상 사이에 보여 줍니다.",
+  "Search Vimeo in the browser": "브라우저에서 Vimeo 검색",
+  "Share a video from there to CuttleTube to watch it here.": "거기서 동영상을 CuttleTube로 공유하면 여기에서 볼 수 있습니다.",
+  "How fast videos start": "동영상이 시작되는 속도",
+  "Play a few videos, then look here": "동영상을 몇 개 재생한 뒤 여기를 확인하세요",
+  "{0} seconds on average": "평균 {0}초",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "탭한 뒤 화면이 나올 때까지 걸린 초이며 최신순입니다. 두 번째 숫자는 동영상을 찾는 데 걸린 시간입니다."
 }

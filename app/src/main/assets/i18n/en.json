@@ -863,5 +863,13 @@
   "Headphones or a speaker connected": "Headphones or a speaker connected",
   "Headphones or a speaker disconnected": "Headphones or a speaker disconnected",
   "This video can't be played here.": "This video can't be played here.",
-  "Couldn't reach Vimeo. Try again.": "Couldn't reach Vimeo. Try again."
+  "Couldn't reach Vimeo. Try again.": "Couldn't reach Vimeo. Try again.",
+  "Vimeo videos too": "Vimeo videos too",
+  "Puts films chosen by Vimeo's staff among your YouTube videos.": "Puts films chosen by Vimeo's staff among your YouTube videos.",
+  "Search Vimeo in the browser": "Search Vimeo in the browser",
+  "Share a video from there to CuttleTube to watch it here.": "Share a video from there to CuttleTube to watch it here.",
+  "How fast videos start": "How fast videos start",
+  "Play a few videos, then look here": "Play a few videos, then look here",
+  "{0} seconds on average": "{0} seconds on average",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took."
 }
