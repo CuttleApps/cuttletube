@@ -215,7 +215,10 @@ private fun SitePlayer(
                 // Asked for rather than sent, so the page is given no way into the app.
                 page.evaluateJavascript("JSON.stringify(window.s||null)") { answer ->
                     val said = SitePlayback.read(answer)
-                    if (said != null) state = said
+                    if (said != null) {
+                        if (said.at > 0 && (state?.at ?: 0.0) == 0.0) Log.i("SitePlayer", "It plays")
+                        state = said
+                    }
                     val problem = said?.problem
                     if (ours) {
                         val verdict = watch.judge(said, SystemClock.elapsedRealtime())
