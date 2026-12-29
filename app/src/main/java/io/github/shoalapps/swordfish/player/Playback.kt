@@ -47,7 +47,7 @@ object PlayerHolder {
     }
 
     val player: ExoPlayer by lazy {
-        ExoPlayer.Builder(AppGraph.app)
+        ExoPlayer.Builder(AppGraph.app, Interruptions.renderers(AppGraph.app))
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -64,6 +64,7 @@ object PlayerHolder {
             .setBandwidthMeter(NetworkPace.meter)
             .build()
             .also(Sound::follow)
+            .also { Interruptions.follow(it, AppGraph.app) }
     }
 
     /** YouTube's servers, read through the cache that holds what plays after each skipped segment. */
@@ -322,6 +323,14 @@ class QueueAwarePlayer(player: Player, private val onNext: () -> Unit) : Forward
     override fun removeListener(listener: Player.Listener) {
         followers.remove(listener)?.let { wrappedPlayer.removeListener(it) }
         super.removeListener(listener)
+    }
+
+    // Headphones and other devices reach the player through here; the app's own buttons don't.
+    override fun play() { note(true); super.play() }
+    override fun pause() { note(false); super.pause() }
+    override fun setPlayWhenReady(playWhenReady: Boolean) { note(playWhenReady); super.setPlayWhenReady(playWhenReady) }
+    private fun note(play: Boolean) {
+        if (play != playWhenReady) Interruptions.log.add(if (play) Interruption.PLAYED_ELSEWHERE else Interruption.PAUSED_ELSEWHERE)
     }
 
     override fun seekToNext() = onNext()

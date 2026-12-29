@@ -1317,6 +1317,11 @@ private fun PlayerOptionsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                         io.github.shoalapps.swordfish.player.Sound.BOOSTS.forEachIndexed { i, (name, _) ->
                             PickRow(name, settings.volumeBoost == i) { AppGraph.store.updateSettings { it.copy(volumeBoost = i) } }
                         }
+                        OptionRow(Icons.Rounded.ErrorOutline, "Sound cutting out?", "") { page = "interruptions" }
+                    }
+                    "interruptions" -> {
+                        SheetTitle("Sound cutting out?") { page = "sound" }
+                        InterruptionList(io.github.shoalapps.swordfish.player.Interruptions.log)
                     }
                     "captions" -> {
                         SheetTitle("Captions") { page = "main" }
@@ -1384,6 +1389,37 @@ private fun PlayerOptionsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** What stopped the sound lately, newest first, and a way to pass it on. */
+@Composable
+internal fun InterruptionList(log: io.github.shoalapps.swordfish.player.InterruptionLog) {
+    val context = LocalContext.current
+    val clock = remember { java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT) }
+    Text(
+        if (log.entries.isEmpty()) "Nothing has interrupted the sound since the app opened. If it cuts out, look here again."
+        else "What interrupted the sound, newest first. This stays on your phone unless you copy it.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+    if (log.entries.isEmpty()) return
+    FilledTonalButton(
+        onClick = {
+            val text = "CuttleTube ${io.github.shoalapps.swordfish.BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}\n" +
+                log.text { clock.format(java.util.Date(it)) }
+            context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("CuttleTube", text))
+            toast(context, "Copied")
+        },
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    ) { Text("Copy") }
+    log.entries.forEach { entry ->
+        androidx.compose.material3.ListItem(
+            headlineContent = { Text(entry.what.label) },
+            supportingContent = { Text(clock.format(java.util.Date(entry.atMs)) + if (entry.times > 1) "  ×${entry.times}" else "", localise = false) },
+            colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
     }
 }
 

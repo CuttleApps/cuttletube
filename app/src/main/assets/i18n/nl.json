@@ -808,5 +808,18 @@
   "Open in browser": "Openen in browser",
   "This video couldn't be opened. Check your connection, then try again.": "Deze video kon niet worden geopend. Controleer je verbinding en probeer het opnieuw.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Deze video heeft de speler van de site zelf nodig, die advertenties kan tonen. Downloads, Luisteren en de wachtrij werken daar niet mee.",
-  "Open this link": "Deze link openen"
+  "Open this link": "Deze link openen",
+  "Sound cutting out?": "Valt het geluid weg?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "Niets heeft het geluid onderbroken sinds de app is geopend. Kijk hier opnieuw als het wegvalt.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "Wat het geluid onderbrak, nieuwste eerst. Dit blijft op je telefoon, tenzij je het kopieert.",
+  "Paused by the headphones, notification or another control": "Gepauzeerd door de koptelefoon, melding of een andere bediening",
+  "Played by the headphones, notification or another control": "Afgespeeld door de koptelefoon, melding of een andere bediening",
+  "Another app took over the sound": "Een andere app nam het geluid over",
+  "Paused because the headphones disconnected": "Gepauzeerd omdat de koptelefoon werd losgekoppeld",
+  "Waited for more of the video to load": "Wachtte tot er meer video was geladen",
+  "The phone couldn't send the sound in time": "De telefoon kon het geluid niet op tijd versturen",
+  "The sound output started again": "De geluidsuitvoer is opnieuw gestart",
+  "The sound output failed": "De geluidsuitvoer is mislukt",
+  "Headphones or a speaker connected": "Koptelefoon of luidspreker verbonden",
+  "Headphones or a speaker disconnected": "Koptelefoon of luidspreker losgekoppeld"
 }

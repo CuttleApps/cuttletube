@@ -800,5 +800,18 @@
   "Open in browser": "Apri nel browser",
   "This video couldn't be opened. Check your connection, then try again.": "Impossibile aprire questo video. Controlla la connessione e riprova.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Questo video richiede il lettore del sito, che può mostrare annunci. Download, Ascolta e la coda non funzionano con questo lettore.",
-  "Open this link": "Apri questo link"
+  "Open this link": "Apri questo link",
+  "Sound cutting out?": "L'audio si interrompe?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "Nulla ha interrotto l'audio da quando l'app è aperta. Se si interrompe, torna qui.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "Cosa ha interrotto l'audio, dal più recente. Resta sul telefono a meno che tu non lo copi.",
+  "Paused by the headphones, notification or another control": "In pausa dalle cuffie, dalla notifica o da un altro controllo",
+  "Played by the headphones, notification or another control": "Avviato dalle cuffie, dalla notifica o da un altro controllo",
+  "Another app took over the sound": "Un'altra app ha preso il controllo dell'audio",
+  "Paused because the headphones disconnected": "In pausa perché le cuffie si sono scollegate",
+  "Waited for more of the video to load": "In attesa del caricamento di altro video",
+  "The phone couldn't send the sound in time": "Il telefono non è riuscito a inviare l'audio in tempo",
+  "The sound output started again": "L'uscita audio è ripartita",
+  "The sound output failed": "L'uscita audio non ha funzionato",
+  "Headphones or a speaker connected": "Cuffie o altoparlante collegati",
+  "Headphones or a speaker disconnected": "Cuffie o altoparlante scollegati"
 }

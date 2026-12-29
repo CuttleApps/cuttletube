@@ -759,5 +759,18 @@
   "Open in browser": "Abrir no navegador",
   "This video couldn't be opened. Check your connection, then try again.": "Não foi possível abrir este vídeo. Verifique a conexão e tente de novo.",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "Este vídeo precisa do player do próprio site, que pode mostrar anúncios. Downloads, Ouvir e a fila não funcionam com ele.",
-  "Open this link": "Abrir este link"
+  "Open this link": "Abrir este link",
+  "Sound cutting out?": "O som está cortando?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "Nada interrompeu o som desde que o app foi aberto. Se cortar, volte aqui.",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "O que interrompeu o som, do mais recente ao mais antigo. Fica no seu celular, a menos que você copie.",
+  "Paused by the headphones, notification or another control": "Pausado pelos fones, pela notificação ou por outro controle",
+  "Played by the headphones, notification or another control": "Reproduzido pelos fones, pela notificação ou por outro controle",
+  "Another app took over the sound": "Outro app assumiu o som",
+  "Paused because the headphones disconnected": "Pausado porque os fones se desconectaram",
+  "Waited for more of the video to load": "Esperou mais do vídeo carregar",
+  "The phone couldn't send the sound in time": "O celular não conseguiu enviar o som a tempo",
+  "The sound output started again": "A saída de som reiniciou",
+  "The sound output failed": "A saída de som falhou",
+  "Headphones or a speaker connected": "Fones ou alto-falante conectados",
+  "Headphones or a speaker disconnected": "Fones ou alto-falante desconectados"
 }

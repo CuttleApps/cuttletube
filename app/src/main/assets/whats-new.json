@@ -1,5 +1,9 @@
 [
   {
+    "title": "When the sound cuts out",
+    "body": "Bluetooth headphones now get more of the sound ahead of time. If it still cuts out, the player's settings have a new page under Sound that shows what interrupted it."
+  },
+  {
     "title": "Vimeo in CuttleTube's own player",
     "body": "Most Vimeo videos that anyone may watch now play in the same player as YouTube, with its swipes, speed, captions, queue and history. Copy-protected ones, and those kept to certain sites, still open in Vimeo's player."
   },

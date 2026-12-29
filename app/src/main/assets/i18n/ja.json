@@ -764,5 +764,18 @@
   "Open in browser": "ブラウザで開く",
   "This video couldn't be opened. Check your connection, then try again.": "この動画を開けませんでした。接続を確認して、もう一度お試しください。",
   "This video needs the site's own player, which can show ads. Downloads, Listen and the queue don't work with it.": "この動画の再生にはサイト独自のプレーヤーが必要です。広告が表示されることがあります。ダウンロード、「聴く」、キューは使えません。",
-  "Open this link": "このリンクを開く"
+  "Open this link": "このリンクを開く",
+  "Sound cutting out?": "音が途切れますか?",
+  "Nothing has interrupted the sound since the app opened. If it cuts out, look here again.": "アプリを開いてから音は途切れていません。途切れたら、もう一度ここを確認してください。",
+  "What interrupted the sound, newest first. This stays on your phone unless you copy it.": "音が途切れた原因(新しい順)。コピーしない限り、スマートフォンの外には出ません。",
+  "Paused by the headphones, notification or another control": "ヘッドホン、通知などの操作で一時停止しました",
+  "Played by the headphones, notification or another control": "ヘッドホン、通知などの操作で再生しました",
+  "Another app took over the sound": "別のアプリが音声を使用しました",
+  "Paused because the headphones disconnected": "ヘッドホンの接続が切れたため一時停止しました",
+  "Waited for more of the video to load": "動画の続きの読み込みを待ちました",
+  "The phone couldn't send the sound in time": "スマートフォンの音声送信が間に合いませんでした",
+  "The sound output started again": "音声出力が再開されました",
+  "The sound output failed": "音声出力に失敗しました",
+  "Headphones or a speaker connected": "ヘッドホンまたはスピーカーが接続されました",
+  "Headphones or a speaker disconnected": "ヘッドホンまたはスピーカーの接続が切れました"
 }
