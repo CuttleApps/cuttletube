@@ -16,12 +16,6 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: "For now: build the shared library as it is on its branch"
-        run: |
-          git clone -q --depth 1 -b claude/project-thread-v8423a https://github.com/ShoalApps/shoal-common "$RUNNER_TEMP/common"
-          cd "$RUNNER_TEMP/common"
-          GITHUB_RUN_NUMBER=99999 ./gradlew -q publishReleasePublicationToPagesRepository
-          echo "TRY_COMMON=$PWD/build/repo" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -46,12 +40,6 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: "For now: build the shared library as it is on its branch"
-        run: |
-          git clone -q --depth 1 -b claude/project-thread-v8423a https://github.com/ShoalApps/shoal-common "$RUNNER_TEMP/common"
-          cd "$RUNNER_TEMP/common"
-          GITHUB_RUN_NUMBER=99999 ./gradlew -q publishReleasePublicationToPagesRepository
-          echo "TRY_COMMON=$PWD/build/repo" >> "$GITHUB_ENV"
       - name: Build Android 16 foreground regression test
         run: ./gradlew assembleDebug assembleDebugAndroidTest
       - name: Enable KVM
@@ -92,12 +80,6 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: "For now: build the shared library as it is on its branch"
-        run: |
-          git clone -q --depth 1 -b claude/project-thread-v8423a https://github.com/ShoalApps/shoal-common "$RUNNER_TEMP/common"
-          cd "$RUNNER_TEMP/common"
-          GITHUB_RUN_NUMBER=99999 ./gradlew -q publishReleasePublicationToPagesRepository
-          echo "TRY_COMMON=$PWD/build/repo" >> "$GITHUB_ENV"
       - name: Build the release APKs
         run: |
           ./gradlew assembleRelease --stacktrace

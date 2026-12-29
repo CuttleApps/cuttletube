@@ -11,7 +11,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        System.getenv("TRY_COMMON")?.let { maven(uri("file://$it")) }
         // The shared library is on the organisation's website, whose address changes if the
         // organisation is renamed. Builds on GitHub look there first, then at the original address.
         listOfNotNull(System.getenv("GITHUB_REPOSITORY_OWNER")?.lowercase(), "shoalapps").distinct().forEach { owner ->

@@ -716,6 +716,8 @@ class SubsViewModel : ViewModel() {
     var error by mutableStateOf<String?>(null)
         private set
     private var loadedFor: Int = -1
+    /** Whose subscriptions [items] are. */
+    private var whose = 0
     private var job: Job? = null
 
     /** Kept until the app closes: tomorrow you may want to see everything again. */
@@ -758,11 +760,22 @@ class SubsViewModel : ViewModel() {
     fun load(pull: Boolean) {
         val subs = AppGraph.store.subs.value
         loadedFor = subs.hashCode() * 31 + AppGraph.store.signedIn.hashCode()
-        if (pull) refreshing = true else loading = true
-        error = null
         job?.cancel()
+        // Following someone new keeps the rest; another account starts empty.
+        val signedIn = AppGraph.store.signedIn
+        val now = listOf(signedIn, AppGraph.store.pageId.value).hashCode()
+        items = if (now == whose) io.github.shoalapps.swordfish.data.SubsCache.stillFollowed(items, subs, signedIn) else emptyList()
+        whose = now
+        refreshing = pull || items.isNotEmpty()
+        loading = !refreshing
+        error = null
         job = viewModelScope.launch {
             try {
+                if (items.isEmpty() && !pull) {
+                    val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { io.github.shoalapps.swordfish.data.SubsCache.read(now) }?.videos.orEmpty()
+                    items = FeedFilter.apply(io.github.shoalapps.swordfish.data.SubsCache.stillFollowed(saved, subs, signedIn))
+                    if (items.isNotEmpty()) { loading = false; refreshing = true }
+                }
                 if (io.github.shoalapps.swordfish.player.NetworkInfo.offline()) {
                     val urls = subs.map { it.url }.toSet()
                     items = FeedFilter.apply(AppGraph.offline.videos.value.filter { it.complete && it.video.channelUrl in urls }.map { it.video })
@@ -776,10 +789,14 @@ class SubsViewModel : ViewModel() {
                     val onVimeo = subs.filter { io.github.shoalapps.swordfish.data.VimeoCreators.has(it.url) }
                     if (onVimeo.isEmpty()) fromAccount else fromAccount.withByDate(AppGraph.repo.feed(onVimeo), System.currentTimeMillis() / 1000)
                 }
-                items = FeedFilter.apply(list)
-                AppGraph.offline.subscriptions(items)
                 // Every channel failing at once means the connection is the problem, not the channels.
-                if (items.isEmpty() && subs.isNotEmpty() && io.github.shoalapps.swordfish.player.NetworkInfo.offline()) {
+                if (list.isNotEmpty() || subs.isEmpty()) {
+                    items = FeedFilter.apply(list)
+                    val latest = items
+                    AppGraph.scope.launch { io.github.shoalapps.swordfish.data.SubsCache.write(now, latest) }
+                    AppGraph.offline.subscriptions(latest)
+                }
+                if (list.isEmpty() && subs.isNotEmpty() && io.github.shoalapps.swordfish.player.NetworkInfo.offline()) {
                     error = io.github.shoalapps.swordfish.player.NetworkInfo.friendlyError(java.net.UnknownHostException())
                 }
             } catch (e: CancellationException) {
@@ -787,8 +804,8 @@ class SubsViewModel : ViewModel() {
             } catch (e: Exception) {
                 error = io.github.shoalapps.swordfish.player.NetworkInfo.friendlyError(e)
             } finally {
-                loading = false
-                refreshing = false
+                // Cancelled means a newer load has taken over.
+                if (isActive) { loading = false; refreshing = false }
             }
         }
     }
@@ -805,6 +822,9 @@ fun SubscriptionsScreen(
     val subs by AppGraph.store.subs.collectAsState()
     val cookie by AppGraph.store.cookie.collectAsState()
     LaunchedEffect(subs, cookie) { vm.loadIfNeeded() }
+    val screen = androidx.compose.ui.platform.LocalContext.current
+    // With videos to show, a failed refresh is only mentioned.
+    LaunchedEffect(vm.error) { vm.error?.takeIf { vm.items.isNotEmpty() }?.let { io.github.shoalapps.swordfish.ui.components.toast(screen, it) } }
     val groups by AppGraph.store.subGroups.collectAsState()
     val group = groups.firstOrNull { it.id == vm.group }
     LaunchedEffect(group, vm.items) { vm.loadGroup(group) }
@@ -925,7 +945,7 @@ fun SubscriptionsScreen(
                     )
                 }
                 if (vm.loading || (all.isEmpty() && group != null && vm.groupLoading)) item(key = "loading") { SkeletonCards() }
-                else if (vm.error != null) item(key = "error") { ErrorState(vm.error!!, { vm.load(false) }) }
+                else if (vm.error != null && all.isEmpty()) item(key = "error") { ErrorState(vm.error!!, { vm.load(false) }) }
                 else if (all.isEmpty()) item(key = "empty") {
                     EmptyState(Icons.Rounded.Subscriptions, "No new videos", "Pull down to check again.")
                 }
