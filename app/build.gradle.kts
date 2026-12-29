@@ -8,7 +8,7 @@ plugins {
 }
 
 // Set by GitHub Actions, so builds follow the organisation and repository if either is renamed.
-val repository = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.count { c -> c == '/' } == 1 } ?: "ShoalApps/cuttletube"
+val repository = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.count { c -> c == '/' } == 1 } ?: "CuttleApps/cuttletube"
 val owner = repository.substringBefore('/')
 val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 

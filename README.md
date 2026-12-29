@@ -1,15 +1,15 @@
-<a href="https://shoalapps.github.io/"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/assets/readme/angelfish-dark.svg">
-  <img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/assets/readme/angelfish.svg" alt="CuttleTube" width="100%">
+<a href="https://cuttleapps.github.io/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CuttleApps/cuttleapps.github.io/main/assets/readme/cuttletube-dark.svg">
+  <img src="https://raw.githubusercontent.com/CuttleApps/cuttleapps.github.io/main/assets/readme/cuttletube.svg" alt="CuttleTube" width="100%">
 </picture></a>
 
 CuttleTube is a YouTube app for Android with no ads. You don't need a Google account. It's one of the
-[Cuttle Apps](https://shoalapps.github.io), and it used to be called Angelfish, and Swordfish before that.
+[Cuttle Apps](https://cuttleapps.github.io), and it used to be called Angelfish, and Swordfish before that.
 
 <p>
-  <img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/shots/angelfish-home.webp" alt="The learning feed" width="32%">
-  <img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/shots/angelfish-player.webp" alt="A video with chapters, sponsor segments and a dislike count" width="32%">
-  <img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/shots/angelfish-sponsorblock.webp" alt="SponsorBlock settings" width="32%">
+  <img src="https://raw.githubusercontent.com/CuttleApps/cuttleapps.github.io/main/shots/angelfish-home.webp" alt="The learning feed" width="32%">
+  <img src="https://raw.githubusercontent.com/CuttleApps/cuttleapps.github.io/main/shots/angelfish-player.webp" alt="A video with chapters, sponsor segments and a dislike count" width="32%">
+  <img src="https://raw.githubusercontent.com/CuttleApps/cuttleapps.github.io/main/shots/angelfish-sponsorblock.webp" alt="SponsorBlock settings" width="32%">
 </p>
 
 ## Install
@@ -19,9 +19,9 @@ years, and `CuttleTube-armeabi-v7a.apk` suits older ones. `CuttleTube.apk` works
 
 You can also get it through [Obtainium](https://obtainium.imranr.dev), which picks the right file for your phone:
 
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.shoalapps.swordfish%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FShoalApps%2Fcuttletube%22%2C%22author%22%3A%22Cuttle%20Apps%22%2C%22name%22%3A%22CuttleTube%22%2C%22additionalSettings%22%3A%22%7B%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22build%20%5C%5C%5C%5Cd%2B%24%5C%22%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ECuttleTube-.%2B%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22build-%28%5C%5C%5C%5Cd%2B%29%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%220.1.%241%5C%22%7D%22%7D"><img src="https://raw.githubusercontent.com/ShoalApps/shoalapps.github.io/main/assets/readme/obtainium.png" alt="Get CuttleTube on Obtainium" height="48"></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.shoalapps.swordfish%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FCuttleApps%2Fcuttletube%22%2C%22author%22%3A%22Cuttle%20Apps%22%2C%22name%22%3A%22CuttleTube%22%2C%22additionalSettings%22%3A%22%7B%5C%22verifyLatestTag%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22build%20%5C%5C%5C%5Cd%2B%24%5C%22%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ECuttleTube-.%2B%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22build-%28%5C%5C%5C%5Cd%2B%29%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%220.1.%241%5C%22%7D%22%7D"><img src="https://raw.githubusercontent.com/CuttleApps/cuttleapps.github.io/main/assets/readme/obtainium.png" alt="Get CuttleTube on Obtainium" height="48"></a>
 
-The app checks for a new version once a day. [Cuttle Apps](https://github.com/ShoalApps/cuttleapps) can install updates for you.
+The app checks for a new version once a day. [Cuttle Apps](https://github.com/CuttleApps/cuttleapps) can install updates for you.
 
 ## What it does
 
@@ -87,7 +87,7 @@ The app has no AI features and doesn't send anything to an AI company.
 ## Privacy, licence and support
 
 There are no ads and no tracking. Error reports are off unless you agree to send them. The
-[privacy policy](https://shoalapps.github.io/privacy.html) lists everything the app connects to.
+[privacy policy](https://cuttleapps.github.io/privacy.html) lists everything the app connects to.
 
 CuttleTube is free software under the GNU General Public License, version 3 or later. It's built
 on NewPipeExtractor, which has the same licence. See [LICENSE](LICENSE), and [tv/vacuumtube/LICENSE](tv/vacuumtube/LICENSE) for
@@ -95,4 +95,4 @@ VacuumTube (MIT, Copyright (c) 2025-2026 shy).
 
 CuttleTube is not affiliated with, endorsed by or sponsored by Google or YouTube.
 
-If you'd like to give something, there's a [Liberapay page](https://liberapay.com/ShoalApps). It doesn't unlock anything.
+If you'd like to give something, there's a [Liberapay page](https://liberapay.com/CuttleApps). It doesn't unlock anything.

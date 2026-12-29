@@ -159,7 +159,7 @@ fun SettingsScreen(
                 donateLabel = AppLanguage.text("Donate"),
                 onDonateLabel = "Donate on Liberapay",
                 heartIcon = Icons.Rounded.Favorite,
-            ) { openExternal(ctx, "https://liberapay.com/ShoalApps") }
+            ) { openExternal(ctx, "https://liberapay.com/CuttleApps") }
         }
         group("Account", search = search) {
             if (signedIn) {

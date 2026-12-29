@@ -4,7 +4,7 @@ This preview is native homebrew for the original Nintendo Switch running Atmosph
 
 ## Try it on a Switch
 
-1. Download `CuttleTube.nro` from the **CuttleTube-Switch** artifact on the [Build Switch Homebrew workflow](https://github.com/ShoalApps/cuttletube/actions/workflows/build-switch.yml).
+1. Download `CuttleTube.nro` from the **CuttleTube-Switch** artifact on the [Build Switch Homebrew workflow](https://github.com/CuttleApps/cuttletube/actions/workflows/build-switch.yml).
 2. Copy it to `sdmc:/switch/CuttleTube/CuttleTube.nro`.
 3. Hold **R** while opening an installed game to enter the Homebrew Menu in application mode. Keep holding **R** until the menu appears, then launch CuttleTube.
 4. In **Search**, press **X** to enter a video title. Select a result and press **A**. In the player, **A** pauses and **B** goes back.
