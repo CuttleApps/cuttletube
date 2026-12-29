@@ -259,7 +259,9 @@ class PlayerSwipeMatrixTest {
             }
             // The window moves a moment after the message inside it has grown, so it may need a few frames.
             val smallTop = miniY - 32 * density
-            assertTrue("the message shows", until(10_000) { messageBottom() != null })
+            var noticed = false
+            val shows = until(10_000) { noticed = noticed || onMain { vm.resumeNotice != null }; messageBottom() != null }
+            assertTrue("the message shows at $across (asked for: $noticed, saved: ${AppGraph.store.watchPositions.value}, ${scene()})", shows)
             val clear = until(2_000) { messageBottom()?.let { it <= smallTop + 2 } == true }
             Log.i("SwipeMatrix", "the message ends at ${messageBottom()}, the small player starts at $smallTop")
             assertTrue("the message ends at ${messageBottom()}, over the small player, which starts at $smallTop", clear)
