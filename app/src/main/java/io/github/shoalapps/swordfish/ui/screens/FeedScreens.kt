@@ -822,7 +822,7 @@ fun SubscriptionsScreen(
     val subs by AppGraph.store.subs.collectAsState()
     val cookie by AppGraph.store.cookie.collectAsState()
     LaunchedEffect(subs, cookie) { vm.loadIfNeeded() }
-    val screen = LocalContext.current
+    val screen = androidx.compose.ui.platform.LocalContext.current
     // With videos to show, a failed refresh is only mentioned.
     LaunchedEffect(vm.error) { vm.error?.takeIf { vm.items.isNotEmpty() }?.let { io.github.shoalapps.swordfish.ui.components.toast(screen, it) } }
     val groups by AppGraph.store.subGroups.collectAsState()
