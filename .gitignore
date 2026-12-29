@@ -10,3 +10,4 @@ captures/
 *.keystore
 tv/vacuumtube-src/
 tv/node_modules/
+__pycache__/
