@@ -513,6 +513,11 @@ class Store(context: Context) {
         changeHistory { list -> (listOf(item) + list.filterNot { it.id == item.id }).take(Backup.MAX_HISTORY) }
     }
 
+    /** Fills in what wasn't known yet when [item] was added. It keeps its place. */
+    fun updateHistory(item: VideoItem) {
+        if (history.value.any { it.id == item.id && it != item }) changeHistory { list -> list.map { if (it.id == item.id) item else it } }
+    }
+
     fun removeFromHistory(ids: Set<String>) = changeHistory { list -> list.filterNot { it.id in ids } }
 
     /** Undoes [removeFromHistory]. The videos come with the places they had, first to last, and [times] says when they were watched. */

@@ -792,5 +792,9 @@
   "Vimeo videos too": "Также видео с Vimeo",
   "Puts films chosen by Vimeo's staff among your YouTube videos.": "Добавляет фильмы, выбранные командой Vimeo, к вашим видео с YouTube.",
   "Search Vimeo in the browser": "Искать на Vimeo в браузере",
-  "Share a video from there to CuttleTube to watch it here.": "Поделитесь оттуда видео с CuttleTube, чтобы посмотреть его здесь."
+  "Share a video from there to CuttleTube to watch it here.": "Поделитесь оттуда видео с CuttleTube, чтобы посмотреть его здесь.",
+  "How fast videos start": "Как быстро запускаются видео",
+  "Play a few videos, then look here": "Посмотрите несколько видео, а затем загляните сюда",
+  "{0} seconds on average": "В среднем {0} с",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "Секунды от нажатия до появления картинки, сначала последние. Второе число показывает, сколько занял поиск видео."
 }

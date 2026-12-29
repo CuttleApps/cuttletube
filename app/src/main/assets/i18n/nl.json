@@ -827,5 +827,9 @@
   "Vimeo videos too": "Ook Vimeo-video's",
   "Puts films chosen by Vimeo's staff among your YouTube videos.": "Zet films die het Vimeo-team heeft gekozen tussen je YouTube-video's.",
   "Search Vimeo in the browser": "Zoeken op Vimeo in de browser",
-  "Share a video from there to CuttleTube to watch it here.": "Deel daar een video met CuttleTube om hem hier te bekijken."
+  "Share a video from there to CuttleTube to watch it here.": "Deel daar een video met CuttleTube om hem hier te bekijken.",
+  "How fast videos start": "Hoe snel video's starten",
+  "Play a few videos, then look here": "Speel een paar video's af en kijk dan hier",
+  "{0} seconds on average": "Gemiddeld {0} seconden",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "Seconden van de tik tot het beeld, nieuwste eerst. Het tweede getal is hoelang het vinden van de video duurde."
 }

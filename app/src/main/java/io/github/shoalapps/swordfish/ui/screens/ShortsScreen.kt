@@ -339,7 +339,19 @@ class ShortsViewModel : ViewModel() {
     }
 
     private suspend fun info(id: String): StreamInfo =
-        infos[id] ?: AppGraph.repo.stream("https://www.youtube.com/watch?v=$id", insist = id == currentId).also { infos[id] = it }
+        infos[id] ?: AppGraph.repo.start("https://www.youtube.com/watch?v=$id", insist = id == currentId).also { found ->
+            // The likes and the channel's picture may have come first.
+            if (infos[id] == null) infos[id] = found
+        }
+
+    /** Fills in the likes and the channel's picture, which playing doesn't wait for. */
+    private fun describe(id: String) {
+        if (infos[id]?.let(AppGraph.repo::isPartial) == false) return
+        viewModelScope.launch {
+            try { infos[id] = AppGraph.repo.stream("https://www.youtube.com/watch?v=$id") }
+            catch (e: CancellationException) { throw e } catch (_: Exception) { }
+        }
+    }
 
     /**
      * Drop a Short that won't load; everything after it moves up one place.
@@ -420,6 +432,8 @@ class ShortsViewModel : ViewModel() {
         }
         slotVersion++
         applyPlayState()
+        if (io.github.shoalapps.swordfish.data.NetworkPolicy.backgroundAllowed()) items.subList(index, minOf(index + 2, items.size)).forEach { describe(it.id) }
+        else describe(item.id)
 
         // Look further ahead: details, thumbnails and dislikes for three above and below.
         if (!io.github.shoalapps.swordfish.data.NetworkPolicy.backgroundAllowed()) return

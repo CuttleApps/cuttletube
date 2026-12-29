@@ -64,6 +64,9 @@ class PlayerViewModel : ViewModel() {
         private set
     var loading by mutableStateOf(false)
         private set
+    /** The video can play already, but its description, likes and suggestions are still on their way. */
+    var describing by mutableStateOf(false)
+        private set
     var error by mutableStateOf<String?>(null)
         private set
 
@@ -312,7 +315,7 @@ class PlayerViewModel : ViewModel() {
                 aspect = size.width * size.pixelWidthHeightRatio / size.height
             }
         }
-        override fun onRenderedFirstFrame() { firstFrame = true }
+        override fun onRenderedFirstFrame() { firstFrame = true; StartTimes.app.shown() }
         override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
             if (reason != Player.DISCONTINUITY_REASON_SEEK) return
             settledAtMs = android.os.SystemClock.elapsedRealtime() + SETTLE_MS
@@ -526,7 +529,7 @@ class PlayerViewModel : ViewModel() {
         nextJob = viewModelScope.launch {
             for (c in candidates) {
                 val i = try {
-                    streamWithRetry(c.url)
+                    startWithRetry(c.url)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -787,7 +790,7 @@ class PlayerViewModel : ViewModel() {
         nextReadyFor = id
         val next = store.queue.value.firstOrNull()
             ?: related.firstOrNull { !store.turnedDown.value.has(it) }?.takeIf { store.settings.value.autoplayNext && sheetVisible } ?: return
-        if (next.onYouTube && AppGraph.offline.local(next.id) == null) AppGraph.scope.launch { AppGraph.repo.prefetch(listOf(next.id)) }
+        Ahead.next(next)
     }
 
     /** Turns to the site's own player when this one can't show the video. Videos waiting in the queue come first. */
@@ -822,12 +825,14 @@ class PlayerViewModel : ViewModel() {
         if (!keepRecovered) speed = store.settings.value.speedFor(current?.channelUrl)
         val startingSpeed = speed
         loading = true
+        describing = false
         player.stop()
         player.clearMediaItems()
         usingLocal = false
         SkipAware.clear(); playing = null; endedAtOutro = false
         val videoId = videoIdOf(url)
         AppGraph.offline.watching(current)
+        StartTimes.app.forget()
         if (AppGraph.offline.local(videoId) != null) {
             // Download metadata is available even when opening a bare watch URL offline.
             AppGraph.offline.videos.value.firstOrNull { it.video.id == videoId }?.video?.let { local ->
@@ -851,6 +856,7 @@ class PlayerViewModel : ViewModel() {
             }
             return
         }
+        if (!keepRecovered) StartTimes.app.tapped()
         loadJob = viewModelScope.launch {
             var skipFailed = false
             // These don't depend on the stream, so start them straight away.
@@ -861,23 +867,18 @@ class PlayerViewModel : ViewModel() {
                 comments.load()
             }
             try {
-                val i = prefetched?.takeIf { it.first == url }?.second ?: streamWithRetry(url)
+                val i = prefetched?.takeIf { it.first == url }?.second ?: startWithRetry(url)
                 prefetched = null
+                StartTimes.app.found()
+                val partial = AppGraph.repo.isPartial(i)
                 info = i
                 audioTracks = if (i.videoOnlyStreams.isNotEmpty()) StreamPicker.audioTracks(i) else emptyList()
-                val video = i.toVideo().let { v ->
-                    // keep the avatar/thumbnail we already had if the page lacks them
-                    val prev = current
-                    v.copy(channelAvatar = v.channelAvatar ?: prev?.channelAvatar, isShort = prev?.isShort == true || prev?.url?.contains("/shorts/") == true)
-                }
+                val video = detailed(i)
                 current = video
                 // A video opened from a link only now says whose it is. A speed picked meanwhile stays.
                 if (!keepRecovered && speed == startingSpeed) speed = store.settings.value.speedFor(video.channelUrl)
                 AppGraph.offline.watching(video)
-                related = io.github.shoalapps.swordfish.data.FeedFilter.apply(
-                    i.relatedItems.filterIsInstance<StreamInfoItem>().map { it.toVideo() }
-                        .ifEmpty { io.github.shoalapps.swordfish.data.KidsClient.related[i.id].orEmpty() },
-                )
+                related = suggestions(i)
                 if (elsewhere != null) viewModelScope.launch {
                     val more = runCatching { AppGraph.repo.moreFrom(video) }.getOrDefault(emptyList())
                     if (current?.id == video.id) related = io.github.shoalapps.swordfish.data.FeedFilter.apply(more)
@@ -891,6 +892,11 @@ class PlayerViewModel : ViewModel() {
                 offerCaptions(Captions.tracks(i))
                 chapters = Chapters.of(i)
                 seekFrames = if (video.isLive) null else SeekFrames.of(i, io.github.shoalapps.swordfish.data.NetworkPolicy.metered())
+                if (partial && !skipFailed) {
+                    // It's playing. The description, likes and suggestions join it when they arrive.
+                    loading = false
+                    describe(url, videoId)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -918,16 +924,57 @@ class PlayerViewModel : ViewModel() {
         }
     }
 
-    /** The bot check is sometimes a one-off, so give it one quiet second try, asking in other ways too. */
-    private suspend fun streamWithRetry(url: String): StreamInfo =
+    private fun detailed(i: StreamInfo): VideoItem {
+        val v = i.toVideo()
+        // Keep what the list already told us if the page lacks it.
+        val prev = current ?: return v
+        val same = prev.id == v.id
+        return v.copy(
+            channelAvatar = v.channelAvatar ?: prev.channelAvatar,
+            isShort = prev.isShort || prev.url.contains("/shorts/"),
+            views = if (v.views < 0 && same) prev.views else v.views,
+            viewsText = v.viewsText ?: prev.viewsText.takeIf { same && v.views < 0 },
+            uploaded = v.uploaded ?: prev.uploaded.takeIf { same },
+            uploadedEpoch = v.uploadedEpoch ?: prev.uploadedEpoch.takeIf { same },
+        )
+    }
+
+    private fun suggestions(i: StreamInfo): List<VideoItem> = io.github.shoalapps.swordfish.data.FeedFilter.apply(
+        i.relatedItems.filterIsInstance<StreamInfoItem>().map { it.toVideo() }
+            .ifEmpty { io.github.shoalapps.swordfish.data.KidsClient.related[i.id].orEmpty() },
+    )
+
+    /** Adds the rest of the page to a video that's already playing, without touching playback. */
+    private suspend fun describe(url: String, id: String) {
+        describing = true
         try {
-            AppGraph.repo.stream(url)
+            val all = AppGraph.repo.stream(url)
+            info = all
+            current = detailed(all).also(store::updateHistory)
+            related = suggestions(all)
+            chapters = Chapters.of(all)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // The video plays on without them. Suggestions can be had another way.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { io.github.shoalapps.swordfish.data.KidsClient.details(AppGraph.http, id) }
+            if (related.isEmpty()) related = io.github.shoalapps.swordfish.data.FeedFilter.apply(io.github.shoalapps.swordfish.data.KidsClient.related[id].orEmpty())
+        } finally {
+            // Cancelled means another video has taken over.
+            if (kotlinx.coroutines.currentCoroutineContext().isActive) describing = false
+        }
+    }
+
+    /** The bot check is sometimes a one-off, so give it one quiet second try, asking in other ways too. */
+    private suspend fun startWithRetry(url: String): StreamInfo =
+        try {
+            AppGraph.repo.start(url)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             if (!NetworkInfo.isBotCheck(e)) throw e
             delay(1500)
-            AppGraph.repo.stream(url, insist = true)
+            AppGraph.repo.start(url, insist = true)
         }
 
     private fun play(i: StreamInfo, startMs: Long) {
@@ -1196,6 +1243,7 @@ class PlayerViewModel : ViewModel() {
         stopNext()
         loadJob?.cancel()
         loading = false
+        describing = false
         player.stop()
         player.clearMediaItems()
         sheetVisible = false

@@ -810,5 +810,9 @@
   "Vimeo videos too": "Även Vimeo-videor",
   "Puts films chosen by Vimeo's staff among your YouTube videos.": "Lägger filmer som Vimeos personal valt bland dina YouTube-videor.",
   "Search Vimeo in the browser": "Sök på Vimeo i webbläsaren",
-  "Share a video from there to CuttleTube to watch it here.": "Dela en video därifrån till CuttleTube för att se den här."
+  "Share a video from there to CuttleTube to watch it here.": "Dela en video därifrån till CuttleTube för att se den här.",
+  "How fast videos start": "Hur snabbt videor startar",
+  "Play a few videos, then look here": "Spela några videor och titta sedan här",
+  "{0} seconds on average": "{0} sekunder i genomsnitt",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "Sekunder från tryck till bild, senaste först. Den andra siffran är hur lång tid det tog att hitta videon."
 }

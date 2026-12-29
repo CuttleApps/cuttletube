@@ -408,6 +408,8 @@ fun DeveloperSettingsScreen(onBack: () -> Unit) {
     var choice by remember { mutableStateOf<Choice?>(null) }
     var keywordDialog by remember { mutableStateOf(false) }
     var debugText by remember { mutableStateOf<String?>(null) }
+    var debugTitle by remember { mutableStateOf("Channel switcher") }
+    val starts by io.github.shoalapps.swordfish.player.StartTimes.app.recent.collectAsState()
     val scope = rememberCoroutineScope()
     val update: ((Settings) -> Settings) -> Unit = { store.updateSettings(it) }
 
@@ -469,7 +471,21 @@ fun DeveloperSettingsScreen(onBack: () -> Unit) {
 
         group("Debug") {
             row { sh ->
+                val seconds = { ms: Long -> io.github.shoalapps.swordfish.player.StartTimes.seconds(ms) }
+                val average = if (starts.isEmpty()) "Play a few videos, then look here"
+                else "${seconds(starts.map { it.shownMs }.average().toLong())} seconds on average"
+                Link("How fast videos start", average, sh) {
+                    if (starts.isEmpty()) toast(context, "Play a few videos, then look here")
+                    else {
+                        debugTitle = "How fast videos start"
+                        debugText = io.github.shoalapps.swordfish.AppLanguage.translate("Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.") +
+                            "\n\n" + starts.joinToString("\n") { "${seconds(it.shownMs)}   ${seconds(it.foundMs)}" }
+                    }
+                }
+            }
+            row { sh ->
                 Link("Channel switcher response", "What YouTube sent when listing your channels", sh) {
+                    debugTitle = "Channel switcher"
                     debugText = "Loading…"
                     scope.launch {
                         runCatching { AppGraph.account.channels() }
@@ -528,7 +544,7 @@ fun DeveloperSettingsScreen(onBack: () -> Unit) {
     debugText?.let { text ->
         AlertDialog(
             onDismissRequest = { debugText = null },
-            title = { Text("Channel switcher") },
+            title = { Text(debugTitle) },
             text = {
                 Text(
                     text,

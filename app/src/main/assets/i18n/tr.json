@@ -794,5 +794,9 @@
   "Vimeo videos too": "Vimeo videoları da",
   "Puts films chosen by Vimeo's staff among your YouTube videos.": "Vimeo ekibinin seçtiği filmleri YouTube videolarının arasına ekler.",
   "Search Vimeo in the browser": "Vimeo'da tarayıcıda ara",
-  "Share a video from there to CuttleTube to watch it here.": "Burada izlemek için oradan bir videoyu CuttleTube ile paylaş."
+  "Share a video from there to CuttleTube to watch it here.": "Burada izlemek için oradan bir videoyu CuttleTube ile paylaş.",
+  "How fast videos start": "Videolar ne kadar hızlı başlıyor",
+  "Play a few videos, then look here": "Birkaç video oynatın, sonra buraya bakın",
+  "{0} seconds on average": "Ortalama {0} saniye",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "Dokunuştan görüntüye kadar geçen saniyeler, en yeniden başlayarak. İkinci sayı, videoyu bulmanın ne kadar sürdüğüdür."
 }

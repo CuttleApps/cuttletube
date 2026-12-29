@@ -819,5 +819,9 @@
   "Vimeo videos too": "Anche video di Vimeo",
   "Puts films chosen by Vimeo's staff among your YouTube videos.": "Inserisce film scelti dal team di Vimeo tra i tuoi video di YouTube.",
   "Search Vimeo in the browser": "Cerca su Vimeo nel browser",
-  "Share a video from there to CuttleTube to watch it here.": "Condividi un video da lì con CuttleTube per guardarlo qui."
+  "Share a video from there to CuttleTube to watch it here.": "Condividi un video da lì con CuttleTube per guardarlo qui.",
+  "How fast videos start": "Velocità di avvio dei video",
+  "Play a few videos, then look here": "Guarda qualche video, poi torna qui",
+  "{0} seconds on average": "{0} secondi in media",
+  "Seconds from the tap to the picture, latest first. The number after it is how long finding the video took.": "Secondi dal tocco all'immagine, dal più recente. Il secondo numero è il tempo impiegato per trovare il video."
 }

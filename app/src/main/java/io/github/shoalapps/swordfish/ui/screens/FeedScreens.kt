@@ -335,8 +335,6 @@ class HomeViewModel : ViewModel() {
                 more = next
                 loadedAtMs = System.currentTimeMillis()
                 previous = items
-                // Preload the first few videos so tapping them starts instantly.
-                AppGraph.scope.launch { AppGraph.repo.prefetch(fresh.filter { it.onYouTube }.take(io.github.shoalapps.swordfish.player.NetworkPace.preloadCount()).map { it.id }) }
                 shortsJob?.let { shorts = FeedFilter.apply(it.await()).take(12) }
                 if (!wantShorts) shorts = emptyList()
                 if (!follow) generation++
