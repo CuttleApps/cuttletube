@@ -1,0 +1,159 @@
+Performing Streamed Install
+Success
+screen 1080x2400
+[miss] could not find 'Done'
+[miss] could not find 'No thanks'
+[shot] shots/01_home_light.png alive=True
+[check] home: found=['CuttleTube', 'Shorts', 'Subscriptions'] text=Choose feed | All | Music | Gaming | Podcasts | Live | LIVE | ✨Welcome To My Live Stream 2027-01-02 | Shihab Hossain · 10K views | More | 9:13 | Trump CRASHES OUT with INSANE new war announcement | Brian Tyler Cohen · 1.4M views · 2 days ago | More | Shorts | CuttleTube | Notifications | Search | Home | Home | Shorts | Shorts | Subscriptions | Subscriptions | You | You
+[shot] shots/02_home_scrolled.png alive=True
+[shot] shots/03_home_back_up_immediate.png alive=True
+[shot] shots/04_player_opened.png alive=True
+[shot] shots/05_player_after_24s.png alive=True
+[check] player: found=['Try again', 'Comments', 'Share'] text=YouTube is asking this network to prove it isn't a bot. Try again, or switch between Wi-Fi and mobile data. | Try again | Open in YouTube | Minimise | ✨Welcome To My Live Stream 2027-01-02 | 10K views  ...more | Shihab Hossain | Subscribe | Like | 890 | Dislike | 11 | Share | Watch later | Comments | Comments may be turned off or hidden by Restricted Mode. | LIVE | 🔮Welcome To My Live Stream 2027-01-02 | Karina Rior · 2.2K watching | More
+[miss] could not find 'Download'
+[shot] shots/06_watch_page_scrolled.png alive=True
+[shot] shots/07_mini_player.png alive=True
+[tap] 'Search' at 1006,220
+[shot] shots/08_search_scrolled.png alive=True
+[crash-check] after search scroll alive=True
+[shot] shots/09_back_from_search.png alive=True
+[shot] shots/10_mini_reopened.png alive=True
+[crash-check] after reopening alive=True
+[shot] shots/11_collapsed_again.png alive=True
+[shot] shots/12_returned_to_app.png alive=True
+[crash-check] after leaving and returning alive=True
+[question] about error reports, answered
+[tap] 'Shorts' at 405,2300
+[shot] shots/13_shorts_first.png alive=True
+[shot] shots/14_shorts_second.png alive=True
+[shot] shots/15_shorts_third.png alive=True
+[shot] shots/16_subscriptions.png alive=True
+[tap] 'You' at 944,2300
+[shot] shots/17_you.png alive=True
+[check] you: found=['Settings', 'Downloads', 'History'] text=Enjoy your favourite videos | Sign in to see your feed, subscriptions, likes and Watch later. | Sign in | Downloads | Tap Download on a video to keep it offline. | History | See all | Videos you watch will appear here. | Moments | Points in videos you marked, with notes | Time watched | Your week, and reminders to take a break | Playlists | New playlist | Saved on this phone | Settings | Home | Home | Shorts | Shorts | Subscriptions | Subscriptions | You | You
+[tap] 'About CuttleTube' at 319,2074
+[shot] shots/18_about.png alive=True
+[shot] shots/19_about_morph_2s_later.png alive=True
+[tap] 'Version' at 159,1290
+[tap] 'Version' at 159,1290
+[tap] 'Version' at 159,1290
+[tap] 'Version' at 159,1290
+[tap] 'Version' at 159,1290
+[tap] 'Version' at 159,1290
+[tap] 'Version' at 159,1290
+[shot] shots/20_about_after_taps.png alive=True
+[tap] 'Settings' at 229,1738
+[shot] shots/21_settings_top.png alive=True
+[shot] shots/22_settings_middle.png alive=True
+[shot] shots/23_settings_bottom.png alive=True
+[miss] could not find 'Developer settings'
+[tap] 'Home' at 134,2300
+[tap] 'Choose feed' at 95,383
+[shot] shots/24_feed_sheet.png alive=True
+[tap] 'Learning' at 783,1937
+[shot] shots/25_learning_feed.png alive=True
+[tap] 'Choose feed' at 81,383
+[tap] 'Recommended' at 297,1496
+[tap] 'Vimeo videos too' at 222,2094
+[shot] shots/26_feed_sheet_vimeo.png alive=True
+[shot] shots/27_recommended_again.png alive=True
+[tap] 'Vimeo' at 422,383
+[shot] shots/28_chip_vimeo.png alive=True
+[tap] 'All' at 243,383
+[tap] 'Music' at 630,383
+[shot] shots/29_chip_music.png alive=True
+[tap] 'All' at 243,383
+[shot] shots/30_search_results.png alive=True
+[tap] 'Filters' at 173,399
+[tap] 'This week' at 642,1287
+[tap] 'Over 20 minutes' at 598,1791
+[shot] shots/31_search_filters.png alive=True
+[tap] 'Show results' at 847,2211
+[shot] shots/32_search_filtered.png alive=True
+[search] lengths before [552, 1042], over 20 minutes [1377, 1249]
+[shot] shots/33_site_vimeo.png alive=True
+[check] Vimeo: found=['Vimeo'] text=The New Vimeo Player (You Know, For Videos) | Vimeo | Subscribe | It may look (mostly) the same on the surface, but under the hood we totally rebuilt our player. Here’s a quick rundown of some of the coolest new features:
+
+• Lightning fast playback
+• Redesigned Share screen
+• Closed caption and subtitle compatible
+• HTML5 by default
+• Purchase-from-player functionality for embedded Vimeo On Demand trailers
+• More responsive than ever (go ahead, resize it, we dare you!!!)
+
+We’re really proud of these updates. So proud that we made a spiffy new page to showcase all the reasons why we have the be
+[check] Vimeo: 5879 shades where the player is
+[shot] shots/34_site_vimeo_playing.png alive=True
+[shot] shots/35_site_vimeo_ours.png alive=True
+[check] Vimeo buttons: found=['Back 10 seconds'] text=The New Vimeo Player (You Know, For Videos) from Vimeo on Vimeo | The New Vimeo Player (You Know, For Videos) from Vimeo | Back 10 seconds | Play | Forward 10 seconds | 0:23 / 1:01 | Playback speed | Captions | Fullscreen | Position in the video | The New Vimeo Player (You Know, For Videos) | Vimeo | Subscribe | It may look (mostly) the same on the surface, but under the hood we totally rebuilt our player. Here’s a quick rundown of some of the coolest new features:
+
+• Lightning fast playback
+• Redesigned Share screen
+• Closed caption and subtitle compatible
+• HTML5 by default
+• Purchase-from-p
+01-02 08:33:45.481  7469  7469 I SitePlayer: It plays
+
+01-02 08:33:37.632  7469  7469 I chromium: [INFO:CONSOLE(0)] "Access to image at 'android-webview-video-poster:default_video_poster/-7012716531836145108' from origin 'https://player.vimeo.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resour
+01-02 08:33:38.612  7469  9195 W System.err: 	at WV.Uh.run(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:19)
+01-02 08:33:44.956   554  1707 I MediaFocusControl: requestAudioFocus() from uid/pid 10211/7469 AA=USAGE_MEDIA/CONTENT_TYPE_UNKNOWN clientId=android.media.AudioManager@6b786b9org.chromium.content.browser.AudioFocusDelegate@346eafe callingPack=io.github.shoalapps.swordfish req=1 flags=0x0 sdk=36
+01-02 08:33:50.059  9313  9313 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libme
+01-02 08:33:51.741   554   661 D ActivityManager: freezing 3747 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-02 08:33:51.843   554  1582 D ActivityManager: sync unfroze 3747 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+01-02 08:34:02.133   554   661 D ActivityManager: freezing 3747 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-02 08:34:12.179  9359  9359 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libme
+
+[shot] shots/36_link_in_search.png alive=True
+[tap] 'Open this link' at 282,393
+[shot] shots/37_vimeo_own_player.png alive=True
+[check] Vimeo in our player: found=['Direct Links To Video Files', 'Watch later'] text=Direct Links To Video Files | Vimeo  7 years ago  ...more | Vimeo Support | Subscribe | Share | Watch later | Queue | Listen | 1:05 | Welcome to OTT | Vimeo Support · 4 years ago | More
+[check] Vimeo in our player: True, 478 shades
+      state=PlaybackState {state=PLAYING(3), position=14946, buffered position=40665, speed=1.0, updated=1323296, actions=7340027, custom actions=[], active item id=0, error=null}
+      state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=45148, actions=2616839, custom actions=[], active item id=-1, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=653909, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+
+[tap] 'Close' at 996,2232
+[shot] shots/38_channel.png alive=True
+[check] channel: found=['Playlists', 'Shorts', 'subscribers'] text=Google | 14M subscribers | Year in Search 2026 is here ✨ | Subscribe | Videos | Shorts | Live | Playlists | 9:49 | 2026 – Year in Search (Audio Described) | 38K views · 2 weeks ago | More | Back | Google | Search this channel
+[tap] 'Search this channel' at 1006,220
+[shot] shots/39_channel_search.png alive=True
+[check] after channel search: found=[] text=6:25 | Android Demo | 360K views · 19 years ago | More | 0:31 | Here’s a first look at Android XR on glasses, with Gemini built-in 👀 | 1.5M views · 1 year ago | More | 0:24 | Quickly share files between two @Android devices #QuickShare #Android #Google | 1.1M views · 2 years ago | More | 13:30 | Android XR | I/O 2025 Keynote | 114K views · 1 year ago | More | 27:45 | The Android Show: From OS to Intelligence System | Made by Google Podcast S9E5 | 303K views · 7 months ago | More | 0:17 | Unboxing the Google Pixel Tablet 📦 #PixelTablet #Google #ASMR #shorts | 2.5M views · 3 years ago | More | 2
+[check] after channel search: found=['Playlists'] text=Google | 14M subscribers | Year in Search 2026 is here ✨ | Subscribe | Videos | Shorts | Live | Playlists | 9:49 | 2026 – Year in Search (Audio Described) | 38K views · 2 weeks ago | More | Back | Google | Search this channel
+[tap] 'Shorts' at 347,1042
+[shot] shots/40_channel_shorts.png alive=True
+[tap] 'Playlists' at 749,1042
+[shot] shots/41_channel_playlists.png alive=True
+[tap] ' videos' at 566,1274
+[shot] shots/42_channel_playlist.png alive=True
+[check] playlist: found=['Play all'] text=Year in Search 2026 | Google | 18 videos | Play all | Shuffle | Download all | Save to this phone | 3:11 | 2026 — Year in Search | Google · 500M views · 3 weeks ago | More | 0:53 | Dolly Parton: The most searched country icon | Year in Search | Google and Dolly Parton · 74M views · 2 weeks ago | More | 0:13 | In 2026, Dune fans sandwalked to Search, making Dune: Part Three a top trending movie #YearInSearch | Google · 28M views · 2 weeks ago | More | 0:34 | In 2026, Sooryavanshi’s swing made him a top trending athlete 🏏 #YearInSearch | Google · 3.3M views · 3 weeks ago | More | 0:16 | In 2026,
+[shot] shots/43_home_dark.png alive=True
+[tap] 'Shorts' at 405,2300
+[shot] shots/44_shorts_dark.png alive=True
+[tap] 'Home' at 134,2300
+[shot] shots/45_mini_swiped_away.png alive=True
+[shot] shots/46_shortcut_search.png alive=True
+[launch] LaunchState: COLD TotalTime: 1361
+[launch] LaunchState: COLD TotalTime: 1297
+[launch] LaunchState: COLD TotalTime: 1310
+[shot] shots/47_reopened_after_1s.png alive=True
+[miss] could not find 'Done'
+[miss] could not find 'No thanks'
+[shot] shots/48_reopened.png alive=True
+[shot] shots/49_opening_0.png alive=True
+[shot] shots/50_opening_1.png alive=True
+[shot] shots/51_opening_2.png alive=True
+[shot] shots/52_opening_3.png alive=True
+[shot] shots/53_opening_4.png alive=True
+[shot] shots/54_opening_5.png alive=True
+[shot] shots/55_opening_6.png alive=True
+[shot] shots/56_opening_7.png alive=True
+[miss] could not find 'Done'
+[miss] could not find 'No thanks'
+[blocked video] 01-02 08:27:40.702 W/StreamFallback( 7469): IOS_PRODUCER: Sign in to confirm you’re not a bot
+[blocked video] 01-02 08:27:40.805 W/StreamFallback( 7469): ANDROID: Sign in to confirm you’re not a bot
+[miss] could not find 'Done'
+[miss] could not find 'No thanks'
+[shot] shots/57_updated_CuttleTube.png alive=True
+[miss] could not find 'Done'
+[miss] could not find 'No thanks'
+[shot] shots/58_updated_CuttleTube-arm64-v8a.png alive=True
