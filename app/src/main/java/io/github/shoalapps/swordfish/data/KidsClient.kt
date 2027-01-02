@@ -124,7 +124,9 @@ object KidsClient {
             }
             val req = Request.Builder().url("https://www.youtube.com/youtubei/v1/next?prettyPrint=false")
                 .post(body.toString().toRequestBody("application/json".toMediaType())).build()
-            val root = http.newCall(req).execute().use { json.parseToJsonElement(it.body!!.string()) }
+            // Only extras: a slow connection shouldn't leave the page looking unfinished for long.
+            val call = http.newCall(req).apply { timeout().timeout(10, java.util.concurrent.TimeUnit.SECONDS) }
+            val root = call.execute().use { json.parseToJsonElement(it.body!!.string()) }
             related[id] = Yti.videos(root).filter { it.id != id }
             Yti.findFirst(root, "dateText")?.let { Yti.text(it) }
         }.getOrNull()
